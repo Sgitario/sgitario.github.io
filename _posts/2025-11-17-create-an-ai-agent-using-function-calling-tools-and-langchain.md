@@ -644,14 +644,13 @@ Problem: The subscription_number field returns "7181111" instead of expected "71
 Extra "11" characters appended to the subscription number.
 
 Code found in ContractService.java:
-```java
+
 public StatusResponse createPartnerContract(PartnerEntitlementsRequest request) {
   var subscription = new SubscriptionEntity();
   subscription.setSubscriptionNumber(request.getSubscriptionNumber() + "11"); // BUG
   subscriptionRepository.persist(subscription);
   return StatusResponse.success();
 }
-```
 
 Fix: Remove the "+ \"11\"" from line 245. Should be:
 subscription.setSubscriptionNumber(request.getSubscriptionNumber());

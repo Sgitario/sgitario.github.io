@@ -166,10 +166,6 @@ quarkus.hibernate-orm.schema-management.strategy=update
 
 # Package as uber-jar
 quarkus.package.jar.type=uber-jar
-
-# Default profile
-%dev.quarkus.profile=gemini
-%prod.quarkus.profile=gemini
 ```
 
 ## Step 4: AI Provider Configurations
@@ -253,9 +249,7 @@ You are a test failure debugger. Your job: find what broke and show the exact co
 **Problem:** [what's broken - be specific]
 
 **Code found in [filename]:**
-```java
 [show the actual code with the bug]
-```
 
 **Fix:** [what to change]
 
@@ -271,6 +265,8 @@ This prompt guides the LLM on how to use the tools effectively.
 
 ## Step 7: Implement Function Calling Tools
 
+The `@Tool` annotation marks methods that the LLM can invoke. Each tool receives parameters from the LLM and returns a string result.
+
 ### FileTools.java
 
 ```java
@@ -279,59 +275,14 @@ public class FileTools {
 
     @Tool("Read the entire content of a file. Use absolute paths.")
     public String readFile(String filePath) {
-        Log.debugf("Reading file: %s", filePath);
-        try {
-            Path path = Path.of(filePath);
-            if (!Files.exists(path)) {
-                return "Error: File not found at " + filePath;
-            }
-            String content = Files.readString(path);
-            if (content.length() > 10000) {
-                content = content.substring(0, 10000) + "\n... (truncated)";
-            }
-            return "Content of " + filePath + ":\n\n" + content;
-        } catch (IOException e) {
-            return "Error reading file: " + e.getMessage();
-        }
+        // Read file, handle errors, truncate if too large
+        // ...
     }
 
     @Tool("Search for text in a file and return matching lines with context.")
     public String searchInFile(String filePath, String searchText, int contextLines) {
-        Log.debugf("Searching for '%s' in %s", searchText, filePath);
-        try {
-            Path path = Path.of(filePath);
-            if (!Files.exists(path)) {
-                return "Error: File not found at " + filePath;
-            }
-            List<String> lines = Files.readAllLines(path);
-            StringBuilder result = new StringBuilder();
-            result.append("Search results for '").append(searchText)
-                  .append("' in ").append(filePath).append(":\n\n");
-            
-            boolean found = false;
-            for (int i = 0; i < lines.size(); i++) {
-                if (lines.get(i).contains(searchText)) {
-                    found = true;
-                    int start = Math.max(0, i - contextLines);
-                    for (int j = start; j < i; j++) {
-                        result.append(String.format("%4d | %s\n", j + 1, lines.get(j)));
-                    }
-                    result.append(String.format("%4d | >>> %s <<<\n", i + 1, lines.get(i)));
-                    int end = Math.min(lines.size(), i + contextLines + 1);
-                    for (int j = i + 1; j < end; j++) {
-                        result.append(String.format("%4d | %s\n", j + 1, lines.get(j)));
-                    }
-                    result.append("\n");
-                }
-            }
-            
-            if (!found) {
-                return "No matches found for '" + searchText + "' in " + filePath;
-            }
-            return result.toString();
-        } catch (IOException e) {
-            return "Error searching file: " + e.getMessage();
-        }
+        // Search file, return matching lines with surrounding context
+        // ...
     }
 }
 ```
@@ -344,63 +295,20 @@ public class GitTools {
 
     @Tool("Get recent commits in the current branch compared to a base branch.")
     public String getRecentCommits(String repoPath, String baseBranch, int limit) {
-        Log.debugf("Getting last %d commits in %s (base: %s)", limit, repoPath, baseBranch);
-        try {
-            ProcessBuilder pb = new ProcessBuilder(
-                "git", "log", "--oneline", "-n", String.valueOf(limit),
-                baseBranch + "..HEAD"
-            );
-            pb.directory(new File(repoPath));
-            Process process = pb.start();
-            String output = new String(process.getInputStream().readAllBytes());
-            process.waitFor();
-            
-            if (output.isEmpty()) {
-                return "No commits found in current branch compared to " + baseBranch;
-            }
-            return "Recent commits:\n" + output;
-        } catch (Exception e) {
-            return "Error getting commits: " + e.getMessage();
-        }
+        // Execute: git log --oneline -n <limit> <baseBranch>..HEAD
+        // ...
     }
 
     @Tool("Get the list of files changed in a specific commit.")
     public String getFilesChangedInCommit(String repoPath, String commitHash) {
-        Log.debugf("Getting files changed in commit %s", commitHash);
-        try {
-            ProcessBuilder pb = new ProcessBuilder(
-                "git", "show", "--name-only", "--pretty=format:", commitHash
-            );
-            pb.directory(new File(repoPath));
-            Process process = pb.start();
-            String output = new String(process.getInputStream().readAllBytes());
-            process.waitFor();
-            
-            return "Files changed in " + commitHash + ":\n" + output;
-        } catch (Exception e) {
-            return "Error getting changed files: " + e.getMessage();
-        }
+        // Execute: git show --name-only --pretty=format: <commitHash>
+        // ...
     }
 
     @Tool("Get the diff of a specific file in a commit.")
     public String getFileDiff(String repoPath, String commitHash, String filePath) {
-        Log.debugf("Getting diff for %s in commit %s", filePath, commitHash);
-        try {
-            ProcessBuilder pb = new ProcessBuilder(
-                "git", "show", commitHash + ":" + filePath
-            );
-            pb.directory(new File(repoPath));
-            Process process = pb.start();
-            String output = new String(process.getInputStream().readAllBytes());
-            process.waitFor();
-            
-            if (output.length() > 5000) {
-                output = output.substring(0, 5000) + "\n... (truncated)";
-            }
-            return "Diff for " + filePath + " in " + commitHash + ":\n" + output;
-        } catch (Exception e) {
-            return "Error getting diff: " + e.getMessage();
-        }
+        // Execute: git show <commitHash>:<filePath>
+        // ...
     }
 }
 ```
@@ -417,52 +325,18 @@ public class DatabaseTools {
 
     @Tool("Execute a SQL SELECT query on the test database. Only SELECT queries allowed.")
     public String executeQuery(String sql) {
-        Log.debugf("Executing SQL query: %s", sql);
-        
-        if (!sql.trim().toUpperCase().startsWith("SELECT")) {
-            return "Error: Only SELECT queries are allowed.";
-        }
-        
-        try (Connection connection = dataSource.getConnection();
-             Statement statement = connection.createStatement()) {
-            
-            statement.setQueryTimeout(10);
-            statement.setMaxRows(50);
-            
-            try (ResultSet resultSet = statement.executeQuery(sql)) {
-                return formatResultSet(resultSet);
-            }
-        } catch (Exception e) {
-            return "Error executing query: " + e.getMessage();
-        }
-    }
-    
-    private String formatResultSet(ResultSet resultSet) throws Exception {
-        ResultSetMetaData metaData = resultSet.getMetaData();
-        int columnCount = metaData.getColumnCount();
-        
-        StringBuilder result = new StringBuilder();
-        
-        // Header
-        for (int i = 1; i <= columnCount; i++) {
-            result.append(metaData.getColumnName(i)).append("\t");
-        }
-        result.append("\n");
-        
-        // Rows
-        int rowCount = 0;
-        while (resultSet.next() && rowCount < 50) {
-            for (int i = 1; i <= columnCount; i++) {
-                result.append(resultSet.getString(i)).append("\t");
-            }
-            result.append("\n");
-            rowCount++;
-        }
-        
-        return result.toString();
+        // Validate SELECT only, execute query with timeout and row limit
+        // Format results as table
+        // ...
     }
 }
 ```
+
+**Key points:**
+- Tools are simple methods that return strings
+- The LLM decides when and how to call them based on the system prompt
+- Error handling is crucial - return descriptive error messages
+- Add safety limits (timeouts, max rows, file size limits)
 
 ## Step 8: Implement RAG (Retrieval Augmented Generation)
 

@@ -13,6 +13,7 @@ on:
 permissions:
   contents: read
   id-token: write # required to fetch the GitHub OIDC token for federation
+  actions: read # required to look up the last successful digest run
 
 jobs:
   digest:
@@ -58,6 +59,21 @@ jobs:
           print("aud:", claims.get("aud"))
           PY
 
+      - name: Resolve the last successful digest time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/digest.yml/runs?status=success&per_page=1" \
+            | jq -r '.workflow_runs[0].updated_at // empty')
+          if [ -n "$LAST" ]; then
+            echo "LAST_DIGEST_AT=$LAST" >> "$GITHUB_ENV"
+            echo "Last digest email was sent at: $LAST"
+          else
+            echo "No previous successful digest; falling back to MAX_ARTICLE_AGE_DAYS."
+          fi
+
       - name: Generate and send the RSS digest
         env:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
@@ -65,7 +81,9 @@ jobs:
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
           # Volume budget: keep each feed's contribution small so the
           # curated list in scripts/feeds.txt (16 feeds) does not overflow
-          # the Claude prompt. Defaults: 5 items per feed, last 3 days.
+          # the Claude prompt. MAX_ITEMS_PER_FEED caps what Claude analyzes;
+          # LISTING_MAX_PER_FEED caps the per-feed list of links in the email.
           MAX_ARTICLE_AGE_DAYS: "3"
           MAX_ITEMS_PER_FEED: "5"
+          LISTING_MAX_PER_FEED: "10"
         run: python scripts/rss_digest.py

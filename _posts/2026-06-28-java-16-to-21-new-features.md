@@ -3,6 +3,7 @@ layout: post
 title: Java 16 to 21 New Features
 date: 2026-06-28
 tags: [ Java ]
+featured: true
 ---
 
 After looking into [the new features in Java 16](https://sgitario.github.io/java-16-new-features/), let's jump to the next LTS with [Java 21](https://openjdk.org/projects/jdk/21/). Instead of covering every intermediate release one by one, this post focuses on the big features you get when moving from Java 16 to Java 21.

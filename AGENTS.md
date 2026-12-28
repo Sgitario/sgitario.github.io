@@ -39,10 +39,12 @@ The end-to-end agent runs in GitHub Actions, not locally:
 
 - **RSS digest** — `.github/workflows/digest.yml` (Mon & Thu ~08:00, plus a
   manual button in the Actions tab) runs `scripts/rss_digest.py`: it fetches
-  the curated feeds in `scripts/feeds.txt` (overridable via `RSS_FEEDS`,
-  capped at 5 items per feed in the last 3 days), asks Claude for 3 blog
-  post ideas + LinkedIn drafts, and emails them via Gmail SMTP
-  (`GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD`) to `RECIPIENT_EMAIL`.
+  the curated feeds in `scripts/feeds.txt` (overridable via `RSS_FEEDS`),
+  asks Claude for an industry-trends summary plus 3 blog post ideas and
+  LinkedIn drafts (capped at 5 items per feed), appends a per-feed list of
+  links for everything published **since the last successful digest**
+  (resolved from the Actions API, fallback: last 3 days), and emails it via
+  Gmail SMTP (`GMAIL_ADDRESS` / `GMAIL_APP_PASSWORD`) to `RECIPIENT_EMAIL`.
 - **@claude on issues/PRs** — `.github/workflows/claude.yml` runs
   `anthropics/claude-code-action` when a comment mentions `@claude`; that
   agent can edit files and open PRs on its own branches.

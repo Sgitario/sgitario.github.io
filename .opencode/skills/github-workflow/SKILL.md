@@ -20,7 +20,8 @@ not installed in this setup. The registry of managed repositories lives in
 - **Remote (@claude in GitHub)** — `.github/workflows/claude.yml` runs
   `anthropics/claude-code-action` when a comment on an issue or PR mentions
   `@claude`. That agent edits files and opens PRs on its own branches
-  (`claude/` prefix) using the `ANTHROPIC_API_KEY` secret.
+  (`claude/` prefix), authenticating via Workload Identity Federation
+  (GitHub OIDC → short-lived Anthropic token; no static API key).
 - Do not duplicate the remote agent's job: if a change is better suited to
   the `@claude` flow, say so instead of making the same edits locally.
 

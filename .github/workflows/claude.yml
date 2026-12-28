@@ -5,10 +5,19 @@ name: Claude Code
 # answer questions, edit files, and open pull requests on its own branches
 # (branch_prefix defaults to "claude/").
 #
+# Authentication uses Workload Identity Federation (no static API key): the
+# action exchanges this workflow's GitHub OIDC token for a short-lived
+# Anthropic access token. The identifiers below come from the Claude Console
+# (Settings → Workload identity) and are identifiers, not credentials:
+# https://platform.claude.com/docs/en/manage-claude/wif-providers/github-actions
+#
+# Manual test: this workflow has no "Run workflow" button (the action does
+# not support workflow_dispatch yet); its manual trigger IS an @claude
+# comment on an issue or PR.
+#
 # Required repository settings (Settings → Actions → General):
 #   - Workflow permissions: Read and write permissions
 #   - Allow GitHub Actions to create and approve pull requests
-# Required secret: ANTHROPIC_API_KEY
 #
 # By default the action only runs for comments by users with write access to
 # this repository, so outside contributors cannot trigger it.
@@ -27,6 +36,7 @@ jobs:
       (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude'))
     runs-on: ubuntu-latest
     permissions:
+      id-token: write # required: used to fetch the GitHub OIDC token
       contents: write # create branches and commits
       issues: write # reply on issues
       pull-requests: write # reply on PRs and open pull requests
@@ -39,7 +49,12 @@ jobs:
       - name: Run Claude Code
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Workload Identity Federation — identifiers from the Claude Console
+          # (Settings → Workload identity), not credentials:
+          anthropic_federation_rule_id: fdrl_01KrLG6tnRuy95UQFy2KTztJ
+          anthropic_organization_id: 8d1a2bc0-8011-8004-8000-07f361d49d86
+          anthropic_service_account_id: svac_01RUkGZKdaQRFkw5T3uesYY7
+          anthropic_workspace_id: wrkspc_01D7cmh2hWUZVDwfbPntWSki
           # Optional tweaks:
           # claude_args: --max-turns 15
           # branch_prefix: "claude/"

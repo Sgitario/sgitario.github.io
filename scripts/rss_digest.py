@@ -6,17 +6,30 @@ the configured RSS feeds, asks Claude to pick the articles most relevant to
 the author's technical blog and draft three blog post ideas with LinkedIn
 posts, then sends the result by email through Gmail SMTP.
 
-Required environment variables:
-    ANTHROPIC_API_KEY    Anthropic API key (console.anthropic.com).
+Authentication (either one):
+    ANTHROPIC_API_KEY        Static API key — local development only. In
+                             GitHub Actions the script uses Workload Identity
+                             Federation instead (no static key to leak).
+    ANTHROPIC_FEDERATION_RULE_ID + ANTHROPIC_ORGANIZATION_ID
+                             Workload Identity Federation: the SDK exchanges
+                             the OIDC JWT at ANTHROPIC_IDENTITY_TOKEN_FILE
+                             for a short-lived access token automatically.
+                             Optional: ANTHROPIC_SERVICE_ACCOUNT_ID,
+                             ANTHROPIC_WORKSPACE_ID.
+
+Required environment variables (email delivery):
     GMAIL_ADDRESS        Gmail account that sends the digest.
     GMAIL_APP_PASSWORD   16-character Gmail app password (no spaces).
     RECIPIENT_EMAIL      Address that receives the digest.
-    RSS_FEEDS            Comma-separated RSS feed URLs.
+
+Feeds:
+    scripts/feeds.txt    Default source: one URL per line, '#' starts a comment.
+    RSS_FEEDS            Optional override: comma-separated URLs.
 
 Optional environment variables:
     ANTHROPIC_MODEL       Model override (default: claude-sonnet-5-6).
-    MAX_ARTICLE_AGE_DAYS  Recency window for articles (default: 5).
-    MAX_ITEMS_PER_FEED    Cap per feed (default: 15).
+    MAX_ARTICLE_AGE_DAYS  Recency window for articles (default: 3).
+    MAX_ITEMS_PER_FEED    Cap per feed (default: 5).
     PROFILE_CONTEXT       Description of the blog/author used to rank articles.
 
 Exit codes: 0 on success (including "no recent articles"), 1 on failure.
@@ -29,10 +42,12 @@ import logging
 import os
 import re
 import smtplib
+import socket
 import ssl
 import sys
 from datetime import date, datetime, timedelta, timezone
 from email.message import EmailMessage
+from pathlib import Path
 from typing import Any
 
 import feedparser
@@ -45,9 +60,16 @@ except ImportError:  # pragma: no cover - friendly error when deps missing
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 465
 DEFAULT_MODEL = "claude-sonnet-5-6"
-DEFAULT_MAX_AGE_DAYS = 5
-DEFAULT_MAX_ITEMS_PER_FEED = 15
+DEFAULT_MAX_AGE_DAYS = 3
+DEFAULT_MAX_ITEMS_PER_FEED = 5
 LLM_TIMEOUT_SECONDS = 120.0
+FEEDS_FILE = Path(__file__).resolve().parent / "feeds.txt"
+
+# Polite UA: some feeds reject requests without a recognizable User-Agent.
+FEED_USER_AGENT = "sgitario-blog-digest/1.0 (+https://sgitario.github.io)"
+
+# Global socket timeout so a hanging feed never stalls the whole Action run.
+socket.setdefaulttimeout(30)
 
 DEFAULT_PROFILE_CONTEXT = (
     "A senior software engineer's personal technical blog. Topics: Java and "
@@ -107,6 +129,32 @@ def _strip_html(text: str) -> str:
     return re.sub(r"\s+", " ", without_entities).strip()
 
 
+def load_feed_urls() -> list[str]:
+    """Resolve the feed list.
+
+    Precedence: the RSS_FEEDS environment variable (comma-separated) — used
+    for testing alternative lists — then `scripts/feeds.txt` (one URL per
+    line, '#' starts a comment).
+    """
+    raw = os.environ.get("RSS_FEEDS", "").strip()
+    if raw:
+        urls = [url.strip() for url in raw.split(",") if url.strip()]
+        if urls:
+            return urls
+
+    try:
+        lines = FEEDS_FILE.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        logger.error("RSS_FEEDS is not set and %s could not be read: %s", FEEDS_FILE, exc)
+        sys.exit(1)
+
+    urls = [line.strip() for line in lines if line.strip() and not line.strip().startswith("#")]
+    if not urls:
+        logger.error("No feeds found in %s", FEEDS_FILE)
+        sys.exit(1)
+    return urls
+
+
 def fetch_rss_articles(
     feed_urls: list[str],
     max_age_days: int,
@@ -121,7 +169,7 @@ def fetch_rss_articles(
 
     for url in feed_urls:
         try:
-            parsed = feedparser.parse(url)
+            parsed = feedparser.parse(url, request_headers={"User-Agent": FEED_USER_AGENT})
             if parsed.bozo and not parsed.entries:
                 raise ValueError(f"Could not parse the feed: {parsed.bozo_exception}")
             taken = 0
@@ -149,10 +197,45 @@ def fetch_rss_articles(
     return articles
 
 
-def generate_digest_html(articles: list[dict[str, str]], api_key: str, model: str, profile_context: str) -> str:
-    """Ask Claude to filter the articles and draft blog post ideas in HTML."""
+def build_client() -> anthropic.Anthropic:
+    """Build the Anthropic client with either authentication mode.
+
+    - Workload Identity Federation (GitHub Actions): no API key. The SDK
+      reads ANTHROPIC_FEDERATION_RULE_ID / ANTHROPIC_ORGANIZATION_ID (plus
+      the optional ANTHROPIC_SERVICE_ACCOUNT_ID / ANTHROPIC_WORKSPACE_ID)
+      and exchanges the OIDC JWT at ANTHROPIC_IDENTITY_TOKEN_FILE for a
+      short-lived access token on the first request, refreshing it as needed.
+    - Static API key (local development only): set ANTHROPIC_API_KEY.
+    """
     if anthropic is None:
-        raise RuntimeError("The 'anthropic' package is not installed. Run: pip install -r requirements.txt")
+        logger.error("The 'anthropic' package is not installed. Run: pip install -r requirements.txt")
+        sys.exit(1)
+
+    api_key = os.environ.get("ANTHROPIC_API_KEY", "").strip()
+    if api_key:
+        return anthropic.Anthropic(api_key=api_key, timeout=LLM_TIMEOUT_SECONDS, max_retries=2)
+
+    federation_rule_id = os.environ.get("ANTHROPIC_FEDERATION_RULE_ID", "").strip()
+    if federation_rule_id:
+        logger.info("Using Workload Identity Federation (no static API key)")
+        return anthropic.Anthropic(timeout=LLM_TIMEOUT_SECONDS, max_retries=2)
+
+    logger.error(
+        "No Anthropic credentials found. Either set ANTHROPIC_API_KEY (local "
+        "development) or the Workload Identity Federation variables used by "
+        "GitHub Actions (ANTHROPIC_FEDERATION_RULE_ID, "
+        "ANTHROPIC_ORGANIZATION_ID, ANTHROPIC_IDENTITY_TOKEN_FILE)."
+    )
+    sys.exit(1)
+
+
+def generate_digest_html(
+    client: anthropic.Anthropic,
+    articles: list[dict[str, str]],
+    model: str,
+    profile_context: str,
+) -> str:
+    """Ask Claude to filter the articles and draft blog post ideas in HTML."""
 
     article_lines = []
     for index, article in enumerate(articles, start=1):
@@ -168,7 +251,7 @@ def generate_digest_html(articles: list[dict[str, str]], api_key: str, model: st
         + "\n\nProduce the digest now."
     )
 
-    client = anthropic.Anthropic(api_key=api_key, timeout=LLM_TIMEOUT_SECONDS, max_retries=2)
+    client = build_client()
     logger.info("Calling Claude (%s) with %d articles", model, len(articles))
     message = client.messages.create(
         model=model,
@@ -199,11 +282,10 @@ def send_email(gmail_address: str, app_password: str, recipient: str, subject: s
 
 
 def main() -> int:
-    api_key = _required_env("ANTHROPIC_API_KEY")
     gmail_address = _required_env("GMAIL_ADDRESS")
     app_password = _required_env("GMAIL_APP_PASSWORD")
     recipient = _required_env("RECIPIENT_EMAIL")
-    feeds = [url.strip() for url in _required_env("RSS_FEEDS").split(",") if url.strip()]
+    feeds = load_feed_urls()
 
     model = os.environ.get("ANTHROPIC_MODEL", "").strip() or DEFAULT_MODEL
     max_age_days = _int_env("MAX_ARTICLE_AGE_DAYS", DEFAULT_MAX_AGE_DAYS)
@@ -216,7 +298,8 @@ def main() -> int:
         return 0
 
     try:
-        digest_html = generate_digest_html(articles, api_key, model, profile_context)
+        client = build_client()
+        digest_html = generate_digest_html(client, articles, model, profile_context)
     except Exception:  # noqa: BLE001 - surfaced as a failed Action run
         logger.exception("Claude digest generation failed")
         return 1

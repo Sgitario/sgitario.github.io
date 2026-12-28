@@ -1,0 +1,30 @@
+# Curated RSS/Atom feeds for the blog digest.
+# One URL per line. Lines starting with '#' and blank lines are ignored.
+# Volume budget: the digest keeps, per feed, at most MAX_ITEMS_PER_FEED items
+# published within MAX_ARTICLE_AGE_DAYS (configured in
+# .github/workflows/digest.yml; defaults: 5 items / 3 days) so low-frequency,
+# high-quality feeds keep their weight against high-volume ones.
+
+# --- Java, Spring Boot, Quarkus ---
+https://spring.io/blog.atom
+https://quarkus.io/feed.xml
+https://martinfowler.com/feed.atom
+
+# --- DevOps, Kubernetes, OpenShift, Serverless ---
+https://kubernetes.io/feed.xml
+https://thenewstack.io/feed
+https://www.redhat.com/en/rss/blog
+https://research.redhat.com/feed/
+https://cloud.redhat.com/blog/rss.xml
+https://www.jeffgeerling.com/blog.xml
+
+# --- AI engineering (practical, not hype) ---
+https://simonwillison.net/atom/entries/
+https://research.google/blog/rss/
+https://www.bensbites.com/feed
+https://marktechpost.com/feed/
+
+# --- Engineering wildcards (LinkedIn material) ---
+https://hnrss.org/frontpage?points=100
+https://blog.pragmaticengineer.com/rss/
+https://blog.bytebytego.com/feed

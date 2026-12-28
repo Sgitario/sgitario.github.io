@@ -6,6 +6,9 @@
 # digest locally with `make digest`.
 
 # --- Anthropic (Claude API) ---
+# Static API key: OPTIONAL, local development only.
+# GitHub Actions uses Workload Identity Federation (no key); see
+# .github/workflows/digest.yml for the federation identifiers.
 export ANTHROPIC_API_KEY=""
 # Optional model override (default: claude-sonnet-5-6):
 # export ANTHROPIC_MODEL="claude-haiku-5-5"
@@ -15,12 +18,15 @@ export GMAIL_ADDRESS="you@gmail.com"
 export GMAIL_APP_PASSWORD="xxxxxxxxxxxxxxxx" # 16 letters, no spaces
 export RECIPIENT_EMAIL="you@gmail.com"
 
-# --- RSS feeds for the local digest (must match the workflow's RSS_FEEDS) ---
-export RSS_FEEDS="https://www.baeldung.com/feed,https://www.reddit.com/r/java/.rss"
+# --- RSS feeds (optional override) ---
+# By default the digest reads the curated list in scripts/feeds.txt.
+# Set RSS_FEEDS only to test a different list without editing the file:
+# export RSS_FEEDS="https://spring.io/blog.atom,https://quarkus.io/feed.xml"
 
-# In GitHub Actions these values live in:
+# In GitHub Actions the Gmail values live in:
 #   Settings → Secrets and variables → Actions
-# (ANTHROPIC_API_KEY, GMAIL_ADDRESS, GMAIL_APP_PASSWORD, RECIPIENT_EMAIL).
+# (GMAIL_ADDRESS, GMAIL_APP_PASSWORD, RECIPIENT_EMAIL).
+# Anthropic auth in Actions uses Workload Identity Federation (no API key).
 # RSS_FEEDS lives in .github/workflows/digest.yml so it is easy to edit.
 
 # --- Google Workspace (gws CLI, optional interactive mail reads) ---

@@ -1,4 +1,5 @@
 # Python dependencies for the RSS digest script (scripts/rss_digest.py).
 # Installed by `make setup` and by the digest GitHub Actions workflow.
-anthropic>=0.40
+# anthropic>=2.0 guarantees Workload Identity Federation support.
+anthropic>=2.0
 feedparser>=6.0

@@ -1,0 +1,113 @@
+---
+layout: page
+title: Search
+permalink: /search/
+---
+
+<input type="search" id="search-input" class="search-input"
+       placeholder="Search posts… (e.g. quarkus, kubernetes, retry)" autocomplete="off"
+       aria-label="Search posts" />
+
+<div id="search-status" class="search-status" hidden></div>
+
+<ul id="search-results" class="search-results"></ul>
+
+<script>
+  (function () {
+    var input = document.getElementById('search-input');
+    var status = document.getElementById('search-status');
+    var results = document.getElementById('search-results');
+    var posts = null;
+    var debounceTimer = null;
+
+    function toPlainText(text) {
+      var container = document.createElement('div');
+      container.innerHTML = text;
+      return container.textContent || container.innerText || '';
+    }
+
+    function createResultItem(post) {
+      var item = document.createElement('li');
+      item.className = 'search-result';
+
+      var date = document.createElement('div');
+      date.className = 'post-meta';
+      date.textContent = post.date;
+
+      var title = document.createElement('h2');
+      var link = document.createElement('a');
+      link.href = post.url;
+      link.textContent = post.title;
+      title.appendChild(link);
+
+      var excerpt = document.createElement('p');
+      excerpt.className = 'search-excerpt';
+      var plain = toPlainText(post.excerpt);
+      excerpt.textContent = plain.length > 220 ? plain.slice(0, 220) + '…' : plain;
+
+      var tags = document.createElement('div');
+      tags.className = 'tags';
+      post.tags.forEach(function (tag) {
+        var pill = document.createElement('span');
+        pill.className = 'tag';
+        pill.textContent = tag;
+        tags.appendChild(pill);
+      });
+
+      item.appendChild(date);
+      item.appendChild(title);
+      item.appendChild(excerpt);
+      item.appendChild(tags);
+      return item;
+    }
+
+    function search(query) {
+      var terms = query.toLowerCase().split(/\s+/).filter(Boolean);
+
+      status.hidden = false;
+      results.innerHTML = '';
+
+      if (terms.length === 0) {
+        status.textContent = 'Type to search across {{ site.posts | size }} posts.';
+        return;
+      }
+
+      var matches = posts.filter(function (post) {
+        var haystack = (post.title + ' ' + post.tags.join(' ') + ' ' + post.excerpt).toLowerCase();
+        return terms.every(function (term) {
+          return haystack.indexOf(term) !== -1;
+        });
+      });
+
+      status.textContent = matches.length === 1
+        ? 'Found 1 post.'
+        : 'Found ' + matches.length + ' posts.';
+
+      matches.slice(0, 20).forEach(function (post) {
+        results.appendChild(createResultItem(post));
+      });
+    }
+
+    input.addEventListener('input', function () {
+      clearTimeout(debounceTimer);
+      debounceTimer = setTimeout(function () {
+        search(input.value.trim());
+      }, 150);
+    });
+
+    fetch('{{ '/search.json' | relative_url }}')
+      .then(function (response) { return response.json(); })
+      .then(function (data) {
+        posts = data.map(function (post) {
+          post.tags = post.tags || [];
+          return post;
+        });
+        status.hidden = false;
+        status.textContent = 'Type to search across ' + posts.length + ' posts.';
+      })
+      .catch(function () {
+        status.hidden = false;
+        status.textContent = 'Search is unavailable right now. Please try again later.';
+      });
+  })();
+</script>

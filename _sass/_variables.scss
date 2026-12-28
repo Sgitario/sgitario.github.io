@@ -1,42 +1,28 @@
-
 //
 // VARIABLES
 //
 
-// Colors
-$blue: #4183C4;
+// Brand
+$blue: #0969da;
+$blueDark: #0550ae;
+$blueLight: #ddf4ff;
 
 // Grays
-$black: #000;
-$darkerGray: #222;
-$darkGray: #333;
-$gray: #666;
-$lightGray: #eee;
+$black: #1f2328;
+$darkerGray: #24292f;
+$darkGray: #424a53;
+$gray: #6e7781;
+$lightGray: #d0d7de;
+$lighterGray: #eff2f5;
 $white: #fff;
 
-// Material design color pallete
-$vibrant: white;
-$concord: #7b7876;
-$astral: #3586a9;
-$birch: #3d3526;
-$lightVibrant: white;
+// Surfaces
+$pageBg: #f6f8fa;
+$cardBg: $white;
 
 // Font stacks
-$helvetica: Helvetica, Arial, sans-serif;
-$helveticaNeue: "Helvetica Neue", Helvetica, Arial, sans-serif;
-$georgia: Georgia, serif;
-
-@font-face {
-  font-family: 'sourceSansPro';
-  src: url('../fonts/SourceSansPro-Regular.ttf') format('truetype');
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'sourceSansProBold';
-  src: url('../fonts/SourceSansPro-Bold.ttf') format('truetype');
-  font-weight: bold;
-}
+$sans: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+$mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
 // Mobile breakpoints
 @mixin mobile {

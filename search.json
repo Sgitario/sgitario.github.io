@@ -1,0 +1,13 @@
+---
+---
+[
+{% for post in site.posts %}
+  {
+    "title": {{ post.title | jsonify }},
+    "url": {{ post.url | relative_url | jsonify }},
+    "tags": {{ post.tags | jsonify }},
+    "date": {{ post.date | date: "%B %-d, %Y" | jsonify }},
+    "excerpt": {{ post.content | strip_html | replace: "\n", " " | truncate: 1200 | jsonify }}
+  }{% if forloop.last == false %},{% endif %}
+{% endfor %}
+]

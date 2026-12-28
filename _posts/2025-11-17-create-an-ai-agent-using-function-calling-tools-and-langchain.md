@@ -3,6 +3,7 @@ layout: post
 title: Building an AI Agent for Test Failure Investigation with Function Calling
 date: 2025-11-17
 tags: [ AI, Java ]
+featured: true
 ---
 
 When tests fail in complex codebases, developers often spend significant time investigating the root cause. This post explores building an AI-powered agent that automatically investigates test failures by analyzing code, database, git history, and test reports using function calling capabilities.

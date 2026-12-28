@@ -100,7 +100,8 @@ Shared context for all skills: [.opencode/skills/_shared.md](.opencode/skills/_s
 Two paths, never a browser:
 
 - **Automated sends (digest)** — Gmail SMTP with an App Password, sent from
-  GitHub Actions. Credentials live in the repository secrets, never in files.
+  GitHub Actions. Setup: `.opencode/docs/gmail-smtp-setup.md`; credentials
+  live in the repository secrets, never in files.
 - **Interactive reads** — the `gws` CLI
   (`.opencode/docs/google-oauth-setup.md`); credentials under `~/.config/gws/`.
   If `gws` is unavailable or auth fails, report the blocker instead of

@@ -17,8 +17,10 @@ $lighterGray: #eff2f5;
 $white: #fff;
 
 // Surfaces
-$pageBg: #f6f8fa;
+$pageBgTop: #f4f7fb;
+$pageBgBottom: #e7ecf3;
 $cardBg: $white;
+$cardShadow: 0 1px 3px rgba($black, 0.06), 0 8px 24px -12px rgba($black, 0.12);
 
 // Font stacks
 $sans: "Inter", -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;

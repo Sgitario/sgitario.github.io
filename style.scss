@@ -18,7 +18,8 @@ html {
 }
 
 body {
-  background: $pageBg;
+  background: linear-gradient(180deg, $pageBgTop 0%, $pageBgBottom 100%);
+  background-attachment: fixed;
   font: 17px/1.65 $sans;
   color: $darkGray;
   -webkit-font-smoothing: antialiased;
@@ -137,6 +138,7 @@ img {
 .wrapper-masthead {
   background-color: $cardBg;
   border-bottom: 1px solid $lightGray;
+  box-shadow: 0 1px 2px rgba($black, 0.04);
 }
 
 .masthead {
@@ -250,7 +252,7 @@ nav {
   border-radius: 12px;
   padding: 28px 32px;
   margin-bottom: 24px;
-  box-shadow: 0 1px 3px rgba($black, 0.04);
+  box-shadow: $cardShadow;
 
   @include mobile {
     padding: 22px 20px;
@@ -313,6 +315,7 @@ nav {
 
 .featured-post {
   border-left: 3px solid $blue;
+  background: linear-gradient(180deg, #f2f8ff 0%, $cardBg 60%);
 }
 
 //
@@ -403,6 +406,7 @@ nav {
   border-radius: 12px;
   padding: 20px 24px;
   margin-bottom: 16px;
+  box-shadow: $cardShadow;
 
   h2 {
     margin: 6px 0 8px;
@@ -460,7 +464,7 @@ footer {
 }
 
 .entry table th {
-  background-color: $pageBg;
+  background-color: $pageBgBottom;
   font-weight: 600;
 }
 

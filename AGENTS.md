@@ -10,7 +10,7 @@ This repository is a Jekyll blog published via GitHub Pages:
 - Site: <https://sgitario.github.io> (custom domain in `CNAME`)
 - Posts: `_posts/YYYY-MM-DD-title.md` with front matter `layout: post`,
   `title`, `date: YYYY-MM-DD`, `tags: [ ... ]`
-- Profile/CV pages: `about.md`, `principles.md` (root Markdown pages)
+- Profile/CV page: `about.md` (root Markdown page)
 - Assets: `images/`, `fonts/`, `diagrams/`
 - Site config: `_config.yml` (Jekyll Now base + minima theme)
 - Automation: `.github/workflows/digest.yml` (RSS digest cron) and

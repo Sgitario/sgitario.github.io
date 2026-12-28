@@ -13,7 +13,7 @@ Read this preamble before executing any skill.
 
 - **The blog** — this repository (`sgitario/sgitario.github.io`), a Jekyll site
   published on GitHub Pages. Posts live in `_posts/`; profile/CV pages
-  (`about.md`, `principles.md`) at the repository root.
+  (`about.md`) at the repository root.
 - **Companion demo repo** — a standalone GitHub repository with runnable code
   that accompanies a blog post. Registry and local paths: `projects.yaml`.
 - **Published site** — <https://sgitario.github.io>. Everything merged to

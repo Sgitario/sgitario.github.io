@@ -3,7 +3,7 @@
 PYTHON ?= python3
 VENV ?= .venv
 
-.PHONY: help setup digest check build clean
+.PHONY: help setup digest check build cv-pdf clean
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-10s\033[0m %s\n", $$1, $$2}'
@@ -30,6 +30,9 @@ check: ## Syntax-check the digest script
 
 build: ## Build the Jekyll site locally (sanity check before publishing)
 	bundle exec jekyll build
+
+cv-pdf: ## Render the CV to PDF locally (requires Typst)
+	typst compile --font-path fonts cv/jose-carvajal-cv.typ cv/Jose-Carvajal-CV.pdf
 
 clean: ## Remove the virtualenv, scratch files and Jekyll output
 	rm -rf $(VENV) .scratch _site

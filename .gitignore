@@ -8,6 +8,7 @@ Gemfile
 Gemfile.lock
 node_modules
 package.json
+cv/Jose-Carvajal-CV.pdf
 
 # Agent harness
 .envrc

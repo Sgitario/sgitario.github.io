@@ -56,6 +56,26 @@ Edit `/_posts/2014-3-3-Hello-World.md` to publish your first blog post. This [Ma
 4. View your website at http://127.0.0.1:4000/
 5. Commit any changes and push everything to the master branch of your GitHub user repository. GitHub Pages will then rebuild and serve your website.
 
+## CV PDF
+
+The CV source is `cv/jose-carvajal-cv.typ`. Install the Typst CLI for your
+platform and run this same command on Windows, macOS, or Ubuntu:
+
+```text
+typst compile --font-path fonts cv/jose-carvajal-cv.typ cv/Jose-Carvajal-CV.pdf
+```
+
+The build uses the Source Sans Pro fonts already in `fonts/` for consistent
+output across operating systems. The `make cv-pdf` target is an optional
+shortcut on systems with `make`; the Typst command above needs no shell-specific
+wrapper.
+
+- Windows: `winget install --id Typst.Typst`
+- macOS: `brew install typst`
+- Ubuntu: download the Linux binary from the
+  [Typst releases page](https://github.com/typst/typst/releases), or install
+  it with Rust using `cargo install --locked typst-cli`.
+
 ## Moar!
 
 I've created a more detailed walkthrough, [**Build A Blog With Jekyll And GitHub Pages**](http://www.smashingmagazine.com/2014/08/01/build-blog-jekyll-github-pages/) over at the Smashing Magazine website. Check it out if you'd like a more detailed walkthrough and some background on Jekyll. :metal:

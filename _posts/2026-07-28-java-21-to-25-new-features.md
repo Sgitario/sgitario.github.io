@@ -3,7 +3,6 @@ layout: post
 title: Java 21 to 25 New Features
 date: 2026-07-28
 tags: [ Java ]
-featured: true
 ---
 
 After looking into [the jump from Java 16 to 21](https://sgitario.github.io/java-16-to-21-new-features/), let's continue with the next LTS: [Java 25](https://openjdk.org/projects/jdk/25/). Same idea as the previous post — big features you get when moving from Java 21 to Java 25, with a bit of runtime context too.

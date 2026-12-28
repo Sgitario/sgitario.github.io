@@ -1,0 +1,28 @@
+version: "1.0"
+
+# Registry of repositories the agent manages.
+# Add companion demo repos as they are created; keep entries minimal.
+
+repositories:
+  blog:
+    github: sgitario/sgitario.github.io
+    kind: jekyll-site
+    description: Personal technical blog (GitHub Pages)
+    local_path: . # this repository
+    default_branch: main
+    publish: github-pages # merging to main deploys the live site
+
+  # Example companion demo repo — add real ones as they are created:
+  #
+  # my-demo:
+  #   github: sgitario/my-demo
+  #   kind: java              # java | python | shell | mixed
+  #   description: Demo for the "..." post
+  #   local_path: ~/sources/Sgitario/my-demo
+  #   default_branch: main
+  #   related_post: 2026-07-28-java-21-to-25-new-features.md
+
+conventions:
+  branch_types: [post, feat, fix, docs]
+  commit_format: conventional # type(scope): description
+  pr_base: main

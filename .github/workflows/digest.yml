@@ -1,0 +1,40 @@
+name: RSS Digest
+
+on:
+  schedule:
+    # Mondays and Thursdays at 07:00 UTC (08:00 Madrid in winter, 09:00 in
+    # summer). GitHub cron is always UTC and cannot follow DST. GitHub may
+    # delay scheduled runs under load, and disables schedules after 60 days
+    # of repository inactivity.
+    - cron: "0 7 * * 1,4"
+  # Allow manual runs from the Actions tab.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Generate and send the RSS digest
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
+          # Edit these feeds to your taste (comma-separated).
+          RSS_FEEDS: "https://www.baeldung.com/feed,https://www.reddit.com/r/java/.rss"
+        run: python scripts/rss_digest.py

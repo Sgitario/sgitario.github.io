@@ -8,3 +8,11 @@ Gemfile
 Gemfile.lock
 node_modules
 package.json
+
+# Agent harness
+.envrc
+.scratch/
+.venv/
+__pycache__/
+*.py[cod]
+.ruff_cache/

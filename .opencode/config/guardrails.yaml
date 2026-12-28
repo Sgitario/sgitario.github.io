@@ -1,0 +1,91 @@
+version: "1.0"
+
+# Security and automation boundaries for the blog agent.
+# Agents must read this file before performing git or credential operations.
+
+context_exclusions:
+  - "**/.env"
+  - "**/.env.*"
+  - "**/.envrc"
+  - "**/secrets/**"
+  - "**/*.pem"
+  - "**/*.key"
+  - "**/credentials*"
+  - "**/token*.json"
+
+secrets_handling:
+  - Never hardcode secrets, tokens, or API keys in source code or posts
+  - Use environment variables for all credentials (.envrc, gitignored)
+  - Google/gws credentials live only under ~/.config/gws/ (mode 600)
+  - Do not log secrets or include them in error messages
+  - Warn before processing anything that looks like a credential
+
+ai_policy:
+  - Review AI-generated content with the same scrutiny as human content
+  - Verify code samples compile/run before publishing them in a post
+  - Do not publish the agent harness internals (.opencode/, AGENTS.md) to the site
+
+commit_rules:
+  - The agent never runs git commit; it may stage explicit paths and draft commit messages
+  - Conventional commit format (type: description), subject under 72 characters
+  - Never include secret values in commit messages
+
+git_commit:
+  forbidden: true
+  policy: >-
+    Never run git commit, in any form or repository. Commits are performed
+    exclusively by the user. This includes all variants: plain commit,
+    -a/--all, --amend, --fixup, and chained commands. The agent may stage
+    explicit file paths when asked and may draft commit messages, but must
+    always leave the commit itself to the user.
+
+git_staging:
+  forbidden_commands:
+    - "git add -A"
+    - "git add --all"
+    - "git add ."
+    - "git commit -a"
+    - "git commit --all"
+  policy: >-
+    Always stage files explicitly by path to avoid committing secrets or
+    unintended changes.
+
+git_remote:
+  forbidden_targets:
+    - "main"
+  requires_explicit_user_consent:
+    - "git push"
+    - "git push -u"
+    - "git push --set-upstream"
+    - "git push --force"
+    - "git push -f"
+    - "git push --force-with-lease"
+  policy: >-
+    Never run git push (any remote, branch, or force variant) unless the user
+    explicitly asked to push in the current task. Never push to main under
+    any circumstances: main publishes the live site via GitHub Pages.
+    Completing local work (branch, stage, commit draft) does not imply
+    permission to publish. After finishing work, summarize what would be
+    pushed and ask before pushing.
+
+scratch_directory:
+  path: .scratch/
+  policy: >
+    Use .scratch/ for downloaded files, logs, drafts, and throwaway
+    artifacts. It is gitignored and excluded from the published site. Prefer
+    caching there over re-fetching the same content repeatedly. Never store
+    credentials there, and do not create scratch files at the repository
+    root.
+
+file_restrictions:
+  never_commit:
+    - ".env"
+    - ".env.*"
+    - ".envrc"
+    - ".scratch/*"
+    - "*.pem"
+    - "*.key"
+    - "*.p12"
+    - "*.pkcs12"
+    - "credentials*.json"
+    - "token*.json"

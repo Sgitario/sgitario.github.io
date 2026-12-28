@@ -83,5 +83,9 @@ exclude:
   - LICENSE
   - README.md
   - CNAME
+  - AGENTS.md
+  - Makefile
+  - requirements.txt
+  - scripts
   
 theme: minima

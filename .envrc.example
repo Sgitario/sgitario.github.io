@@ -1,0 +1,28 @@
+# Agent credentials — copy to `.envrc` and fill in values.
+# `.envrc` is gitignored and loaded by direnv, or sourced manually:
+#   source .envrc
+#
+# These variables mirror the GitHub Actions secrets so you can run the
+# digest locally with `make digest`.
+
+# --- Anthropic (Claude API) ---
+export ANTHROPIC_API_KEY=""
+# Optional model override (default: claude-sonnet-5-6):
+# export ANTHROPIC_MODEL="claude-haiku-5-5"
+
+# --- Gmail SMTP (digest delivery) ---
+export GMAIL_ADDRESS="you@gmail.com"
+export GMAIL_APP_PASSWORD="xxxxxxxxxxxxxxxx" # 16 letters, no spaces
+export RECIPIENT_EMAIL="you@gmail.com"
+
+# --- RSS feeds for the local digest (must match the workflow's RSS_FEEDS) ---
+export RSS_FEEDS="https://www.baeldung.com/feed,https://www.reddit.com/r/java/.rss"
+
+# In GitHub Actions these values live in:
+#   Settings → Secrets and variables → Actions
+# (ANTHROPIC_API_KEY, GMAIL_ADDRESS, GMAIL_APP_PASSWORD, RECIPIENT_EMAIL).
+# RSS_FEEDS lives in .github/workflows/digest.yml so it is easy to edit.
+
+# --- Google Workspace (gws CLI, optional interactive mail reads) ---
+# Credentials do NOT live here — they stay in ~/.config/gws/.
+# See .opencode/docs/google-oauth-setup.md

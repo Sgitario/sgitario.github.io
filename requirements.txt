@@ -1,0 +1,4 @@
+# Python dependencies for the RSS digest script (scripts/rss_digest.py).
+# Installed by `make setup` and by the digest GitHub Actions workflow.
+anthropic>=0.40
+feedparser>=6.0

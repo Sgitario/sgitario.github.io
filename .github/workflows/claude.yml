@@ -1,0 +1,45 @@
+name: Claude Code
+
+# Remote agent: when a comment on an Issue or PR mentions @claude, Anthropic's
+# claude-code-action runs Claude Code against this repository. Claude can
+# answer questions, edit files, and open pull requests on its own branches
+# (branch_prefix defaults to "claude/").
+#
+# Required repository settings (Settings → Actions → General):
+#   - Workflow permissions: Read and write permissions
+#   - Allow GitHub Actions to create and approve pull requests
+# Required secret: ANTHROPIC_API_KEY
+#
+# By default the action only runs for comments by users with write access to
+# this repository, so outside contributors cannot trigger it.
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+
+jobs:
+  claude:
+    # Skip the run entirely when the comment does not mention @claude.
+    if: |
+      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create branches and commits
+      issues: write # reply on issues
+      pull-requests: write # reply on PRs and open pull requests
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          # Optional tweaks:
+          # claude_args: --max-turns 15
+          # branch_prefix: "claude/"

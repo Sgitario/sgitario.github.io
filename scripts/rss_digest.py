@@ -251,7 +251,6 @@ def generate_digest_html(
         + "\n\nProduce the digest now."
     )
 
-    client = build_client()
     logger.info("Calling Claude (%s) with %d articles", model, len(articles))
     message = client.messages.create(
         model=model,

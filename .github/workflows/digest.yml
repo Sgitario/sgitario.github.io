@@ -28,10 +28,10 @@ jobs:
       ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
@@ -44,6 +44,19 @@ jobs:
           curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
             | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
+
+      - name: Show OIDC token claims (federation debugging)
+        run: |
+          python3 - <<'PY'
+          import base64, json, os
+          token = open(os.environ["ANTHROPIC_IDENTITY_TOKEN_FILE"]).read().strip()
+          payload = token.split(".")[1]
+          payload += "=" * (-len(payload) % 4)
+          claims = json.loads(base64.urlsafe_b64decode(payload))
+          print("iss:", claims.get("iss"))
+          print("sub:", claims.get("sub"))
+          print("aud:", claims.get("aud"))
+          PY
 
       - name: Generate and send the RSS digest
         env:

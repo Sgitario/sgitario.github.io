@@ -5,20 +5,20 @@ date: 2025-02-14
 tags: [ Java ]
 ---
 
-In this post, we will explore how to propagate the MDC (Mapped Diagnostic Context) among REST endpoints using the JAX-RS API standard and Kafka consumers/producers in Quarkus and Spring Boot services.
+In this post, we'll explore how to propagate the MDC (Mapped Diagnostic Context) across REST endpoints and Kafka consumers and producers in Quarkus and Spring Boot services.
 
 # Motivation
 
-Why should we propagate the MDC context across REST endpoints and Kafka?
+Why should we propagate MDC context across REST endpoints and Kafka?
 
-There are multiple use cases, but one of the most important is troubleshooting. A common scenario is writing integration tests that involve multiple REST endpoints, where we want to track which actions are triggered by each test. By propagating the MDC context, we gain better observability and debugging capabilities.
+There are several use cases, but troubleshooting is one of the most important. For example, integration tests may call multiple REST endpoints, and we may want to track which actions each test triggers. Propagating MDC context improves observability and debugging.
 
-If your system already has an observability setup (e.g., using OpenTelemetry), tracing context is automatically propagated across REST and Kafka in most frameworks like Spring Boot and Quarkus. For SmallRye Reactive Messaging in Quarkus, you can check [these changes](https://github.com/smallrye/smallrye-reactive-messaging/pull/659) to understand how it works.
+If your system already uses an observability framework such as OpenTelemetry, tracing context is automatically propagated across REST and Kafka in many frameworks, including Spring Boot and Quarkus. For SmallRye Reactive Messaging in Quarkus, see [these changes](https://github.com/smallrye/smallrye-reactive-messaging/pull/659) for more details.
 
 # Scenario
 
-Let's introduce the scenario that we'll use during this post. We'll have the following components:
-- API service: REST + kafka producer service:
+Let's introduce the scenario we'll use in this post. It has the following components:
+- **API service:** A REST API and Kafka producer.
 
 ```java
 @Path("/api")
@@ -35,7 +35,7 @@ public class Resource {
 }
 ```
 
-- Worker service: Kafka consumer service:
+- **Worker service:** A Kafka consumer.
 
 ```java
 @ApplicationScoped
@@ -49,23 +49,23 @@ public class MessageConsumer {
 }
 ```
 
-If integration tests are poorly designed, data pollution may occur, causing random test failures. Identifying the root cause becomes difficult without proper tracking. To improve troubleshooting, we need a way to track which test triggered each action.
+Poorly designed integration tests can pollute data and cause random failures. Without proper tracking, finding the root cause is difficult. To improve troubleshooting, we need to know which test triggered each action.
 
-## Creating a test context
+## Creating a Test Context
 
-To solve this, we introduce a test context, using the test name as a unique identifier. We pass this identifier via an HTTP header ("x-it-test").
+To solve this, we'll use the test name as a unique identifier and pass it in an HTTP header (`x-it-test`).
 
 ## MDC Context
 
-Instead of modifying all log traces, we propagate the "x-it-test" header using the MDC context. To log this header, we configure the logging format:
+Instead of modifying every log statement, we'll propagate the `x-it-test` header through the MDC context. To include this header in logs, configure the logging format:
 
 - For Quarkus:
 
-```
+``` properties
 quarkus.log.console.format=[it-test=%X{x-it-test}] %d{yyyy-MM-dd HH:mm:ss,SSS} %-5p [%c{3.}] (%t) %s%e%n
 ```
 
-More information [here](https://quarkus.io/guides/logging#use-mdc-to-add-contextual-log-information).
+See [the Quarkus logging guide](https://quarkus.io/guides/logging#use-mdc-to-add-contextual-log-information) for more information.
 
 - For Spring Boot, in logback-spring.xml:
 
@@ -77,9 +77,9 @@ More information [here](https://quarkus.io/guides/logging#use-mdc-to-add-context
 </appender>
 ```
 
-## JAX WS RS API filters
+## JAX-RS API Filters
 
-The test must add the "x-it-test" header when calling the API service. The API service then needs a request filter to store this header in the MDC context:
+The test must include the `x-it-test` header when calling the API service. The API service then uses a request filter to store the header in the MDC context:
 
 ```java
 @Component // this annotation for Spring Boot only!
@@ -94,17 +94,17 @@ public class MdcLoggingContainerRequestFilter implements ContainerRequestFilter 
 }
 ```
 
-More information about Quarkus [here](https://quarkus.io/guides/rest#the-jakarta-rest-way).
+See the [Quarkus REST guide](https://quarkus.io/guides/rest#the-jakarta-rest-way) for more information.
 
 ## Kafka Consumer/Producers interceptors
 
-The implementation varies between frameworks:
+The implementation differs between frameworks:
 
 ### For Quarkus
 
-Quarkus uses the Smallrye Messaging Reactive implementation for Kafka, so this is not really about Quarkus, but the Smallrye Messaging framework.
+Quarkus uses SmallRye Reactive Messaging for Kafka, so this implementation is specific to SmallRye Messaging rather than Quarkus itself.
 
-We need the outgoing interceptor to propagate the header from the MDC context to the Kafka message header:
+We need an outgoing interceptor to copy the header from the MDC context to the Kafka message:
 
 ```java
 @Default
@@ -128,7 +128,7 @@ public class MdcOutgoingInterceptor implements OutgoingInterceptor {
 }
 ```
 
-And the incoming interceptor to propagate the header from the Kafka message header to the MDC context back:
+We also need an incoming interceptor to copy the header from the Kafka message back into the MDC context:
 
 ```java
 @Default
@@ -153,17 +153,17 @@ public class MdcIncomingInterceptor implements IncomingInterceptor {
 ```
 
 Important considerations:
-- Smallrye Messaging Reactive only supports one IncomingInterfactor and one OutgoingInterceptor. If you have multiple implementations, it will use only one, the one with more priority. I'm not sure if this was designed like this for some purpose, but checking the implementation, I don't see a reason for this strong limitation...
+- SmallRye Reactive Messaging supports only one `IncomingInterceptor` and one `OutgoingInterceptor`. If multiple implementations are registered, it uses the one with the highest priority.
 
-- The `@Default` annotation is to configure these interceptors for all the channels. An alternative is to use the `@Identifier("channel-a")` annotation and the interceptor would only work for the channel `channel-a`. 
+- The `@Default` annotation applies these interceptors to all channels. Alternatively, use `@Identifier("channel-a")` to apply an interceptor only to the `channel-a` channel.
 
-More information [here](https://smallrye.io/smallrye-reactive-messaging/4.26.0-RC2/concepts/decorators/#intercepting-incoming-and-outgoing-messages).
+See [the SmallRye documentation](https://smallrye.io/smallrye-reactive-messaging/4.26.0-RC2/concepts/decorators/#intercepting-incoming-and-outgoing-messages) for more information.
 
 - For Spring Boot
 
-The idea is basically the same, but the interfaces change a bit.
+The approach is similar, but the interfaces are different.
 
-We need the producer interceptor to propagate the header from the MDC context to the Kafka message header:
+We need a producer interceptor to copy the header from the MDC context to the Kafka message:
 
 ```java
 public class MdcProducerInterceptor implements ProducerInterceptor<Object, Object> {
@@ -188,7 +188,7 @@ public class MdcProducerInterceptor implements ProducerInterceptor<Object, Objec
 }
 ```
 
-And configure the producer to use this interceptor:
+Then configure the producer to use this interceptor:
 
 ```java
 @NotNull
@@ -200,7 +200,7 @@ And configure the producer to use this interceptor:
   }
 ```
 
-Also, we need to record interceptor to propagate the header from the Kafka message header to the MDC context back:
+We also need a consumer interceptor to copy the header from the Kafka message back into the MDC context:
 
 ```java
 public class MdcRecordInterceptor<K, V> implements RecordInterceptor<K, V> {
@@ -216,7 +216,7 @@ public class MdcRecordInterceptor<K, V> implements RecordInterceptor<K, V> {
 }
 ```
 
-And configure the consumer factory to use this interceptor:
+Then configure the consumer factory to use this interceptor:
 
 ```java
 @Bean
@@ -230,4 +230,4 @@ ConcurrentKafkaListenerContainerFactory<String, String>kafkaContainerFactory() {
 
 # Conclusion
 
-By propagating the MDC context across REST endpoints and Kafka consumers/producers, we enhance observability and troubleshooting. This approach enables us to track integration test executions and debug issues more efficiently. Whether using Quarkus or Spring Boot, implementing this mechanism ensures a consistent tracing context across distributed services.
+Propagating MDC context across REST endpoints and Kafka consumers and producers improves observability and troubleshooting. It lets us track integration test execution and debug issues more efficiently. This approach provides a consistent tracing context across distributed services, whether we use Quarkus or Spring Boot.

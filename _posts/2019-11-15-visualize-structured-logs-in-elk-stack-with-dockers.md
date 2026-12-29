@@ -5,15 +5,15 @@ date: 2019-11-15
 tags: [ Design Patterns, ELK ]
 ---
 
-By default, the logging frameworks outputs the traces in plain text and tools like ELK can't fully process these traces. We could workaround the issue by adapting the messages using Logstash, but if we are using another tool like Prometheus, we would need to workaround it there as well. Therefore, if we "structure" or send the traces in JSON format directly, all the tools can benefit of.
+By default, logging frameworks output traces as plain text, which tools like ELK cannot fully process. We could work around this by adapting messages with Logstash, but other tools, such as Prometheus, would need a similar workaround. If we send structured logs directly in JSON format, all these tools can benefit.
 
-In this tutorial, we'll see how to visualize these traces in Kibana (using ELK stack).
+In this tutorial, we'll visualize structured logs in Kibana using the ELK stack.
 
 ## Start ELK stack
 
-We'll be using docker compose to start-up the whole ELK stack.
+We'll use Docker Compose to start the ELK stack.
 
-First, we need to configure our logstash pipeline:
+First, configure the Logstash pipeline:
 
 - *logstash.conf*: let's listen the file system as input; and send the logs to elasticsearch as only output.
 
@@ -78,11 +78,11 @@ networks:
 > docker-compose up
 ```
 
-Now, we can browse our traces in our local [Kibana](http://localhost:5601/app/kibana#/home?_g=()).
+We can now view the logs in our local [Kibana instance](http://localhost:5601/app/kibana#/home?_g=()).
 
 ## Start-Up our app
 
-The only thing we would need to do here is to output the traces in the folder that logstash is listening (see above). 
+The only change we need is to write the logs to the folder that Logstash is monitoring (see above).
 
 *logback.xml*:
 
@@ -105,18 +105,18 @@ The only thing we would need to do here is to output the traces in the folder th
 
 ## Configure Kibana to visualize logs
 
-- First, we need to create a new index: follow the instructions [here](https://www.elastic.co/guide/en/kibana/current/tutorial-define-index.html)
-- And then we can now see our traces in the **Discovery** page in Kibana! This is how looks like now:
+- First, create a new index by following the [instructions here](https://www.elastic.co/guide/en/kibana/current/tutorial-define-index.html).
+- Then view the logs on Kibana's **Discover** page. It should look like this:
 
 ![Kibana Logs]({{ site.url }}{{ site.baseurl }}/images/elk-json-logback-1.png)
 
-As we can see, the traces are NOT structured. They are still plain messages. Let's do it!
+As we can see, the logs are still plain messages rather than structured data. Let's fix that.
 
-## Structure the traces
+## Structure the Logs
 
-With logback and Spring, this is extremely easy:
+With Logback and Spring, this is straightforward:
 
-1.- Add the logstash maven dependency in our pom.xml:
+1. Add the Logstash Maven dependency to `pom.xml`:
 
 ```xml
 <dependency> 
@@ -126,7 +126,7 @@ With logback and Spring, this is extremely easy:
 </dependency>
 ```
 
-2.- Configure the appender to use the new logstash encoder:
+2. Configure the appender to use the new Logstash encoder:
 
 ```xml
 <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -139,11 +139,11 @@ With logback and Spring, this is extremely easy:
 </appender>
 ```
 
-Now, we're sending writting traces in JSON format and logstash is reading these traces from the output file.
+Now we're writing logs in JSON format, and Logstash is reading them from the output file.
 
 ## Mastering Logs
 
-If we're building a services app, another really well-designed framework is [Logbook](https://github.com/zalando/logbook) by Zalando. This framework will output all the information about requests/responses done within our application. So, every request/response made to our app or done to a third party by our app will be traced. This framework is really well integrated with Spring Boot and HTTP utilities like [RestRemplate](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/client/RestTemplate.html), [HttpClient](https://hc.apache.org/httpcomponents-client-4.5.x/index.html) or [OkHttp](https://square.github.io/okhttp/) with minor tweaking.
+If we're building a service, another well-designed framework is Zalando's [Logbook](https://github.com/zalando/logbook). It logs request and response details for both inbound calls and calls our application makes to third parties. Logbook integrates well with Spring Boot and HTTP clients such as [RestTemplate](https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/client/RestTemplate.html), [HttpClient](https://hc.apache.org/httpcomponents-client-4.5.x/index.html), and [OkHttp](https://square.github.io/okhttp/) with minimal configuration.
 
 ```xml
 <dependency>
@@ -153,7 +153,7 @@ If we're building a services app, another really well-designed framework is [Log
 </dependency>
 ```
 
-So, we're saying that can trace **in** and **out** calls just adding the above dependency in our Spring Boot application, so it would be great if we could correlate all these in/out calls somehow. Let's embrace [Spring Cloud Sleuth](https://spring.io/projects/spring-cloud-sleuth) that will do exactly this for us. To enable it, it's just about to add the dependency in the pom.xml as well:
+The dependency above lets us trace **inbound** and **outbound** calls from our Spring Boot application. To correlate these calls, we can add [Spring Cloud Sleuth](https://spring.io/projects/spring-cloud-sleuth). Enable it by adding the dependency to `pom.xml`:
 
 ```xml
 <dependency>
@@ -162,9 +162,9 @@ So, we're saying that can trace **in** and **out** calls just adding the above d
 </dependency>
 ```
 
-This dependency will add the "traceId" and "correlation" fields to the trace.
+This dependency adds `traceId` and correlation fields to each trace.
 
-Another nice addition is to structure the Logbook traces a deeper level using Logstash:
+We can also use Logstash to add more structure to Logbook traces:
 
 *logstash.conf*:
 
@@ -186,11 +186,11 @@ output {
 }
 ```
 
-Now, we can see lot of new fields in Kibana like the http.origin, or http.method or http.request. Really useful to troubleshoot issues.
+Now Kibana shows additional fields such as `http.origin`, `http.method`, and `http.request`, which are useful for troubleshooting.
 
 ## StructuredArguments: Adding new fields when logging traces
 
-The logstash encoder dependency adds a very simple way to add new fields just adding:
+The Logstash encoder dependency provides a simple way to add fields:
 
 ```java
 import static net.logstash.logback.argument.StructuredArguments.keyValue;
@@ -199,7 +199,7 @@ int size = 10;
 log.info("Listing messages {}", keyValue("size", size));
 ```
 
-However, using this dependency is not the only way to add custom fields, indeed the standard approach is using the MDC (Mappend Diagnostic Context):
+However, this is not the only way to add custom fields. The standard approach is to use the MDC (Mapped Diagnostic Context):
 
 ```java
 MDC.put("size", size);
@@ -213,7 +213,7 @@ try (var ignored = MDC.putCloseable("size", size)) {
 }
 ```
 
-Finally, we need to tell the logstash encoder to include the structured arguments in the *logback.xml*:
+Finally, tell the Logstash encoder to include the structured arguments in *logback.xml*:
 
 ```xml
 <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
@@ -228,14 +228,14 @@ Finally, we need to tell the logstash encoder to include the structured argument
 </appender>
 ```
 
-And now, we can see the new field available in Kibana:
+We can now see the new field in Kibana:
 
 ![New Field]({{ site.url }}{{ site.baseurl }}/images/elk-json-logback-2.png)
 
-| Update: At latest version of the logstash encoder, you don't need to provide the provider in order to see the MDC attributes. By default, all the fields will be output.
+**Update:** In the latest version of the Logstash encoder, you don't need to provide the provider to see MDC attributes; all fields are output by default.
 
 ## Conclusion
 
-In this tutorial, we learnt how to structure and master the traces so they can be easily processed by ELK stack and any other analytic tools. However, JSON has also some limitations like limited length size or typeless, and that's why [GELF](https://docs.graylog.org/en/3.1/pages/gelf.html) cames in to help. I never used GELF before and I think this would be good for a future post rather.
+In this tutorial, we learned how to structure logs so they can be processed by the ELK stack and other analytics tools. However, JSON has limitations, such as message-size limits and a lack of types. [GELF](https://docs.graylog.org/en/3.1/pages/gelf.html) can help address these issues. I haven't used GELF yet, but it could be a good topic for a future post.
 
-For composing the docker files and configuration, I follow [this repository](https://github.com/lvthillo/docker-elk) instructions. Also, this [post] was very useful to approach this guide.
+For the Docker files and configuration, I followed the instructions in [this repository](https://github.com/lvthillo/docker-elk). This post was also very helpful while preparing the tutorial.

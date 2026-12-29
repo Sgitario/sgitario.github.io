@@ -5,9 +5,9 @@ date: 2021-04-13
 tags: [ Java ]
 ---
 
-MicroProfile 4.0 was released on December 2020 and announced [here](https://microprofile.io/2020/12/23/microprofile-4-0-is-now-available/).
+MicroProfile 4.0 was released in December 2020 and announced [here](https://microprofile.io/2020/12/23/microprofile-4-0-is-now-available/).
 
-Let's see the most relevant changes between 3.0 and 4.0 releases!
+Let's look at the most relevant changes between versions 3.0 and 4.0.
 
 ## Changes that affect all modules
 
@@ -15,13 +15,13 @@ Let's see the most relevant changes between 3.0 and 4.0 releases!
 
 ## MicroProfile Config 2.0
 
-- **Added bulk extraction of properties into POJO using @ConfigProperties**
+- **Added bulk extraction of properties into a POJO using `@ConfigProperties`**
 
-Now, we can inject a group of properties with the same prefix into a POJO. 
+We can now inject a group of properties with the same prefix into a POJO.
 
 For example, having these properties:
 
-```
+``` properties
 server.host = localhost
 server.port=9080
 server.endpoint=query
@@ -42,29 +42,29 @@ public class Details {
 }
 ```
 
-- **Property Expression Enhancements**
+- **Property expression enhancements**
 
-The logic to resolve properties has been enhanced. For example, we can now do:
+Property resolution has been enhanced. For example, we can now write:
 
-```
+``` properties
 server.url=http://${server.host}/endpoint
 server.host=example.org
 ```
 
-And the property `server.url` will be `http://example.org/endpoint`.
+The `server.url` property then resolves to `http://example.org/endpoint`.
 
-Moreover, we can achieve the following syntact for property expressions:
+We can also use the following syntax for property expressions:
 
-```
+``` properties
 server.url=http://${server.host:default.org}/endpoint # default properties
 server.url=http://${host:${default-host}}/endpoint # nested properties
 server.url=http://${server.host}/${path} # composed properties
 server.url=\\${server.host} # no substitution: we would get "${server.host}"
 ```
 
-| Note that this can be a breaking change, so if you need to disable it by default, you need to set `mp.config.property.expressions.enabled` to `false`.
+> **Note:** This can be a breaking change. To disable the feature, set `mp.config.property.expressions.enabled` to `false`.
 
-Finally, we can inject directly `ConfigValue` in our Java classes:
+Finally, we can inject `ConfigValue` directly into our Java classes:
 
 ```java
 @Dependent
@@ -81,32 +81,32 @@ public class MyBean {
 }
 ```
 
-- **Added configuration profiles (ex: dev, testing, live)**
+- **Added configuration profiles (for example, dev, testing, and live)**
 
-We can now control the profile we're using in MicroProfile using the property `mp.config.profile`. 
-And then we can make use of this properties via the properties:
+We can select the active MicroProfile configuration profile using the `mp.config.profile` property.
+We can then use profile-specific properties:
 
-```
+``` properties
 %dev.vehicle.name=car
 %live.vehicle.name=train
 %testing.vehicle.name=bike
 vehicle.name=lorry
 ```
 
-Or directly via the properties files:
+Or define them directly in property files:
 
-```
+``` plain
 META-INF\microprofile-config.properties
 META-INF\microprofile-config-dev.properties
 META-INF\microprofile-config-prod.properties
 META-INF\microprofile-config-testing.properties
 ```
 
-- **Changes in the ConfigSource interface**
+- **Changes to the `ConfigSource` interface**
 
-By adding your own implementation of the `ConfigSource` interface, you can provide a new way to inject properties into your application.
+By implementing the `ConfigSource` interface, you can add a new source of configuration properties to your application.
 
-As an example, we have implemented a in memory config source where we'll keep properties in a in memory map:
+For example, we can implement an in-memory configuration source that stores properties in a map:
 
 ```java
 public class CustomConfigSource implements ConfigSource {
@@ -137,7 +137,7 @@ public class CustomConfigSource implements ConfigSource {
 }
 ```
 
-The above implementation will not compile when using MicroProfile 4.x since now the method `getProperties()` is optional and the method `getPropertyNames` has to be provided:
+The implementation above will not compile with MicroProfile 4.x because `getProperties()` is now optional, while `getPropertyNames()` must be implemented:
 
 ```java
 public class CustomConfigSource implements ConfigSource {
@@ -172,25 +172,25 @@ public class CustomConfigSource implements ConfigSource {
 
 Having this property:
 
-```
+``` plain
 server.url=
 ```
 
-It will throw a `NoSuchElementException` exception now.
+This now throws a `NoSuchElementException`.
 
 ## MicroProfile Health 3.0
 
-- **Default Readiness Statuses (UP/DOWN) for empty check responses**
+- **Default readiness statuses (UP/DOWN) for empty check responses**
 
-Prior to MicroProfile 4.0, the status for an empty response was always DOWN. Now, we can control the default status for empty responses by setting:
+Before MicroProfile 4.0, an empty response always had the status DOWN. We can now set the default status for empty responses:
 
-```
+``` properties
 mp.health.default.readiness.empty.response=UP
 ```
 
-- **The annotation @Health has been removed**
+- **The `@Health` annotation has been removed**
 
-If you were implementation a custom health check such as:
+If you implemented a custom health check like this:
 
 ```java
 @Health
@@ -204,9 +204,9 @@ public class GreetingHealthCheck implements HealthCheck {
 }
 ```
 
-You would need to change the annotation `@Health` to either `@Readiness` or `@Liveness` depends on what you're doing in the health check.
+Change `@Health` to either `@Readiness` or `@Liveness`, depending on the purpose of the health check.
 
-- **HealthCheckResponse.state is renamed to status**
+- **`HealthCheckResponse.state` has been renamed to `status`**
 
 Before:
 
@@ -230,7 +230,7 @@ HealthCheck check() {
 
 ## MicroProfile JWT Auth 1.2
 
-- **New method has been added to get claims from JsonWebToken**
+- **Added a method to retrieve claims from `JsonWebToken`**
 
 ```java
 JsonWebToken token = ...
@@ -239,9 +239,9 @@ Set<String> groups = token.getClaim(Claims.groups);
 // ...
 ```
 
-- **Support for JWT token cookies**
+- **Added support for JWT cookies**
 
-Before, MicroProfile only supported the header `Authentication` to set the Bearer JWT token. Now, this token can be retrieved from the cookies by setting:
+Previously, MicroProfile supported only the `Authorization` header for Bearer JWT tokens. We can now retrieve the token from cookies by setting:
 
 ```
 mp.jwt.token.header=Cookie # where to find the token. Either `Authorization` or `Cookie`
@@ -252,12 +252,12 @@ mp.jwt.token.cookie=mycookiename # the cookie name where to get the JWT token. D
 
 - **Scopes: Base, Application, Vendor**
 
-The following three sets of sub-resource (scopes) are exposed.
-- `base`: metrics that all MicroProfile vendors have to provide and exposed under `/metrics/base`
-- `vendor`: vendor specific metrics (optional) and exposed under `/metrics/application`
-- `application`: application-specific metrics (optional) and exposed under `/metrics/vendor`
+The following three sets of metrics (scopes) are exposed:
+- `base`: Metrics that all MicroProfile vendors must provide, exposed under `/metrics/base`.
+- `vendor`: Optional vendor-specific metrics, exposed under `/metrics/vendor`.
+- `application`: Optional application-specific metrics, exposed under `/metrics/application`.
 
-- **Timer now exposes total elapsed time duration as a metric value**
+- **Timer now exposes total elapsed duration as a metric value**
 
 Having this bean with the `@Timer` annotation:
 
@@ -300,11 +300,11 @@ public class TimedMethodBeanLookupTest {
 
 ```
 
-- **New REST metric for unmapped endpoints**
+- **Added a REST metric for unmapped endpoints**
 
-This is a super useful enhancement to retrieve the number of unmapped REST endpoints has been invoked. The new metric name is called `base_REST_request_unmappedException_total` and counts the occurrences of unmapped exceptions for each REST endpoint.
+This useful enhancement counts requests to unmapped REST endpoints. The metric `base_REST_request_unmappedException_total` records unmapped exceptions for each REST endpoint.
 
-- **CDI producers annotated with @Metric no longer trigger metric registration**
+- **CDI producers annotated with `@Metric` no longer trigger metric registration**
 
 Before, when having this producer:
 
@@ -317,7 +317,7 @@ protected Gauge<Double> createHitPercentage() {
 }
 ```
 
-The `hitPercentage` metric was automatically registered. Now, we need to explicitly register it using the `MetricRegistry`:
+The `hitPercentage` metric was registered automatically. Now we need to register it explicitly using `MetricRegistry`:
 
 ```java
 @Inject
@@ -330,12 +330,12 @@ Gauge<Double> hitPercentageGauge;
 registry.register("hitPercentage", hitPercentageGauge);
 ```
 
-- **MetricRegistry changed from abstract class to interface**
-- **Changed `Timer.update(long duration, java.util.concurrent.TimeUnit)` to `Timer.update(java.time.Duration duration)`**
-- **Changes in the `MetadataBuilder` API**
+- **`MetricRegistry` changed from an abstract class to an interface.**
+- **Changed `Timer.update(long duration, java.util.concurrent.TimeUnit)` to `Timer.update(java.time.Duration duration)`.**
+- **Changes to the `MetadataBuilder` API.**
 
 | Old Method | New Method | Accepts Null Values |
-| ------- | ----------- |
+| -------- | ----------- | -------------------- |
 | withOptionalDisplayName | withDisplayName | Yes |
 | withOptionalDescription | withDescription | Yes |
 | withOptionalType | withType | Yes | 
@@ -343,14 +343,14 @@ registry.register("hitPercentage", hitPercentageGauge);
 
 - **Changes in the `Metadata` API**
 
-Changed existing `getDescription()` and `getUnit()` methods to return String (before they returned Optional<String>).
-Added new methods `description()` and `unit()` to return Optional<String>.
+The existing `getDescription()` and `getUnit()` methods now return `String` instead of `Optional<String>`.
+New `description()` and `unit()` methods return `Optional<String>`.
 
 ## MicroProfile Rest Client 2.0
 
-- **Added support for Server Sent Events**
+- **Added support for Server-Sent Events**
 
-[Server Sent Events](https://www.w3schools.com/html/html5_serversentevents.asp), part of the HTML 5 spec, enable a server to push data to a client asynchronously via events, over HTTP and is now supported in MicroProfile Rest Client!
+[Server-Sent Events](https://www.w3schools.com/html/html5_serversentevents.asp), part of the HTML5 specification, let a server push data asynchronously to a client over HTTP. They are now supported by MicroProfile Rest Client.
 
 The MicroProfile Rest Client specification uses the [Reactive Streams APIs](http://www.reactive-streams.org/) to consume events:
 
@@ -366,13 +366,13 @@ public interface EventsClient {
 
 - **Added support for configuring HTTP proxy servers**
 
-If a REST endpoint needs to be accessed using a proxy server, we can now configure MicroProfile Rest Client to use it. Via properties:
+If a REST endpoint must be accessed through a proxy, we can configure MicroProfile Rest Client to use it through properties:
 
-```
+``` plain
 com.sgitario.EventsClient/mp-rest/proxyAddress=myproxy.com:2000
 ```
 
-Or programmatically:
+Or configure it programmatically:
 
 ```java
 EventsClient client = RestClientBuilder.newBuilder()
@@ -381,15 +381,15 @@ EventsClient client = RestClientBuilder.newBuilder()
                                     .build(EventsClient.class);
 ```
 
-- **Added support for automatically following redirect requests**
+- **Added support for automatically following redirects**
 
-If a REST endpoint has been moved, we'll get a 300 HTTP code to indicate the new location. Now, we can configure the MicroProfile Rest Client to automatically redirect onto the new location by configurating the property:
+If a REST endpoint has moved, it can return an HTTP 3xx status with the new location. We can configure the MicroProfile Rest Client to follow redirects automatically by setting this property:
 
-```
+``` plain
 com.sgitario.EventsClient/mp-rest/followRedirects=true
 ```
 
-Or by doing it in Java:
+Or configure it in Java:
 
 ```java
 EventsClient client = RestClientBuilder.newBuilder()
@@ -402,21 +402,21 @@ EventsClient client = RestClientBuilder.newBuilder()
 
 - **Metric names and scopes changed**
 
-There are two breaking changes in here: (1) the scope of the MicroProfile Fault Tolarence metrics have been moved from `application` to `base`; and (2) the method names are now a `method` tag.
+There are two breaking changes: (1) MicroProfile Fault Tolerance metrics moved from the `application` scope to `base`; and (2) method names are now included in a `method` tag.
 
 Old metric:
-```
+``` plain
 application:ft.<name>.timeout.callsTimedOut.total
 ```
 
 New metric:
-```
+``` plain
 base:ft.timeout.calls.total{method="<name>", timedOut="true"}
 ```
 
-- **Lifecycle of circuit breakers and bulkheads is now Singleton**
+- **Circuit breaker and bulkhead lifecycles are now singleton-scoped**
 
-Therefore, even when doing something like:
+For example, even if we use:
 
 ```java
 @ApplicationScoped // or @RequestScoped
@@ -429,13 +429,13 @@ public class MyService {
 }
 ```
 
-The `MyService` bean will use the specified scope (Application or Request or other), but the circuit breaker will be a Singleton.
+The `MyService` bean uses the specified scope (Application, Request, or another scope), while the circuit breaker is a singleton.
 
 ## MicroProfile OpenAPI 2.0
 
-- **Added @SchemaProperty annotation**
+- **Added the `@SchemaProperty` annotation**
 
-Previously, we had to use the same `@Schema` annotation to define properties, for example:
+Previously, we used the same `@Schema` annotation to define properties, for example:
 
 ```java
 @Schema(name = "Car", description = "Car entity")
@@ -451,7 +451,7 @@ public class Engine {
 }
 ```
 
-It would generate the next OpenAPI definition:
+This generated the following OpenAPI definition:
 
 ```yaml
 openapi: 3.0.3
@@ -478,7 +478,7 @@ components:
           type: string
 ```
 
-Now, we can do this using the new `@SchemaProperty` annotation in one go:
+Now we can define this using the new `@SchemaProperty` annotation:
 
 ```java
 @Schema(name = "Car", description = "Car entity", properties = {
@@ -491,13 +491,13 @@ public class Car {
 }
 ```
 
-This can be useful when having some complex class hierarchy. 
+This can be useful with a complex class hierarchy.
 
-- **Added @APIResponseSchema annotation**
+- **Added the `@APIResponseSchema` annotation**
 
-These annotations ease the way to add descriptions to requests and responses. 
+These annotations make it easier to add descriptions to requests and responses.
 
-Previously, to define a list of objects in an operation, we had to do:
+Previously, to define a list of objects in an operation, we had to:
 
 ```java
 @GET
@@ -508,7 +508,7 @@ public Response getCars() {
 }
 ```
 
-Now:
+Now we can:
 
 ```java
 @GET
@@ -519,9 +519,9 @@ public Response getCars() {
 }
 ```
 
-- **Added @RequestBodySchema annotation**
+- **Added the `@RequestBodySchema` annotation**
 
-For requests body, we can now define the schema this way:
+We can now define the request body schema like this:
 
 ```java
 @POST
@@ -532,11 +532,11 @@ public void updateCar(@RequestBodySchema(Car.class) Car car) {
 }
 ```
 
-- **Added mp.openapi.schema MicroProfile Config property prefix**
+- **Added the `mp.openapi.schema` MicroProfile Config property prefix**
 
-What if we want to add some description to some sources that we can't modify like `java.time.Instant`? We can now do this using the `mp.openapi.schema` properties:
+What if we want to add a description to a type we cannot modify, such as `java.time.Instant`? We can do this using the `mp.openapi.schema` properties:
 
-```
+``` properties
 mp.openapi.schema.java.time.Instant = { \
         "name": "EpochSeconds", \
         "type": "number", \
@@ -546,17 +546,17 @@ mp.openapi.schema.java.time.Instant = { \
     }
 ```
 
-- **A lot of removals and updates in the OpenAPI API**
+- **Many removals and updates to the OpenAPI API**
 
-If you would like to see the full list of breaking changes, go to [here](https://download.eclipse.org/microprofile/microprofile-open-api-2.0/microprofile-openapi-spec-2.0.html#_incompatible_changes).
+For the full list of breaking changes, see [the specification](https://download.eclipse.org/microprofile/microprofile-open-api-2.0/microprofile-openapi-spec-2.0.html#_incompatible_changes).
 
 ## MicroProfile OpenTracing 2.0
 
-**API deletions**:
+**API deletions:**
 
-- `ScopeManager.active()`: no alternative, the reference Scope has to be kept explicitly since the scope was created.
-- `ScopeManager.activate(Span, boolean)`: no alternative auto-finishing has been removed.
-- `Scope.span()`: use ScopeManager.activeSpan() or hold the reference to Span explicitly since the span was started.
-- `SpanBuilder.startActive()`: use Tracer.activateSpan(Span) instead.
-- `Tracer.startManual()`: use Tracer.start() instead.
-- `AutoFinishScopeManager`: no alternative, auto-finishing has been removed.
+- `ScopeManager.active()`: No alternative is provided; keep a reference to the `Scope` when it is created.
+- `ScopeManager.activate(Span, boolean)`: No alternative is provided; auto-finishing has been removed.
+- `Scope.span()`: Use `ScopeManager.activeSpan()` or keep a reference to the `Span` after starting it.
+- `SpanBuilder.startActive()`: Use `Tracer.activateSpan(Span)` instead.
+- `Tracer.startManual()`: Use `Tracer.start()` instead.
+- `AutoFinishScopeManager`: No alternative is provided; auto-finishing has been removed.

@@ -5,31 +5,31 @@ date: 2018-11-20
 tags: [ Blockchain, Spring ]
 ---
 
-We already introduced Blockchain and Ethereum in [an earlier post](https://sgitario.github.io/ethereum-and-solidity-getting-started/). However, there were a couple of points we wanted to explore a bit further:
+In [an earlier post](https://sgitario.github.io/ethereum-and-solidity-getting-started/), we introduced blockchain and Ethereum. Here, we'll explore two topics in more detail:
 - How to deploy a custom Ethereum network?
 - How to use Java to work with the Ethereum network?
 
-Most of the concepts we saw in [the post](https://sgitario.github.io/ethereum-and-solidity-getting-started/) remain. Therefore, we'll only work with a custom Ethereum network deployed in Docker and revisit the examples and expose them on a REST API in Spring Boot. 
+Most of the concepts from [that post](https://sgitario.github.io/ethereum-and-solidity-getting-started/) still apply. Here, we'll use a custom Ethereum network running in Docker, revisit the examples, and expose them through a Spring Boot REST API.
 
 # Deploy a Custom Ethereum Network
 
-In [the previous article](https://sgitario.github.io/ethereum-and-solidity-getting-started/), we worked with [the Rinkeby Ethereum network](https://www.rinkeby.io/#stats). Let's see how to create a local Ethereum network.
+In [the previous article](https://sgitario.github.io/ethereum-and-solidity-getting-started/), we worked with [the Rinkeby Ethereum network](https://www.rinkeby.io/#stats). Now let's create a local Ethereum network.
 
-We followed [this article](https://piotrminkowski.wordpress.com/2018/06/22/introduction-to-blockchain-with-java-using-ethereum-web3j-and-spring-boot/) where it uses the Go ethereum client [Geth](https://github.com/ethereum/go-ethereum) in order to connect to either the Main or Rinkeby network or to deploy a local network. We'll deploy a local ethereum network using the **--dev** parameter:
+The author of [this article](https://piotrminkowski.wordpress.com/2018/06/22/introduction-to-blockchain-with-java-using-ethereum-web3j-and-spring-boot/) uses the Go Ethereum client [Geth](https://github.com/ethereum/go-ethereum) to connect to mainnet or Rinkeby, or to deploy a local network. We'll start a local Ethereum network with the `--dev` parameter:
 
-```
+``` bash
 > docker run -d --name ethereum -p 8545:8545 -p 30303:30303 ethereum/client-go --rpc --rpcapi="db,eth,net,web3,personal" --dev --allow-insecure-unlock
 ```
 
-We can view what the container is doing as:
+We can inspect the container's output with:
 
-```
+``` bash
 > docker logs -f ethereum
 ```
 
 Output:
 
-```
+``` plain
 INFO [11-20|10:25:02.161] Maximum peer count                       ETH=25 LES=0 total=25
 INFO [11-20|10:25:06.497] Using developer account                  address=0xb18b4450B90A21B20ec5eD45df5f1A500E0c476A
 INFO [11-20|10:25:06.498] Starting peer-to-peer node               instance=Geth/v1.8.18-unstable-cf3b187b/linux-amd64/go1.11.2
@@ -53,19 +53,19 @@ INFO [11-20|10:25:06.523] Commit new mining work                   number=1 seal
 INFO [11-20|10:25:06.523] Sealing paused, waiting for transactions
 ```
 
-Note we have 11 nodes in our local ethereum network.
+There are 11 nodes in our local Ethereum network.
 
 ## Create Account
 
-Let's create the account we'll use in the examples. First, we need to connect to our container:
+Let's create the account we'll use in the examples. First, connect to the container:
 
-```
+``` bash
 > docker exec -it ethereum geth attach ipc:/tmp/geth.ipc
 ```
 
 Now, we can use the geth client to create an account with the mnemonic phrase 'ABC':
 
-```
+``` plain
 > personal.newAccount('ABC')
 "0xf4cffcaed2700b9a4e937036a044ea42ecd95e48"
 > personal.unlockAccount("0xf4cffcaed2700b9a4e937036a044ea42ecd95e48", "ABC")
@@ -73,7 +73,7 @@ Now, we can use the geth client to create an account with the mnemonic phrase 'A
 ["0xb18b4450b90a21b20ec5ed45df5f1a500e0c476a", "0xf4cffcaed2700b9a4e937036a044ea42ecd95e48"]
 ```
 
-We can find our new account and a pre-existing one with some ether already in.
+We can see our new account and a pre-existing account that already has some ether.
 
 ## Send Ethers to Accounts
 
@@ -86,17 +86,17 @@ Let's send ether from the pre-existing account to our new account:
 1.00000000202221601202e+23
 ```
 
-We could use "eth.coinbase" in the *from* field if we don't have any account to take the money from. So, we have now all we need in place to continue.
+We can use `eth.coinbase` as the *from* value if we don't have another account to send funds from. Now we have everything we need to continue.
 
 # REST API Application
 
-[In last post](https://sgitario.github.io/ethereum-and-solidity-getting-started/), we developed a React application at frontend using web3j.js framework to connect with [the Metamask](https://metamask.io/) browser plugin and the Rinkby ethereum network. 
+[In the previous post](https://sgitario.github.io/ethereum-and-solidity-getting-started/), we built a React frontend that uses web3.js to connect to the [MetaMask](https://metamask.io/) browser extension and the Rinkeby Ethereum network.
 
-Let's build now a REST application using Spring Boot and again the [web3j](https://github.com/web3j/web3j) java framework to connect with our existing Ethereum local network. Also, we'll use Maven to compile the smart contract written in Solidity and generate the sources. Then we'll deploy this contract.
+Now let's build a REST application with Spring Boot and the [web3j](https://github.com/web3j/web3j) Java framework to connect to our local Ethereum network. We'll also use Maven to compile the Solidity smart contract, generate the source files, and deploy the contract.
 
 ## Maven Dependencies
 
-Let's add [the web3j dependency](https://mvnrepository.com/artifact/org.web3j/core) in our *pom.xml*:
+Add the [web3j dependency](https://mvnrepository.com/artifact/org.web3j/core) to *pom.xml*:
 
 ```xml
 <dependency>
@@ -106,7 +106,7 @@ Let's add [the web3j dependency](https://mvnrepository.com/artifact/org.web3j/co
 </dependency>
 ```
 
-Then, let's configure the web3j plugin to compile and generate the sources from our smart contracts written in Solidity:
+Then configure the web3j plugin to compile our Solidity smart contracts and generate the source files:
 
 ```xml
 <plugin>
@@ -132,13 +132,13 @@ Then, let's configure the web3j plugin to compile and generate the sources from 
 </plugin>
 ```
 
-The plugin will read the contracts at the path in "src/main/resources/contracts" and generate the sources. In order to run the plugin:
+The plugin reads contracts from `src/main/resources/contracts` and generates the source files. To run it:
 
-```
+``` bash
 > mvn web3j:generate-sources
 ```
 
-The final contract in Java will be at *org.sgitario.lottery.blockchain.model.Lottery.java*:
+The generated Java contract is available at *org.sgitario.lottery.blockchain.model.Lottery.java*:
 
 ```java
 package org.sgitario.lottery.blockchain.model;
@@ -172,7 +172,7 @@ public class Lottery extends Contract {
 
 The output after running the web3j plugin is:
 
-```
+``` plain
 [INFO] Scanning for projects...
 [INFO]
 [INFO] ------------------------------------------------------------------------
@@ -185,9 +185,9 @@ The output after running the web3j plugin is:
 [INFO] Solidity Compiler from library is used
 ```
 
-Note that the plugin will use the in-build 0.4.25 Solidity compiler. What about if we want to use the latest Solidity compiler? That's ok. This plugin will first look for existing installed compilers, so let's install the 0.5.0 Solidity compiler. We're using Homebrew on a MAC:
+The plugin uses the built-in Solidity 0.4.25 compiler. If we want to use a newer compiler, it first checks for an installed version. Let's install Solidity 0.5.0 with Homebrew on a Mac:
 
-```
+``` java
 > brew update
 > brew upgrade
 > brew tap ethereum/ethereum
@@ -197,21 +197,21 @@ solc, the solidity compiler commandline interface
 Version: 0.5.0+commit.1d4f565a.Darwin.appleclang
 ```
 
-As we can see, the compiler is now at version 0.5.0.
+The compiler is now at version 0.5.0.
 
 **- Can we generate the sources without the Maven plugin?**
 
-Sure. We can use a Docker image for doing this. Then, we would need to use the web3j tool to generate the Java sources. 
+Yes. We can use a Docker image and then run the web3j tool to generate the Java source files.
 
-```
+``` bash
 > docker run --rm -v src/main/resources:/build ethereum/solc:stable /build/TransactionFee.sol --bin --abi --optimize -o /build
 ```
 
-The image will compile the contact and will generate the ABI interface in */Lottery.abi* and the bytecode in */Lottery.bin*.
+The image compiles the contract and generates the ABI in */Lottery.abi* and the bytecode in */Lottery.bin*.
 
 ## The Lottery contract
 
-Let's use the same lottery contract as in our previous post. We had to upgrade the Solidity syntax to the latest 5.0 compiler:
+Let's use the same lottery contract as in our previous post. We need to update its Solidity syntax for the 0.5.0 compiler:
 
 ```sol
 pragma solidity >0.4.99 <0.6.0;
@@ -255,7 +255,7 @@ contract Lottery {
 
 ## Application
 
-First of all, we need to ensure the *Lottery* contract is deployed. Our approach for doing this is to provide the contract address at startup. In case of the contract address is empty, we'll deploy. Otherwise, we won't do anything. See how the *LotteryConfiguration* configuration looks like:
+First, we need to ensure that the *Lottery* contract is deployed. We'll provide its address at startup. If the address is empty, we'll deploy the contract; otherwise, we won't do anything. Here's the *LotteryConfiguration*:
 
 ```java
 @Configuration
@@ -306,9 +306,9 @@ public class LotteryConfiguration {
 }
 ```
 
-Note, the contract address is empty if not set and that we are deploying with the owning account address. See the *application.properties*:
+Note that the contract address is empty if it hasn't been set. We deploy the contract using the owner's account address. See *application.properties*:
 
-```
+``` properties
 web3j.client-address=http://localhost:8545
 
 lottery.contract.owner-address=0xf4cffcaed2700b9a4e937036a044ea42ecd95e48
@@ -318,7 +318,7 @@ lottery.contract.gas-limit=2000000
 lottery.contract.address=0x02a4de6adc30cf1615e2b4889107d9035e23c10a
 ```
 
-The property *web3j.client-address* is pointing out to our local ethereum network that we deployed in docker. Moreover, we are using a *LotteryProperties* class for all the settings we'll need:
+The *web3j.client-address* property points to our local Ethereum network running in Docker. We also use a *LotteryProperties* class for all the settings we need:
 
 ```java
 @Configuration
@@ -335,7 +335,7 @@ public class LotteryProperties {
 }
 ```
 
-And this is the *LotteryService* service to work with the *Lottery* contract: 
+Here's the *LotteryService*, which interacts with the *Lottery* contract:
 
 ```java
 public class LotteryService {
@@ -378,7 +378,7 @@ public class LotteryService {
 }
 ```
 
-The important notes here is that all the accounts need to load the contract to interact to him. When the account who deployed the contract loads it, then this is the owner of the contract and can do more actions like pick the winner or see the players.
+All accounts must load the contract before interacting with it. The account that deployed the contract is its owner and can perform additional actions, such as picking a winner or viewing the players.
 
 ### Controllers
 
@@ -449,7 +449,6 @@ public class LotteryController {
 
 # Conclusion
 
-We wanted to learn how to configure web3j from zero. However, there is [a nice Spring Boot starter](https://github.com/web3j/web3j-spring-boot-starter) project that auto configure everything for us (including actuators). One of the more challening pieces was to understand whether we're working in wei or ethers. 1 wei in ethers is almost nothing. So ensure we convert the values into wei's.
+We wanted to learn how to configure web3j from scratch. However, there is [a useful Spring Boot starter](https://github.com/web3j/web3j-spring-boot-starter) that automatically configures everything for us, including Actuator support. One of the more challenging parts was understanding whether values were expressed in wei or ether. One wei is a tiny fraction of an ether, so make sure to convert values to wei when needed.
 
-See [my Github repository](https://github.com/Sgitario/blockchain-spring-boot-tutorial) for a full example.
-
+See [my GitHub repository](https://github.com/Sgitario/blockchain-spring-boot-tutorial) for a complete example.

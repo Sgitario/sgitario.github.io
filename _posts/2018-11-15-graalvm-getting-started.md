@@ -5,23 +5,23 @@ date: 2018-11-15
 tags: [ GraalVM ]
 ---
 
-"The world is polyglot". This is why GraalVM is here. There are many languages around. Many of these languages have a strong community behind. There is no a perfect language, but all of them have strengths and weaknesses. So, what about if we could run any language on the same machine without dealing to install anything else? This is [GraalVM](https://www.graalvm.org/)!
+"The world is polyglot." That's why [GraalVM](https://www.graalvm.org/) exists. Many programming languages have strong communities, and no single language is perfect; each has its own strengths and weaknesses. What if we could run programs written in different languages on the same machine without installing a separate runtime for each one?
 
-GraalVM is a Java Virtual Machine that supports many other languages. It works as an interpreter for Java, Groovy, Scala, JS, Ruby, Python, C, C++ ... Therefore, we can run polyglot programs - programs written in multiple languages in only one environment. 
+GraalVM is a virtual machine that supports Java and other languages, including Groovy, Scala, JavaScript, Ruby, Python, C, and C++. This lets us run polyglot programs—programs written in multiple languages—in one environment.
 
-So... Is GraalVM just a Java Virtual Machine that support more languages? **No!** The goal of GraalVM is not only to support more languages, but also to improve the performance of native based runtimes... including Java Virtual Machine. Then, let's see how good is the performance in Java with a very simple example.
+So, is GraalVM just a Java virtual machine with support for more languages? **No.** Its goals include improving the performance of language runtimes, including the Java virtual machine. Let's measure Java performance with a simple example.
 
 # Installation
 
-Follow the instructions from [GraalVM documentation](https://www.graalvm.org/docs/getting-started/):
+Follow the [GraalVM installation instructions](https://www.graalvm.org/docs/getting-started/):
 
 1. Download the image [here](https://github.com/oracle/graal/releases)
-2. Extract the content into a path
-3. Include the binaries into the environment variables
+2. Extract the archive to a directory.
+3. Add the binaries to your environment's `PATH`.
 
-If everything went ok, we should see:
+If everything worked, we should see:
 
-```
+``` bash
 > java -version                                                                    
 openjdk version "1.8.0_192"
 OpenJDK Runtime Environment (build 1.8.0_192-20181024123616.buildslave.jdk8u-src-tar--b12)
@@ -30,9 +30,9 @@ GraalVM 1.0.0-rc9 (build 25.192-b12-jvmci-0.49, mixed mode)
 
 # Benchmark
 
-As we already said, our focus is to measure how good is GraalVM when running the same Java application. The first thing we need is a benchmark. We're going to use [the JMH tool](https://openjdk.java.net/projects/code-tools/jmh/) from OpenJDK for writing benchmarks.
+Our goal is to measure GraalVM's performance when running the same Java application. First, we need a benchmark. We'll use [JMH](https://openjdk.java.net/projects/code-tools/jmh/) from OpenJDK to write it.
 
-First, create a Java 8 Maven project with [the JMH dependency](https://mvnrepository.com/artifact/org.openjdk.jmh) in the *pom.xml*:
+First, create a Java 8 Maven project and add the [JMH dependency](https://mvnrepository.com/artifact/org.openjdk.jmh) to *pom.xml*:
 
 ```xml	
 <properties>
@@ -54,7 +54,7 @@ First, create a Java 8 Maven project with [the JMH dependency](https://mvnreposi
 </dependencies>
 ```
 
-We'll use the *shade* plugin to create the manifest of our standalone benchmark application:
+We'll use the *shade* plugin to package the standalone benchmark application:
 
 ```xml
 <build>
@@ -84,7 +84,7 @@ We'll use the *shade* plugin to create the manifest of our standalone benchmark 
 </build>
 ```
 
-Finally, let's write a simple test using streams in Java that transform the data several times and then output a result:
+Finally, let's write a simple Java benchmark that transforms data several times with streams and returns a result:
 
 ```java
 package benchmarks;
@@ -112,21 +112,21 @@ public class Streams {
 
 To run this benchmark:
 
-```
+``` bash
 > mvn package
 > java -jar target/benchmarks.jar mapReduce  -f1 -wi 4 -i4
 ```
 
-Where:
-- f1: Only one fork
-- wi 4: 4 warmup iterations
-- i4: 4 iterations
+The options mean:
+- `-f 1`: Run one fork.
+- `-wi 4`: Run four warmup iterations.
+- `-i 4`: Run four measurement iterations.
 
 # Results
 
 This is the output running the benchmark in JDK 11:
 
-```
+``` plain
 # JMH version: 1.19
 # VM version: JDK 11.0.1, VM 11.0.1+13-LTS
 # VM invoker: /Library/Java/JavaVirtualMachines/jdk-11.0.1.jdk/Contents/Home/bin/java
@@ -164,7 +164,7 @@ Streams.mapReduce  thrpt    4  37.456 ± 0.431  ops/s
 
 And in GraalVM:
 
-```
+``` plain
 # JMH version: 1.19
 # VM version: JDK 1.8.0_192, VM 25.192-b12-jvmci-0.49
 # VM invoker: /Users/josecarvajal/Development/Apps/graalvm-ce-1.0.0-rc9/Contents/Home/jre/bin/java
@@ -201,4 +201,4 @@ Benchmark           Mode  Cnt   Score   Error  Units
 Streams.mapReduce  thrpt    4  60.735 ± 2.609  ops/s
 ```
 
-There is a **HUGE** difference! The same benchmark in GraalVM scored **60.735** operations per second and in latest JDK 11 **37.456**.
+The difference is substantial: the benchmark achieved **60.735** operations per second in GraalVM, compared with **37.456** in the latest JDK 11.

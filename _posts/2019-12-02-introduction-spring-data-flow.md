@@ -5,33 +5,33 @@ date: 2019-12-02
 tags: [ Spring, DataFlow ]
 ---
 
-This tutorial is an introduction to [Spring Cloud Data Flow](https://dataflow.spring.io/) which allows us to orchestate **streaming** and/or **batch** data pipelines.
+This tutorial introduces [Spring Cloud Data Flow](https://dataflow.spring.io/), which lets us orchestrate **streaming** and **batch** data pipelines.
 
 - What is a data pipeline?
 
-A flow that receives an event from an input, perform some action(s) and send the result to an output. From here, we can design more sophisticated and complex pipelines. The good thing with Spring Cloud Data Flow is that it's fully integrated with [Spring Integration](https://spring.io/projects/spring-integration), so we can implement any [message patterns](https://www.enterpriseintegrationpatterns.com/patterns/messaging/) we can achieve with Spring Integration.
+A data pipeline is a flow that receives an event from an input, performs one or more actions, and sends the result to an output. We can combine these steps to design more sophisticated pipelines. Spring Cloud Data Flow integrates with [Spring Integration](https://spring.io/projects/spring-integration), so we can implement any [message pattern](https://www.enterpriseintegrationpatterns.com/patterns/messaging/) supported by Spring Integration.
 
 - What is an input/output?
 
-The inputs are the **Source**, the outputs are the **Sink** and then we have the **Processor** that consumes the data and returns it to the output.
-It can be any of these: a RabbitMQ queue, a Kafka, Amazon Kinesis, Google Pub/Sub, Azure Event, a database ... or another component within your pipeline.
+The input is the **Source**, the output is the **Sink**, and the **Processor** consumes the data and passes it to the output.
+These components can use a RabbitMQ queue, Kafka, Amazon Kinesis, Google Pub/Sub, Azure Event Hubs, a database, or another component in the pipeline.
 
 ## Quick Overview
 
-Let's going directly to the point. Spring Cloud Data Flow is a platform that allows us to write pipelines or flows to streaming or batch data. These pipelines will be deployed by the platform.
+Let's get straight to the point. Spring Cloud Data Flow is a platform for building streaming or batch data pipelines and deploying them.
 
 ![Spring Data Flow Architecture]({{ site.url }}{{ site.baseurl }}/images/spring_data_flow_1.png)
 
-- Data Flow Server: backend for Web and CLI, validate pipelines, registering .jar and docker images, deploying batch jobs, ...
-- Skipper Server: stream jobs management (deploying, upgrading, history, ...)
+- **Data Flow Server:** Backend for the web interface and CLI. It validates pipelines, registers JARs and Docker images, deploys batch jobs, and more.
+- **Skipper Server:** Manages stream deployments, upgrades, and history.
 
-Both servers use a RDMS database. If not provided, it will use a volatile H2 instance.
+Both servers use an RDBMS database. If none is configured, they use an in-memory H2 instance.
 
-To go further in details about the architecture behind, please go to the [documentation](https://dataflow.spring.io/docs/concepts/architecture/).
+For more details about the architecture, see the [documentation](https://dataflow.spring.io/docs/concepts/architecture/).
 
 ## Start up
 
-Let's start a new instance of our Spring Cloud Data Flow. As usual, we'll be using Docker Compose for this. [The documentation](https://dataflow.spring.io/docs/installation/local/docker/) explains really well how to deploy the system using Docker. However, it uses Kafka and MySQL and I rather RabbitMQ and Posgressql. Why? Because I want to try!
+Let's start a new Spring Cloud Data Flow instance using Docker Compose. [The documentation](https://dataflow.spring.io/docs/installation/local/docker/) explains how to deploy the system with Docker. However, it uses Kafka and MySQL, while I prefer RabbitMQ and PostgreSQL. Why? Because I want to try them!
 
 ```yml
 version: '3'
@@ -148,10 +148,10 @@ volumes:
   scdf-targets:
 ```
 
-| If we want our local Data Flow server can see our Maven local repository, we need to add the above line: "~/.m2/repository:/root/.m2/repository"
+> **Note:** To let the local Data Flow server access our Maven repository, add the line `~/.m2/repository:/root/.m2/repository`.
 
-This configuration depends on the very common *[wait-for-it.sh](https://github.com/Sgitario/springclouddataflow/blob/master/wait-for-it.sh)* script and the *[enabled_plugins](https://github.com/Sgitario/springclouddataflow/blob/master/enabled_plugins)* for rabbitmq.
-In order to run the compose file, first we need to specify the spring data flow version:
+This configuration uses the common *[wait-for-it.sh](https://github.com/Sgitario/springclouddataflow/blob/master/wait-for-it.sh)* script and the RabbitMQ *[enabled_plugins](https://github.com/Sgitario/springclouddataflow/blob/master/enabled_plugins)* file.
+To run the Compose file, first specify the Spring Cloud Data Flow version:
 
 ```sh
 export DATAFLOW_VERSION=2.2.1.RELEASE
@@ -159,7 +159,7 @@ export SKIPPER_VERSION=2.1.2.RELEASE
 docker-compose up
 ```
 
-What is installed after running the docker compose script?
+Which services start when we run Docker Compose?
 
 - Spring Data Flow Dashboard: http://localhost:9393/dashboard/#/apps
 - [Grafana](https://grafana.com/): http://localhost:3000/ (the default username and password is admin/admin)
@@ -167,11 +167,11 @@ What is installed after running the docker compose script?
 
 ## Our First Data Pipeline
 
-Let's create an application with one HTTP POST endpoint to process requests. Each request will go to a queue and be processed by another component. This component takes between 15 to 30 seconds for each request and then will insert a new entry in a table in our database. Alternatively, we can add new requests directly to the queue (using RabbitMQ dashboard for example).
+Let's create an application with an HTTP POST endpoint that processes requests. Each request is sent to a queue and processed by another component. That component takes 15 to 30 seconds to process each request, then inserts a row into our database. Alternatively, we can add requests directly to the queue, for example, through the RabbitMQ dashboard.
 
-### Create new spring boot application
+### Create a New Spring Boot Application
 
-Our application consists of a Web application with Cloud Stream capabilities.
+Our application is a web application with Spring Cloud Stream capabilities.
 
 - *pom.xml*:
 
@@ -286,7 +286,7 @@ public class SinkApplication {
 }
 ```
 
-- Configure Maven to build the jars for each component:
+- Configure Maven to build a JAR for each component:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -357,7 +357,7 @@ public class SinkApplication {
 </project>
 ```
 
-- Build jars:
+- Build the JARs:
 
 ```bash
 mvn clean install -Psource
@@ -365,41 +365,41 @@ mvn clean install -Pprocessor
 mvn clean install -Psink
 ```
 
-The jars are now in our Maven repository.
+The JARs are now in our Maven repository.
 
-- Deploy the jars into Data Flow server
+- Deploy the JARs to the Data Flow server.
 
-Go to Apps > Add Application(s) and then add each application:
+Go to **Apps > Add Application(s)** and register each application:
 
 | Name  | Type | Uri |
-| ------------- | ------------- |
+| ----- | ----- | ----- |
 | source | Source | maven://com.sgitario.dataflow:app:jar:source:0.0.1-SNAPSHOT | 
 | processor | Processor | maven://com.sgitario.dataflow:app:jar:processor:0.0.1-SNAPSHOT | 
 | sink | Sink | maven://com.sgitario.dataflow:app:jar:sink:0.0.1-SNAPSHOT | 
 
-- Create the stream
+- Create the stream.
 
-Go to Streams > Create Stream and select your source, processor and sink and link them each after another. 
+Go to **Streams > Create Stream**, select the source, processor, and sink, and connect them in order.
 
-- Deploy the stream
+- Deploy the stream.
 
 ![Spring Data Flow Stream]({{ site.url }}{{ site.baseurl }}/images/spring_data_flow_2.png)
 
-We're using global properties for RabbitMQ and cpu/memory settings and one application property for our source.
+We're using global properties for RabbitMQ and CPU/memory settings, along with one application property for our source.
 
-After deploying, our stream is now working fine!
+After deployment, our stream is running.
 
 ### Command Line
 
-We have worked with the Data Flow Dashboard, but we can achieve the same using the CLI.
+We've used the Data Flow Dashboard, but we can also accomplish the same tasks with the CLI.
 
-First, we need to download it from [here](http://repo.spring.io/milestone/org/springframework/cloud/spring-cloud-dataflow-shell/1.3.0.M1/spring-cloud-dataflow-shell-1.3.0.M1.jar) and run it:
+First, download the CLI [here](http://repo.spring.io/milestone/org/springframework/cloud/spring-cloud-dataflow-shell/1.3.0.M1/spring-cloud-dataflow-shell-1.3.0.M1.jar) and run it:
 
 ```bash
 java -jar spring-cloud-dataflow-shell-1.3.0.M1.jar --dataflow.uri=localhost:9393
 ```
 
-Then, register our apps and the stream:
+Then register the applications and create the stream:
 
 ```bash
 dataflow:> app register --name source --type source --uri maven://com.sgitario.dataflow:app:jar:source:0.0.1-SNAPSHOT
@@ -411,22 +411,22 @@ dataflow:> stream deploy --name log-data
 
 ## Refactor Our Application using Data Flow capabilities
 
-Ehm... That's all? So far, we have created up to three apps for something that we used to do only in one application... then is this Spring Cloud Data Flow? Not really. Spring Cloud Data Flow is designed to write streams applications with zero code. For example, if we want to implement the above application, we would have only needed to import the basic components to wire up a http-rabbitmq application from [here](https://dataflow.spring.io/rabbitmq-maven-latest).
+Wait, is that all? So far, we've created up to three applications to do something we previously handled in one. Is this what Spring Cloud Data Flow is for? Not really. It is designed to build streaming applications with zero code. For example, to implement the application above, we only need to import the basic components for an HTTP-to-RabbitMQ application from [here](https://dataflow.spring.io/rabbitmq-maven-latest).
 
 ![Spring Data Flow Stream]({{ site.url }}{{ site.baseurl }}/images/spring_data_flow_3.png)
 
-Now, when writing our stream, we will see lot of new components of different kind:
+When we create a stream, we'll see many new components of different types:
 
 ![Spring Data Flow Stream]({{ site.url }}{{ site.baseurl }}/images/spring_data_flow_4.png)
 
-From here, this would be only about to wire up two streams: (1) a http as source and a rabbit as sink; and (2) a rabbit as source, a groovy as processor to wait some time and a log as sink. And configure all the properties accordingly.
+From here, we only need to connect two streams: (1) HTTP as the source and RabbitMQ as the sink; and (2) RabbitMQ as the source, Groovy as a processor that waits for a while, and a log as the sink. Then configure the properties accordingly.
 
 ## Conclusion
 
-Being honest, I'm not a big fan of applications that aim to non technical people can do technical stuff. In real world and according to my experience, the technical people will use these applications in the end.
+Honestly, I'm not a big fan of applications that aim to let non-technical people perform technical tasks. In the real world, and in my experience, technical people end up using these applications.
 
-Spring Cloud Data Flow is really well designed and ease to use, but from my point of view and as other solutions of this type, in mid-long term, it will difficult the troubleshoot of issues since it loses the loop of what the application is doing. Indeed, Grafana would help in here, but still is harder to find something instead of just looking for some logs or traces of an application that you know what is doing and where.
+Spring Cloud Data Flow is well designed and easy to use. However, like other solutions of this kind, it may make troubleshooting more difficult in the medium to long term because it can obscure what the application is doing. Grafana can help, but it may still be harder to investigate an issue than to inspect logs or traces from an application whose behavior and location are familiar.
 
-Another topic that I didn't speak about, It's that apart from being a solution to write application without coding, it also deploys applications in cluster environments. But still I would rather use Rancher (if we need a cool and easy dashboard) or Kubernetes.
+Another topic I haven't covered is that, besides enabling application development without code, Data Flow can deploy applications to cluster environments. I would still prefer Rancher if we need an easy-to-use dashboard, or Kubernetes.
 
-All in all, I liked Spring Cloud Data Flow and, as all Spring solutions, they are really well done and work really fine.
+All in all, I liked Spring Cloud Data Flow. Like other Spring solutions, it is well built and works well.

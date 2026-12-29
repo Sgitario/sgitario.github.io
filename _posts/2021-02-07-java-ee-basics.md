@@ -5,11 +5,11 @@ date: 2021-02-07
 tags: [ Java ]
 ---
 
-I've enrolled in a full course learning path that requires certifications to achieve. The first one is about `Programming in Java EE`. Moreover, sometimes, It's good to recap with some basics concepts around something you're already familiar with. In the end, you always will learn something you have missed or forgotten. 
+I've enrolled in a full learning path that culminates in certifications. The first exam covers `Programming in Java EE`. Even when we're already familiar with a topic, reviewing the basics can help us learn something we missed or forgot.
 
 # Programming in Java EE
 
-From simple Java SE command line application into a multi-tiered enterprise application using various Java EE specifications including:
+The course covers moving from a simple Java SE command-line application to a multi-tiered enterprise application using Java EE specifications such as:
 - Enterprise Java Beans
 - Java Persistence API
 - Java Messaging Service
@@ -20,11 +20,11 @@ From simple Java SE command line application into a multi-tiered enterprise appl
 
 ## Transitioning to Multi-tiered Applications
 
-- Enterprise applications are characterized by their ability to handle transactional workloads, multi-component integration, security, distributed architectures, and scalability.
-- Compare the features of Java EE to Java SE. **Java EE** specification is a set of APIs built on top of Java SE. It provides a runtime environment for running multi-threaded, transactional, secure and scalable enterprise applications. An application server that passes a test suite called the Technology Compatibility Kit (TCK) for Java EE is known as a Java EE compliant application server. Java EE includes support for multiple profiles, or subsets of APIs. For example, the Java EE 7 specification defines two profiles: the full profile and the web profile.
-- Java EE 7 has two profiles `full` and `web`. APIs part of Java EE 7: 
+- Enterprise applications are designed to handle transactional workloads, integrate multiple components, and support security, distributed architectures, and scalability.
+- **Java EE** is a set of APIs built on top of Java SE. It provides a runtime environment for multi-threaded, transactional, secure, and scalable enterprise applications. An application server that passes the Java EE Technology Compatibility Kit (TCK) is considered Java EE-compliant. Java EE supports multiple profiles, or subsets of APIs. For example, Java EE 7 defines the full and web profiles.
+- Java EE 7 has two profiles: `full` and `web`. The APIs included in Java EE 7 are:
 
-```
+``` plain
 Batch API
 Java API for JSON Processing (JSON-P)
 Concurrency utilities
@@ -45,35 +45,35 @@ Bean Validation API
 
 - The Java Community Process:
 
-The Java Community Process (JCP) is an open, participatory process to develop, maintain, and revise Java technology specifications. The JCP fosters evolution of the Java platform in cooperation with the international Java developer community.
+The Java Community Process (JCP) is an open, participatory process for developing, maintaining, and revising Java technology specifications. It fosters the evolution of the Java platform in cooperation with the international Java developer community.
 
-Any individual or organization can join the JCP and participate in the standardization process. The JCP manages the specification of a large number of APIs using Java Specification Requests (JSR).
+Any individual or organization can join the JCP and participate in the standardization process. The JCP manages API specifications through Java Specification Requests (JSRs).
 
-Members are free to submit proposals for JSRs for any Java APIs. The proposal is reviewed by the JCP Executive Committee (EC), which consists of several senior Java community leaders elected by the JCP members. Once approved, a proposal is managed by a team of JCP members called as an Expert Group (EG).
+Members can submit proposals for JSRs for Java APIs. The JCP Executive Committee (EC), made up of senior Java community leaders elected by JCP members, reviews each proposal. Once approved, a team of JCP members called an Expert Group (EG) manages it.
 
-The expert group is responsible for defining, finalizing, and maintaining the specification of the API under the leadership of a Specification Lead (SL). When the JSR is ready for release, it is approved by the executive committee and becomes a JCP standard. Each JSR can be incrementally evolved and refined based on the needs of Java developers and current technology trends.
+The expert group defines, finalizes, and maintains the API specification under the leadership of a Specification Lead (SL). When the JSR is ready for release, the executive committee approves it and it becomes a JCP standard. Each JSR can be updated based on developers' needs and current technology trends.
 
 All individual APIs that constitute the Java EE 7 specification, itself managed in a separate JSR, have been developed under the JCP process and have individual JSRs managed by separate expert groups specializing in a particular technology domain.
 
-The JCP, in collaboration with the expert groups, is also responsible for publishing a Technology Compatibility Kit (TCK), a test suite that verifies whether an implementation conforms to the specification. For example, an application server is said to be "Java EE 7 compatible" only if it passes the Java EE 7 TCK fully and completely, without any errors or failures.
+The JCP and expert groups also publish a Technology Compatibility Kit (TCK), a test suite that verifies whether an implementation conforms to its specification. For example, an application server is "Java EE 7 compatible" only if it passes the Java EE 7 TCK without errors or failures.
 
-- Describe various multi-tiered architectures. The advantage of using tiered architectures is that as the application scales to handle more and more end-users, each of the tiers can be independently scaled to handle the increased workload by adding more servers (a process known as "scale out"). There is also the added benefit that components across tiers can be independently upgraded without impacting other components.
+- **Multi-tiered architectures:** As an application scales to handle more users, each tier can be scaled independently by adding servers (a process known as "scale out"). Components in different tiers can also be upgraded independently.
 
-```
+``` plain
 web-centric architecture
 Business-to-Business (B2B)
 ```
 
 ## Packaging and Deploying a Java EE Application
 
-- An application server is a software component that provides the necessary runtime environment and infrastructure to host and manage Java EE enterprise applications. Red Hat JBoss Enterprise Application Platform 7, JBoss EAP 7, or simply EAP, and is based on the Wildfly open source software. Concepts in EAP:
+- **Application server:** Provides the runtime environment and infrastructure needed to host and manage Java EE enterprise applications. Red Hat JBoss Enterprise Application Platform 7 (JBoss EAP 7, or simply EAP) is based on the WildFly open-source project. Key EAP concepts include:
 
-```
+``` java
 modules: versioned apps (it includes the EAP core)
 containers: interface between application components and low-level infra services. Ex: Web or EJB containers.
 ```
 
-- The Java Naming and Directory Interface (JNDI) is a Java API for a directory service (for looking up remote or not resources) that allows components to discover and look up objects via a logical name. Example:
+- **Java Naming and Directory Interface (JNDI):** A Java API for directory services that lets components look up local or remote resources by logical name. For example:
 
 ```xml
 <subsystem xmlns="urn:jboss:domain:datasources:4.0">
@@ -105,24 +105,24 @@ public class TestDS {
 
 - Packaging and Deploying Java EE Applications
 
-```
+``` plain
 jar: java code, XML deployment descriptors, or code-level annotations
 war: jar files, XML deployment descriptor files under the WEB-INF or WEB-INF/classes/META-INF folders
 ear: jar files, war files, XML deployment descriptors in the META-INF folder
 ```
 
-- Maven deploys applications to JBoss EAP using the Wildfly Maven plug-in, which provides features to deploy and undeploy applications to EAP. It supports deploying all three types of deployment units: JAR, WAR, and EAR.
+- Maven deploys applications to JBoss EAP using the WildFly Maven plugin, which can deploy and undeploy applications. It supports all three deployment unit types: JAR, WAR, and EAR.
 
 ## Creating Enterprise Java Beans
 
-- Enterprise Java Beans (EJB): where to implement the application business logic. There are two types: 
+- **Enterprise JavaBeans (EJBs):** A place to implement application business logic. There are two types:
 
-```
+``` plain
 session (sync): stateless, stateful, singleton
 message driven bean (MDB) (async):
 ```
 
-- Access an EJB both locally and remotely. Example:
+- Access an EJB both locally and remotely. For example:
 
 ```java
 @Stateless
@@ -140,7 +140,7 @@ public class TodoClient {
 }
 ```
 
-Remotely, an common interface must exist between the client and the server:
+For remote access, a common interface must be available to both the client and server:
 
 ```java
 @Stateless
@@ -171,38 +171,38 @@ public class CalculatorClient {
 }
 ```
 
-You also need to provide a file called jndi.properties in the class path of the client program, with the host name, IP address, port, and security details (if secured for remote access) of the remote application server where the EJB is running.
+You also need to add a `jndi.properties` file to the client's classpath. It should contain the hostname, IP address, port, and any security details required to access the remote application server running the EJB.
 
-```
+``` properties
 java.naming.factory.initial=org.jboss.naming.remote.client.InitialContextFactory
 java.naming.provider.url=http-remoting://10.2.0.15:8080
 jboss.naming.client.ejb.context=true
 ```
 
-- Describe the life cycle of EJBs:
+- **EJB lifecycle:**
 
 For Stateful:
-```
+``` plain
 Does Not Exist -> Ready -> Passivated
 ```
 
 For Stateless:
-```
+``` plain
 Does Not Exist -> Ready -> Bean Pool (Inactive)
 ```
 
 For Singleton:
-```
+``` plain
 Does Not Exist -> Ready
 ```
 
 All can be controlled via annotations `@PostConstruct`, `@PreDestroy`, ...
 
-- Describe container-managed and bean-managed transactions and demarcate each in an EJB. Two ways:
+- **Container-managed and bean-managed transactions:** EJBs support two transaction-management approaches:
 
-Implicit or Container Managed Transaction (CMT): all automatic. Can be controlled using annotations `@TransactionAttribute(TransactionAttributeType.REQUIRED or .REQUIRES_NEW or .MANDATORY or .NOT_SUPPORTED or .SUPPORTS or .NEVER)`
+**Container-managed transactions (CMT):** Managed automatically by the container. Configure them with `@TransactionAttribute` and values such as `REQUIRED`, `REQUIRES_NEW`, `MANDATORY`, `NOT_SUPPORTED`, `SUPPORTS`, or `NEVER`.
 
-Explicit or Bean Managed Transaction (BMT): managed by devs. Example:
+**Bean-managed transactions (BMT):** Managed explicitly by the developer. For example:
 
 ```java
 @Stateless
@@ -347,7 +347,7 @@ TypedQuery<Make> query = em.createQuery("SELECT ma FROM Make ma JOIN FETCH ma.mo
 
 ## Creating REST Services
 
-- Describe JAX-RS RESTful Web Services: JAX-RS is the Java API for creating lightweight RESTful web services. In Red Hat JBoss EAP 7, the implementation of JAX-RS is RESTEasy, which is fully compliant with the JSR-311 specification entitled Java API for RESTful Web Services 2.0 and provides additional features for efficient development of REST services.
+- **JAX-RS RESTful web services:** JAX-RS is the Java API for creating lightweight RESTful web services. In Red Hat JBoss EAP 7, JAX-RS is implemented by RESTEasy, which complies with JSR 311 (Java API for RESTful Web Services 2.0) and provides additional features for efficient REST service development.
 
 ```java
 @ApplicationPath("/api")
@@ -412,17 +412,17 @@ Item foundItem = response.readEntity(Item.class);
 client.close();
 ```
 
-- Describe JAX-WS Web Services: JAX-WS is the Java API for XML-based web services using the Simple Object Access Protocol (SOAP). JBossWS is the JSR-224 Java API for XML-based Web Services 2.2 specification compliant implementation for JAX-WS in Red Hat JBoss EAP 7. To define a standard protocol for communication between applications, JAX-WS services use an XML definition file written using Web Services Description Language (WSDL).
+- **JAX-WS web services:** JAX-WS is the Java API for XML-based web services that use the Simple Object Access Protocol (SOAP). JBossWS is the JSR 224-compliant implementation of JAX-WS in Red Hat JBoss EAP 7. JAX-WS services use an XML definition file written in Web Services Description Language (WSDL) to define how applications communicate.
 
 ## Implementing Contexts and Dependency Injection
 
-The Contexts and Dependency Injection (CDI) specification is one of many subordinate specifications within the Java EE specification. While CDI was introduced in Java EE 6, the concepts behind CDI have been around in various frameworks including Spring, Google Guice, and others. The Java Community Process introduced Java Specification Request 299 in its final form in December 2009. JSR 346 formally defines CDI for the Java EE 7 platform. This means that every application server that is certified as Java EE 7 compliant, such as JBoss EAP, must support contexts and dependency injection natively.
+The Contexts and Dependency Injection (CDI) specification is one of the specifications included in Java EE. CDI was introduced in Java EE 6, although similar concepts had already appeared in frameworks such as Spring and Google Guice. Java Specification Request (JSR) 299 was finalized in December 2009, and JSR 346 defines CDI for Java EE 7. Therefore, every Java EE 7-compliant application server, including JBoss EAP, must support contexts and dependency injection natively.
 
 - Using Dependency Injection: @Inject, using Qualifiers, using Producers
 
 - Comparing resource injection and CDI:
 
-CDI is similar to using resource injection to inject resources such as a @PersistenceContext and a persistence.xml file. Both approaches create resource dependencies managed by the container, and both loosely couple application components. They do, however, differ in several important ways. Because resource injection uses the JNDI name to inject a resource, resource injection is not type safe like CDI. CDI is type safe because objects are instantiated based on type. Further, CDI is able to inject regular Java classes directly, while resource injection cannot inject regular classes and instead refers to the resource by JNDI names.
+CDI is similar to resource injection, which injects resources such as a `@PersistenceContext` using `persistence.xml`. Both approaches create container-managed dependencies and loosely couple application components, but they differ in important ways. Resource injection uses JNDI names and is not type-safe like CDI. CDI resolves dependencies by type and can inject regular Java classes directly, while resource injection refers to resources by their JNDI names.
 
 - Comparing EJB and CDI
 
@@ -439,11 +439,11 @@ The @Named annotation provides a mechanism for EJBs to be referenced using expre
 
 ## Creating Messaging Applications with JMS
 
-Messaging technology or message-oriented-middleware (MOM) is an essential tool used by many developers in enterprises around the world. By enabling asynchronous processing between loosely-coupled systems, messaging allows developers to build applications that are more efficient, more easily scaled, and more reliable.
+Messaging technology, or message-oriented middleware (MOM), is essential in enterprise software. By enabling asynchronous processing between loosely coupled systems, messaging helps developers build more efficient, scalable, and reliable applications.
 
-The Java EE specification defines the Java Message Service (JMS) API in order to create a standardized method for Java applications to connect to and utilize enterprise messaging solutions. JMS was first introduced in 2002 as JSR-914 and the current version used by Java EE 7, v2.0 is maintained under JSR-343.
+The Java EE specification defines the Java Message Service (JMS) API as a standard way for Java applications to connect to and use enterprise messaging systems. JMS was introduced in 2002 as JSR 914. The version used by Java EE 7, JMS 2.0, is maintained under JSR 343.
 
-```
+``` plain
 JMS Client: Java programs or applications that send or receive messages.
 Message: 	Data, typically in a standardized format, sent between applications or clients.
 JMS Provider:	The messaging component or technology that implements the JMS API. When working with JBoss EAP, a JMS provider is built into the server, or an external provider can be configured.
@@ -452,7 +452,7 @@ Connection Factory: A Java object used by a client to create new connections to 
 Destination: A Java object used by a client to specify the queue or topic where the client sends or receives messages.
 ```
 
-- Using JMS on JBoss EAP 7 with the Embedded Apache Artemis Message Broker: JBoss EAP 7 deploys and manages Artemis as the messaging-activemq subsystem. After installing JBoss EAP, the only profile that enables the messaging subsystem is the standalone-full.xml configuration file. It is therefore necessary to either use this configuration file or manually enable the messaging-activemq subsystem in a custom standalone.xml configuration file:
+- **Using JMS with the embedded Apache Artemis message broker in JBoss EAP 7:** EAP manages Artemis through the `messaging-activemq` subsystem. The `standalone-full.xml` configuration enables this subsystem by default. We can use that configuration or enable `messaging-activemq` in a custom `standalone.xml` file:
 
 ```xml
 <subsystem xmlns="urn:jboss:domain:messaging-activemq:1.0">
@@ -524,7 +524,7 @@ Message m = consumer.receive();
 ```
 Headers:
 
-```
+``` plain
 JMSMessageID: The unique identifier for each message sent by a provider, set automatically.
 JMSDestination: The destination where the message is being sent.
 JMSPriority: The priority level of the message. This can be used to reorder messages and advance more important messages to the top of the queue.
@@ -539,7 +539,7 @@ JMSRedelivered: The status of whether or not the message is currently a re-deliv
 
 Body:
 
-```
+``` plain
 Message: An empty body. This type of message is only headers and properties and is used when a message body is not needed by the application.
 BytesMessage: A stream of bytes, typically used to encode a body to match an existing message format.
 StreamMessage: A stream of Java primitives, to be read sequentially.
@@ -595,7 +595,7 @@ catch (Exception e) {
 
 - Create, package, and deploy a message driven bean.
 
-The JMS MessageConsumer interface differs from an MDB in a number of important ways. The developer must manually invoke the MessageConsumer, whereas an MDB is automatically created. In addition, the JMS consumer only allows synchronous checking for new messages and is typically single-threaded unless the developer manually implements concurrency. In contrast, the MDB is asynchronous and multi-threaded. For these reasons, MDBs are a more robust solution for Java EE applications that need to consume messages from a destination asynchronously.
+The JMS `MessageConsumer` interface differs from a message-driven bean (MDB) in several ways. Developers must invoke the `MessageConsumer` manually, while the container creates MDBs automatically. A JMS consumer checks for messages synchronously and is typically single-threaded unless we implement concurrency ourselves. An MDB is asynchronous and multi-threaded, making it a more robust choice for Java EE applications that need to consume messages asynchronously.
 
 ```java
 @MessageDriven(name = "QueueListener", activationConfig = {
@@ -622,9 +622,9 @@ public class QueueListener implements MessageListener {
 	}
 ```
 
-Where:
+Here:
 
-```
+``` plain
 destinationLookup: The JNDI name of the queue or topic. This property is mandatory.
 connectionFactoryLookup	The JNDI name of the connection factory to use to connect to the destination. This property is optional, and if not specified the pooled connection factory named activemq-ra is used.
 destinationType: The type of the destination, either javax.jms.Queue or javax.jms.Topic. This property is mandatory.
@@ -634,9 +634,9 @@ acknowledgeMode: The type of acknowledgment when not using transacted JMS. Valid
 
 ## Securing Java EE Applications
 
-- Describe the JAAS specification: Java Authentication and Authorization Service (JAAS) is a security API that is used to implement user authentication and authorization in Java applications (JSR-196). The API extends the Java Enterprise Edition access control architecture to support user-based authorization. Java EE enforces the API as a mechanism to enable and guarantee access. JAAS provides declarative role-based security in the JBoss Enterprise Application Platform. Declarative security separates security concerns from application code by using the container to manage security. The container provides an authorization system based on annotations and XML descriptors within the application code that secures resources. This approach is in contrast to programmatic security, which requires each application to contain code that manages security.
+- **JAAS:** The Java Authentication and Authorization Service (JAAS) is a security API for implementing authentication and authorization in Java applications (JSR 196). It extends the Java EE access-control architecture to support user-based authorization. In JBoss EAP, JAAS provides declarative, role-based security. Declarative security separates security concerns from application code by letting the container manage authorization through annotations and XML descriptors. This contrasts with programmatic security, where each application contains code to manage security.
 
-- Declarative Security:
+- **Declarative security:**
 
 In web.xml:
 ```xml
@@ -656,7 +656,7 @@ In web.xml:
 ```
 - Via annotations:
 
-```
+``` java
 @SecurityDomain: Located at the beginning of the class, this annotation defines the security domain by name to use for the EJB.
 
 @DeclareRoles: Located at the beginning of the class, this annotation defines the roles that are tested for permissions in the class. If this annotation is not used, the roles are checked based on the presence of the @RolesAllowed annotations.
@@ -692,9 +692,9 @@ public class HelloWorldEJB implements HW {
 }
 ```
 
-- Via programmatically:
+- Programmatically:
 
-```
+``` plain
 isCallerInRole(String role): Returns a boolean indicating whether a user belong to a given role.
 
 getCallerPrincipal(): Returns the currently authenticated user.
@@ -718,18 +718,18 @@ public class HelloWorldEJB implements HW {
 }
 ```
 
-- Via RESTEasy Annotations: @PermitAll, @RolesAllowed("admin, guest"), @DenyAll
+- With RESTEasy annotations: `@PermitAll`, `@RolesAllowed("admin, guest")`, and `@DenyAll`.
 
 - Security Realms in EAP
 
-By default, EAP defines the ApplicationRealm, which uses the following files to store the users and their roles, respectively:
+By default, EAP defines `ApplicationRealm`, which uses the following files to store users and roles:
 
-```
+``` plain
 application-users.properties
 application-roles.properties
 ```
 
-Although more security realms can be added to EAP, this course primarily uses the ApplicationRealm for authentication and authorization. The following is the default configuration for the ApplicationRealm:
+We can add other security realms to EAP, but this course primarily uses `ApplicationRealm` for authentication and authorization. The following is its default configuration:
 
 ```xml
   <security-realm name="ApplicationRealm">
@@ -743,25 +743,25 @@ Although more security realms can be added to EAP, this course primarily uses th
   </security-realm>
 ```
 
-Notice that the realm has a tag each for <authentication> and <authorization>. The <authentication> tag defines the path to the user properties file. In this case, that file is application-users.properties in the EAP server configuration directory. This file stores user names and passwords as a key-value pair, for example:
+Note that the realm has separate `<authentication>` and `<authorization>` elements. The `<authentication>` element specifies the user properties file, which in this case is `application-users.properties` in the EAP server configuration directory. This file stores usernames and passwords as key-value pairs, for example:
 
-```
+``` plain
 <username>=<password>
 ```
 
-The <authorization> tag defines the path to the roles properties file. In this case, that file is application-roles.properties, which is located in the EAP server configuration directory. This file stores users and roles as key-value pairs using the following syntax:
+The `<authorization>` element specifies the roles properties file. In this case, it is `application-roles.properties` in the EAP server configuration directory. This file stores users and roles as key-value pairs in the following format:
 
-```
+``` plain
 <role>=<user1>,<user2>...
 ```
 
 - Login Modules: by files, SQL, etc.
 
-While the security realms in EAP are used to configure the user credentials, a security domain defines a set of JAAS declarative security configurations. The biggest advantage of using a declarative approach to security is that it separates a lot of the security details from the application itself. This provides additional flexibility and keeps the application's business logic code readable and easier to maintain by removing the implementation details for the security technology that the application server uses.
+While EAP security realms configure user credentials, a security domain defines a set of JAAS declarative security settings. Declarative security separates security details from the application, providing flexibility and keeping business logic readable and maintainable.
 
-EAP includes several built-in login modules that developers can use for authentication within a security domain. These login modules include the ability to read user information from a relational database, an LDAP server, or flat files. It is also possible to build a custom module depending on the security requirements of the application.
+EAP includes built-in login modules for authenticating users through a relational database, an LDAP server, or flat files. We can also create a custom module to meet an application's security requirements.
 
-The method for user authentication is defined in the security domain. By default, EAP defines the other security domain with the following configuration:
+The security domain defines the user authentication method. By default, EAP defines the `other` security domain as follows:
 
 ```xml
 <security-domain name="other" cache-type="default">
@@ -774,15 +774,15 @@ The method for user authentication is defined in the security domain. By default
 </security-domain>
 ```
 
-The RealmDirect login module uses an application realm when making authentication and authorization decisions. If no realm is specified, then the module uses the ApplicationRealm, and therefore the users and roles property files for authentication and authorization.
+The `RealmDirect` login module uses an application realm for authentication and authorization decisions. If no realm is specified, it uses `ApplicationRealm` and its user and role properties files.
 
-To enable the other security domain in the application, add the following tag to the application's src/main/webapp/WEB-INF/jboss-web.xml:
+To enable the `other` security domain in the application, add the following element to `src/main/webapp/WEB-INF/jboss-web.xml`:
 
 ```xml
 <security-domain>other</security-domain>
 ```
 
-Finally, to complete authentication, configure the WEB-INF/web.xml file in the application to define the <login-config>. The following example defines the <login-config> to use BASIC authentication with the ApplicationRealm. With this configuration in place, users are prompted for credentials when they access a server resource and the server verifies the credentials against the ApplicationRealm.
+Finally, configure `WEB-INF/web.xml` with a `<login-config>` element. The following example uses BASIC authentication with `ApplicationRealm`. Users are prompted for credentials when they access a server resource, and the server verifies those credentials against `ApplicationRealm`.
 
 ```xml
  <login-config>

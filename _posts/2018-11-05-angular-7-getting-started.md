@@ -5,44 +5,44 @@ date: 2018-11-05
 tags: [ Javascript, Angular ]
 ---
 
-[Angular](https://angular.io/) is a Javascript framework which allows to build reactive single page applications. Angular is written in [TypeScript](https://www.typescriptlang.org/) which brings lot of new features to build more consistent and complex applications. However, this is not supported by browser, so we'll compile from TypeScript to JavaScript.
+[Angular](https://angular.io/) is a JavaScript framework for building reactive single-page applications. Angular is written in [TypeScript](https://www.typescriptlang.org/), which provides features for building more robust and complex applications. Since browsers do not execute TypeScript directly, we compile it to JavaScript.
 
 # Installation
 
-First of all, we are going to install Angular. We'll need node and the package manager *npm* installed in our computer.
+First, we'll install Angular. We need Node.js and the *npm* package manager on our computer.
 
 **- Install Angular CLI:**
-```
+``` bash
 > npm install -g @angular/cli
 ```
 
 Output:
-```
+``` plain
 /usr/local/bin/ng -> /usr/local/lib/node_modules/@angular/cli/bin/ng
 + @angular/cli@7.0.4
 updated 1 package in 7.28s
 ```
 
 **- *ng* command for new projects:**
-```
+``` bash
 ng new my-first-app
 ```
 
-For this project, we chose not to install Angular Routing and use CSS for stylesheets.
+For this project, we chose not to install Angular routing and will use CSS for styles.
 
 Finally, run the app using:
 
-```
+``` bash
 > cd my-first-app
 > ng serve
 ```
 
 **- Install Bootstrap for styling:**
-```
+``` bash
 > npm install --save bootstrap@3
 ```
 
-And then edit "angular.json" file to add the bootstrap library:
+Then edit the `angular.json` file to add the Bootstrap library:
 
 ```json
 "styles": [
@@ -53,7 +53,7 @@ And then edit "angular.json" file to add the bootstrap library:
 
 # Introduction
 
-Angular is a multi-modular framework. Each module is composed by components. The module used to be in "src/<my-module>". So, for the new module "app", we add "src/app/app.module.ts":
+Angular is a modular framework. Each module is composed of components. Modules are typically stored under `src/<module-name>`. For our new `app` module, we create `src/app/app.module.ts`:
 
 ```js
 import { BrowserModule } from '@angular/platform-browser';
@@ -75,12 +75,12 @@ export class AppModule { }
 ```
 
 Where:
-- *declarations*: register our custom components
-- [*imports*](https://angular.io/guide/feature-modules): register common modules in every component
-- [*providers*](https://angular.io/guide/providers): utilities to instruct Angular how to resolve a dependency 
-- *bootstrap*: components that need to be available at startup
+- *declarations*: Registers our custom components.
+- [*imports*](https://angular.io/guide/feature-modules): Imports modules used by this module.
+- [*providers*](https://angular.io/guide/providers): Registers providers that Angular uses to resolve dependencies.
+- *bootstrap*: Lists the components available at startup.
 
-This module imports only one component in "src/app/app.component.ts":
+This module declares one component, defined in `src/app/app.component.ts`:
 
 ```js
 import { Component } from '@angular/core';
@@ -95,15 +95,15 @@ export class AppComponent {
 }
 ```
 
-Note the *selector* field is "app-root" needs to match with above element. The *selector* field works like a CSS matching, we can select elements with a class by ".myClass" or by an ID "#myId". 
+The *selector* field must match the element used in the HTML. Selectors work like CSS selectors: use `.myClass` for a class or `#myId` for an ID.
 
-Moreoever, also note the real HTML is defined in the *templateUrl* field with "app.component.html" which content is:
+The *templateUrl* field points to the file containing the component's HTML template, `app.component.html`:
 
 ```html
 <h1>{{ myField }}</h1>
 ```
 
-Finally we need to register our module in "main.ts" typescript file:
+Finally, register the module in the `main.ts` TypeScript file:
 
 ```ts
 import { enableProdMode } from '@angular/core';
@@ -120,9 +120,9 @@ platformBrowserDynamic().bootstrapModule(AppModule)
   .catch(err => console.error(err));
 ```
 
-**The *bootstrapModule* field tells Angular that this module needs to be available at startup.**
+**The *bootstrapModule* field tells Angular to start with this module.**
 
-So, the HTML will replace the element "<app-root>" in the "index.html":
+Angular inserts the component's HTML in place of the `<app-root>` element in `index.html`:
 
 ```html
 <!doctype html>
@@ -141,15 +141,15 @@ So, the HTML will replace the element "<app-root>" in the "index.html":
 </html>
 ```
 
-When we run our Angular application, the server will append the JS sources at the end of the "index.html".
+When we run the application, the development server adds the JavaScript bundles to `index.html`.
 
 # Basics
 
 ## Components
 
-Let's create a new component that is only used in another component, so it's not needed at startup (it's not a bootstrap component).
+Let's create a component that is used only by another component, so it does not need to be bootstrapped at startup.
 
-Let's write a *ServerComponent* component:
+Let's create a *ServerComponent*:
 
 *src/app/server/server.component.ts*
 ```ts
@@ -168,7 +168,7 @@ export class ServerComponent {
 <p class="myStyle">Hello New Component</p>
 ```
 
-We can achieve the same without adding the new HTML file by the *template* field instead of the *templateUrl* field as:
+We can avoid creating a separate HTML file by using the *template* field instead of *templateUrl*:
 
 *src/app/server/server.component.ts*
 ```ts
@@ -184,7 +184,7 @@ export class ServerComponent {
 }
 ```
 
-And we need to edit the module that we'll use our new *ServerComponent* component, the *AppModule* module:
+Next, edit the *AppModule* to register the new *ServerComponent*:
 
 *src/app/app.module.ts*
 ```ts
@@ -207,7 +207,7 @@ import { ServerComponent } from './server/server.component'; // declare our new 
 export class AppModule { }
 ```
 
-And let's use our component in the existing component:
+Now let's use the component inside an existing component:
 
 ```html
 <h1>{{ myField }}</h1>
@@ -215,7 +215,7 @@ And let's use our component in the existing component:
 <app-server></app-server>
 ```
 
-What about styling? Let's customize a new style for our new component:
+What about styling? Let's add a style for our component:
 
 *src/app/server/server.component.ts*
 ```ts
@@ -237,7 +237,7 @@ export class ServerComponent {
 }
 ```
 
-And again this is equivalent to:
+The same styling can also be defined inline:
 
 *src/app/server/server.component.ts*
 ```ts
@@ -257,7 +257,7 @@ export class ServerComponent {
 ```
 
 ### View Encapsulation
-All the styles defined in the *@Component.styles* field will only take into account to the current component. Therefore, there is not inheritance here as we could expect in CSS. We can disable the view encapsulation as:
+Styles defined in the *@Component.styles* field apply only to the current component; they are not inherited as they would be in regular CSS. We can disable view encapsulation like this:
 
 ```ts
 import { Component, ViewEncapsulation } from "@angular/core";
@@ -274,16 +274,16 @@ export class ServerComponent {
 
 ### Extra: Create Template Component Using CLI
 
-This command will create all the required files for a new component within our "src/app" folder:
+This command creates all the files needed for a new component under `src/app`:
 
-```
+``` bash
 > ng generate component myComponentName
 ```
 
 ## DataBinding
 
 **- String Interpolation:**
-If our variable in the componet is other than String, the data binding will format it into a String automatically, that's why is called "String Interpolation".
+If a component variable is not a string, Angular converts it to a string automatically. This is why the feature is called "String Interpolation."
 *src/app/server/server.component.html*
 
 ```html
@@ -305,23 +305,23 @@ export class ServerComponent {
 }
 ```
 
-We can still manipulate the output after string interpolation. Imagine we output milliseconds in string that represents a date, how could we parse the milliseconds in a proper date format? This is what [Pipe](https://angular.io/guide/pipes) is for:
+We can still transform values after interpolation. For example, if we have a timestamp in milliseconds, how can we display it as a formatted date? That's what [pipes](https://angular.io/guide/pipes) are for:
 
 ```html
 <p>My birthday is {{ birthdayInMillis | date:"dd/MM/yyyy" }} </p>
 ```
 
-Pipes are like transformers we need to manipulate an output. We can chain as many of these transformers as we need. Also, see how we can build our custom pipes [here](https://angular.io/guide/pipes#custom-pipes).
+Pipes transform values for display, and we can chain as many as needed. See how to create custom pipes [here](https://angular.io/guide/pipes#custom-pipes).
 
 **- Property Binding:**
-This is used to manipulate DOM properties in HTML elements like *class*, *style*, ... As an exmple, we'll disable a button:
+Property binding lets us set DOM properties on HTML elements, such as *class* or *style*. For example, let's disable a button:
 
 *src/app/property-binding/property-binding.component.html*
 ```html
 <button [disabled]="allowButtonDisabled">Add</button>
 ```
 
-Note that *allowButtonDisabled* is an expression, so we can write things like "!allowButtonDisabled" or "allowButtonDisabled != true ? false : true" or invoke a method of the component. 
+Note that *allowButtonDisabled* is an expression. We can use expressions such as `!allowButtonDisabled` or `allowButtonDisabled != true ? false : true`, or call a component method.
 
 *src/app/property-binding/property-binding.component.ts*
 ```ts
@@ -341,7 +341,7 @@ export class PropertyBindingComponent {
 [This list](https://developer.mozilla.org/en-US/docs/Web/API/Element) contains all the properties we can bind.
 
 **- Event Binding:**
-This method is used to map the events in a HTML element to the controller.
+Event binding maps events from an HTML element to the component.
 
 *src/app/event-binding/event-binding.component.html*
 ```html
@@ -367,7 +367,7 @@ export class EventBindingComponent {
 
 **- Local References to View:**
 
-We also can bind HTML elements to our controller using # + any name:
+We can also reference HTML elements from the component using `#` followed by a name:
 
 ```html
 <input type="text" #serverNameInput/>
@@ -380,7 +380,7 @@ myMethod(serverNameInput) {
 }
 ```
 
-Or we can bind a property in our component using *@ViewChild* annotation:
+Alternatively, we can reference an element in the component using the *@ViewChild* decorator:
 
 ```html
 <input type="text" #serverNameInput/>
@@ -395,20 +395,20 @@ myMethod() {
 }
 ```
 
-If we want to bind a collection of HTML elements, we need to use the annotation *@ViewChildren* insteads:
+To reference a collection of HTML elements, we use the *@ViewChildren* decorator:
 
 ```ts
 @ViewChild() serverNameInputs;
 ```
 
-And finally, we could bind also the component itself via the annotation *@ContentChild* or *@ContentChildren*:
+Finally, we can reference projected content with the *@ContentChild* or *@ContentChildren* decorators:
 ```ts
 @ContentChild() myComponent: MyComponentClass;
 ```
 
 **- Two-Way-Binding:**
 
-This method is used to combine in and out bindings:
+Two-way binding combines input and output bindings:
 
 *src/app/two-way-binding/two-way-binding.component.html*
 
@@ -425,9 +425,9 @@ export class TwoWayBindingComponent {
 }
 ```
 
-The field *serverName* will be updated in both directions with no more logic behind. 
+The *serverName* field is updated in both directions without any additional logic.
 
-**We need to import the *FormsModule* library in the App module:**
+**We need to import the *FormsModule* in the App module:**
 
 *src/app/app.module.ts*
 ```ts
@@ -447,17 +447,17 @@ export class AppModule { }
 
 ## Directives
 
-The directives are a way to manipulate the DOM object in HTML. There are three types of directives:
+Directives let us manipulate DOM elements. Angular has three types of directives:
 
 - [Attribute Directives](https://angular.io/guide/attribute-directives)
 - [Structural Directives](https://angular.io/guide/structural-directives)
-- [Components Directive](https://angular.io/guide/dynamic-component-loader)
+- [Component directives](https://angular.io/guide/dynamic-component-loader)
 
 Let's see a few examples.
 
 **- ngIf:**
 
-This directive is used to hide or show an element if the condition matches. This directive is a structural directive so for using it, we need to mark it as "*ngIf".
+This structural directive shows or hides an element based on a condition. To use it, mark the element with `*ngIf`.
 
 *src/app/directives/directives.component.html*
 ```html
@@ -473,7 +473,7 @@ export class DirectivesComponent {
 }
 ```
 
-What about the else branch? This is how we can use a template in case of not matching the else condition:
+What about the `else` branch? We can use a template when the condition is false:
 
 *src/app/directives/directives.component.html*
 ```html
@@ -486,7 +486,7 @@ What about the else branch? This is how we can use a template in case of not mat
 
 **- ngStyle:**
 
-This is to define a style depending on some criteria. This is an attribute directive, so for using it we need to type it as "[ngStyle]".
+Use this attribute directive to apply styles based on a condition. Bind it as `[ngStyle]`.
 
 *src/app/directives/directives.component.html*
 ```html
@@ -505,7 +505,7 @@ export class DirectivesComponent {
 }
 ```
 
-What about if we want to append a CSS class instead? Use *ngClass* attribute directive.
+To add a CSS class instead, use the *ngClass* attribute directive.
 
 *src/app/directives/directives.component.html*
 ```html
@@ -514,7 +514,7 @@ What about if we want to append a CSS class instead? Use *ngClass* attribute dir
 
 **- ngFor:**
 
-This is used to display lists. It's a structural component, so for using it, we need to type "*ngFor". This directive will repeat the element where is placed.
+Use this structural directive to display lists. Mark an element with `*ngFor`, and Angular repeats it for each item in the list.
 
 *src/app/directives/directives.component.html*
 ```html
@@ -542,9 +542,9 @@ export class DirectivesComponent {
 
 **- Via Property Binding:**
 
-We can use the above directives also in our custom components like for example to display a list of posts.
+We can also use these directives in custom components, for example, to display a list of posts.
 
-Let's imagine we want to display these posts using a custom component:
+Let's display these posts using a custom component:
 
 *.../post-list/post/post.component.html*
 ```html
@@ -568,9 +568,9 @@ export class PostComponent {}
 }
 ```
 
-Note the *@Input* decorator. This is how we specify in Angular that this component requires an input.
+The *@Input* decorator tells Angular that this component accepts an input.
 
-And then let's display the list of posts by using a *ngFor* directive:
+Now let's display the list of posts using the *ngFor* directive:
 
 *.../post-list/post-list.component.html*
 ```html
@@ -579,7 +579,7 @@ And then let's display the list of posts by using a *ngFor* directive:
 </div>
 ```
 
-Note the property binding *[post]*. The *post* event needs to match with the input field in the component handler.
+The *[post]* property binding must match the input property in the component.
 
 *.../post-list/post-list.component.ts*
 ```ts
@@ -594,7 +594,7 @@ export class PostListComponent {
 
 **- Via Event Binding:**
 
-Let's add new posts dynamically using a new component "post-edit".
+Let's add posts dynamically using a new `post-edit` component.
 
 *.../post-edit/post-edit.component.html*
 ```html
@@ -631,7 +631,7 @@ export class PostEditComponent {
 }
 ```
 
-Note *@Output* decorator is used to mark the outputs of a component. The *EventEmitter* class from the Angular core is used as an event binder from outside. We call to *emit* to send the data.
+The *@Output* decorator marks a component's outputs. The *EventEmitter* class from Angular's core package emits events to parent components. We call *emit* to send the data.
 
 *.../post-list/post-list.component.html*
 ```html
@@ -641,7 +641,7 @@ Note *@Output* decorator is used to mark the outputs of a component. The *EventE
 </div>
 ```
 
-And this is how we subscribe to an event called *postCreated* and invoke a method *onPostEvent*:
+This is how we subscribe to the *postCreated* event and invoke the *onPostEvent* method:
 
 *.../post-list/post-list.component.ts*
 ```ts
@@ -715,19 +715,19 @@ export class MyComponent implements OnInit, OnChanges, DoCheck, AfterContentInit
 
 # Custom Directives
 
-In the Basics section, we introduced the concept of directives. Angular has attributes directives to manipulate the attributes in a HTML element and structural directives to manipulate the structure of the hTML itself. 
+In the Basics section, we introduced directives. Attribute directives change an HTML element's attributes or behavior, while structural directives change the DOM structure.
 
 ## Attribute Directive
 
-Let's see how we can create custom attribute directive. Our new directive will highlight a text:
+Let's create a custom attribute directive that highlights text:
 
 First, we'll use the *ng* command to generate the required files:
 
-```
+``` bash
 ng generate directive basic-highlight
 ```
 
-This command will generate the next file:
+This command generates the following file:
 
 *src/app/basic-highlight.directive.ts*
 ```ts
@@ -747,9 +747,9 @@ export class BasicHighlightDirective implements OnInit {
 }
 ```
 
-*Renderer2* element works as a proxy between directives and elements. We should use it instead of manipulating directly the *elementRef*. More about *Rendered2* in [here](https://alligator.io/angular/using-renderer2/).
+*Renderer2* acts as an abstraction between directives and DOM elements. We should use it instead of manipulating *ElementRef* directly. Learn more about *Renderer2* [here](https://alligator.io/angular/using-renderer2/).
 
-And the command will also register the directive in the main module:
+The command also registers the directive in the main module:
 
 *src/app/app.module.ts*
 ```ts
@@ -768,14 +768,14 @@ import { BasicHighlightDirective } from './basic-highlight.directive';
 export class AppModule { }
 ```
 
-Note we are marking with the *@Directive* annotation and the selector which works as in components: Angular will render this directive in the elements marked as this selector:
+The *@Directive* decorator and its selector tell Angular which elements should receive the directive:
 
 *in any html*
 ```html
 <p appBasicHighlight>This will be highlighted!</p>
 ```
 
-What if we want to make our directive smarter with some logic? We can achive this with the *@HostListener* annotation. Let's see an example to listen the mouse events:
+What if we want to add logic to our directive? We can use the *@HostListener* decorator to listen for mouse events:
 
 *src/app/basic-highlight.directive.ts*
 ```ts
@@ -801,7 +801,7 @@ export class BasicHighlightDirective implements OnInit {
 }
 ```
 
-Another approach is to bind directly the attribute we want to manipulate:
+Another approach is to bind directly to the attribute we want to manipulate:
 
 ```ts
 import { Directive, HostBinding, HostListener } from '@angular/core';
@@ -825,7 +825,7 @@ export class BasicHighlightDirective {
 }
 ```
 
-What if we want to make the highlight color configurable? Let's add *@Input* annotation to configure our directive!
+What if we want to make the highlight color configurable? Let's add the *@Input* decorator:
 
 ```ts
 import { Directive, HostBinding, HostListener, Input } from '@angular/core';
@@ -881,7 +881,7 @@ In HTML:
 
 Again, we use the *ng* command to generate the required files:
 
-```
+``` bash
 ng generate directive unless
 ```
 
@@ -909,7 +909,7 @@ export class UnlessDirective {
 }
 ```
 
-And how we use it in HTML:
+Here's how to use it in HTML:
 
 *in any html*
 ```html
@@ -920,11 +920,11 @@ And how we use it in HTML:
 
 # Services
 
-The services are common functionality we want across our components and are used typically for gathering data or for utilities. 
+Services provide functionality shared across components, typically for data access or utility tasks.
 
-Let's create a logging service. First, we'll use the *ng* command:
+Let's create a logging service. First, use the *ng* command:
 
-```
+``` bash
 ng generate service logging
 ```
 
@@ -945,7 +945,7 @@ export class LoggingService {
 }
 ```
 
-Note the *@Injectable* annotation which will make our new service available in the components scope:
+The *@Injectable* decorator makes our service available for dependency injection in components:
 
 *any component.ts*
 ```ts
@@ -968,7 +968,7 @@ export class MyComponent {
 
 # Routing
 
-Most of the sites are composed by several pages or child pages. Routing is a way to navigate from one page to another within the same site. Let's see how to do this in Angular:
+Most sites consist of multiple pages or nested pages. Routing lets us navigate between them. Here's how to configure routing in Angular:
 
 *src/app/app.module.ts*
 ```ts
@@ -1000,7 +1000,7 @@ const appRoutes: Routes = [
 export class AppModule { }
 ```
 
-Then we need to replace the view of our main component *AppComponent* with a special placeholder *router-outlet* and **also to the components with nested paths**:
+Add a special *router-outlet* placeholder to the main *AppComponent* template. For nested routes, add an outlet to the components that render those routes as well:
 
 *src/app/app.component.html*
 ```html
@@ -1014,9 +1014,9 @@ Then we need to replace the view of our main component *AppComponent* with a spe
 </div>
 ```
 
-Angular will replace the *router-outlet* placeholder with the view of the component we defined above.
+Angular replaces the *router-outlet* placeholder with the view of the corresponding component.
 
-What about if we have a navigation bar? As simple as:
+To add a navigation bar, we can do this:
 
 *src/app/header/header.component.html*
 ```html
@@ -1026,7 +1026,7 @@ What about if we have a navigation bar? As simple as:
 </ul>
 ```
 
-Note that this will reload the browser to render the new page. In case we don't want to reload the browser, Angular provides *routerLink* property binding:
+This reloads the browser to render the new page. To navigate without reloading, Angular provides the *routerLink* property binding:
 
 *src/app/header/header.component.html*
 ```html
@@ -1041,9 +1041,9 @@ Note that this will reload the browser to render the new page. In case we don't 
 </ul>
 ```
 
-Bear in mind we are using absolute paths: "/" + the path. Without "/", we would be navigating relatively from the current path. 
+Note that we're using absolute paths, which start with `/`. Without the leading slash, navigation is relative to the current path.
 
-Where *routerLink* is used to navigate absolutely or relatively and *queryParams* to append optional parameters in the url.
+*routerLink* can navigate to absolute or relative paths, while *queryParams* appends optional parameters to the URL.
 
 How can we navigate programmatically? Let's see an example:
 
@@ -1126,7 +1126,7 @@ export class MyComponent {
 
 **- Redirect to:**
 
-How can we redirect to a path according to any regular expression? In our route mapping:
+How can we redirect to another route based on a path match? In the route configuration:
 
 *src/app/app.module.ts*
 ```ts
@@ -1148,15 +1148,15 @@ export class AppModule { }
 
 **Order is important!** If we move the "not found" rule to the first place, it will navigate to the "not found" page always because the rule always applies.
 
-Note we are passing some static data "message" to our "not-found" view througout the *data* field. For dynamic data, we have to use the *resolve* field and a service.
+Note that we pass static data (`message`) to our "not-found" view through the *data* field. For dynamic data, we can use the *resolve* field and a service.
 
 **- How can we protect our paths:**
 
-This is done with the *CanActivate* interface by Angular. We need to create a service and use the *canActivate* field when configuring our routes. More info [here](https://angular.io/api/router/CanActivate). The similar with the nested paths with *CanActivateChild* interface.
+We can protect routes by implementing the *CanActivate* interface in a service and referencing it with the *canActivate* field in the route configuration. For nested routes, use the *CanActivateChild* interface. See the [documentation](https://angular.io/api/router/CanActivate) for more information.
 
 # Custom Module
 
-Let's move out the routing mapping rules into a separate module. Create a AppRoutingModule as:
+Let's move the routing rules into a separate module. Create an *AppRoutingModule*:
 
 *src/app/app-routing.module.ts*
 ```ts
@@ -1180,7 +1180,7 @@ const appRoutes: Routes = [
 export class AppRoutingModule { }
 ```
 
-And how to import our custom module as:
+Then import the custom module:
 
 *src/app/app.module.ts*
 ```ts
@@ -1203,11 +1203,11 @@ export class AppModule { }
 
 # Forms
 
-Forms is the common way to send entered user data to servers. We can play with forms in Angular in two ways: template driven or reactive approach.
+Forms are the standard way to send user input to servers. Angular supports two approaches: template-driven and reactive forms.
 
 ## Template Driven
 
-In order to use all the features Angular provides, make sure we import the *FormsModule* module:
+To use these features, import the *FormsModule*:
 
 *src/app/app.module.ts*
 ```ts
@@ -1225,7 +1225,7 @@ import { FormsModule } from '@angular/forms';
 export class AppModule { }
 ```
 
-The template or the view will drive the data we send in the form via the attribute binding *ngModel* and the event binding *ngSubmit*:
+The template drives the form data through the *ngModel* binding and the *ngSubmit* event:
 
 *any.component.html*
 ```html
@@ -1259,11 +1259,11 @@ export class AnyComponent {
 }
 ```
 
-We usually want to validate our data before submit it to the server. Refer to the [Angular Documentation](https://angular.io/guide/form-validation) about validations. [This](https://angular.io/api/forms/Validators) is the list of all validators we have in Angular.
+We usually want to validate data before submitting it to the server. See the [Angular form validation guide](https://angular.io/guide/form-validation) and the list of [available validators](https://angular.io/api/forms/Validators).
 
 ## Reactive Approach
 
-The reactive approach will create a form programmatically. Instead of using the *FormsModule*, we need the *ReactiveFormsModule*:
+The reactive approach creates a form programmatically. Instead of *FormsModule*, we use *ReactiveFormsModule*:
 
 *src/app/app.module.ts*
 ```ts
@@ -1327,7 +1327,7 @@ export class AnyComponent implements OnInit {
 
 # Observables
 
-Angular uses the concept of Observable along to its framework. To get familiar with the Observable concept, refer to [the documentation here](https://angular.io/guide/observables). Basically, Angular uses the [RxJS framework](https://rxjs-dev.firebaseapp.com/). If we go to the package.json file:
+Angular uses Observables throughout its framework. To learn more about the concept, see [the documentation](https://angular.io/guide/observables). Angular uses the [RxJS framework](https://rxjs-dev.firebaseapp.com/). For example, in `package.json`:
 
 ```json
 {
@@ -1347,7 +1347,7 @@ Angular uses the concept of Observable along to its framework. To get familiar w
 }
 ```
 
-Let's write a custom observable that emits a couple of numbers and then fails:
+Let's write a custom Observable that emits a couple of numbers and then fails:
 
 *any component.ts*
 ```ts
@@ -1402,11 +1402,11 @@ export MyComponent implements OnInit, OnDestroy {
 }
 ```
 
-**It's important to unsubscribe when the component exits.** Observables work as streams in Java, we can transform data or merge different data. Go go [the RxJS Observable documentation](http://reactivex.io/rxjs/class/es6/Observable.js~Observable.html) to go deep in what we can do with observables.
+**It's important to unsubscribe when the component is destroyed.** Observables are streams, similar to Java streams, that let us transform or merge data. See the [RxJS Observable documentation](http://reactivex.io/rxjs/class/es6/Observable.js~Observable.html) to learn more.
 
 # HttpClient
 
-A new [HttpClient](https://angular.io/guide/http) was introduced in Angular 6 which deprecates [the old Http Request](https://angular.io/api/common/http/HttpRequest).
+Angular 6 introduced the [HttpClient](https://angular.io/guide/http), replacing the older HTTP APIs.
 
 We need to enable it in our module:
 
@@ -1428,7 +1428,7 @@ import { HttpClientModule } from '@angular/common/http';
 export class AppModule { }
 ```
 
-Create a service with the common HTTP config:
+Create a service with the shared HTTP configuration:
 
 src/app/config.data.service.ts*
 ```ts
@@ -1441,10 +1441,10 @@ export class ConfigDataService {
 }
 ```
 
-Then, the field *http* exposes the HTTP methods get, post, put, ... The important keynote here is that the response is [a promise](https://developer.mozilla.org/es/docs/Web/JavaScript/Referencia/Objetos_globales/Promise). 
+The *http* field exposes HTTP methods such as `get`, `post`, and `put`. These methods return an [Observable](https://angular.io/guide/observables), which we can subscribe to or transform with RxJS.
 
 # Conclusion
 
-What a large post! I really enjoyed learning the basics of Angular and there are still many things I didn't cover. However, I would like to focus and congratulate the really good documentation and community support behind Angular. I can't imagine something it's not replied already in StackOverflow. About React or Angular, it depends, but for me, I like to completely separate views to the logic even if I need to lose a bit of reactive. Yet this is my personal guess!
+What a long post! I enjoyed learning the basics of Angular, and there are still many topics I haven't covered. Angular has excellent documentation and community support; it's hard to imagine a question that hasn't already been answered on Stack Overflow. Choosing between React and Angular depends on your needs. Personally, I prefer to separate views from logic, even if that means giving up some reactivity. That's just my opinion!
 
-See [my Github repository](https://github.com/Sgitario/angular-getting-started) for a full example.
+See [my GitHub repository](https://github.com/Sgitario/angular-getting-started) for a complete example.

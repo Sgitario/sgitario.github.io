@@ -5,15 +5,15 @@ date: 2020-01-02
 tags: [ jBPM ]
 ---
 
-This post introduces a basic installation and example of [Drools](https://docs.jboss.org/drools/release/6.5.0.Final/drools-docs/html_single/). 
+This post introduces the basic installation and usage of [Drools](https://docs.jboss.org/drools/release/6.5.0.Final/drools-docs/html_single/).
 
-| Drools is a Business Rules Management System (BRMS) solution. It provides a core Business Rules Engine (BRE), a web authoring and rules management application (Drools Workbench), full runtime support for Decision Model and Notation (DMN) models. 
+> Drools is a Business Rules Management System (BRMS). It provides a core Business Rules Engine (BRE), a web-based authoring and rules management application (Drools Workbench), and runtime support for Decision Model and Notation (DMN) models.
 
-From [https://www.drools.org/](https://www.drools.org/)
+— [Drools documentation](https://www.drools.org/)
 
 ## Concepts
 
-Basically, Drools allows to write business rules following this format:
+Drools lets us write business rules in the following format:
 
 ```drl
 rule R when
@@ -25,13 +25,13 @@ rule R when
 end
 ```
 
-After having a set of business rules registered in the Drools Workbench - or server - and after an event is fired, then the [RETE](https://en.wikipedia.org/wiki/Rete_algorithm) engine within Drools will choose and execute one of these rules.
+After we register business rules in Drools Workbench or a Drools server and fire an event, the [RETE](https://en.wikipedia.org/wiki/Rete_algorithm) engine selects and executes the matching rules.
 
 ## Learn by example
 
-1.- Configure the maven dependencies in your *pom.xml*:
+1. Configure the Maven dependencies in *pom.xml*:
 
-- *drools-core*: this is the core engine, runtime component that also contains the RETE engine. This is the only runtime dependency if you are pre-compiling rules (and deploying via Package or RuleBase objects).
+- *drools-core*: The core runtime engine, which also contains the RETE engine. This is the only runtime dependency if you precompile rules and deploy them using `Package` or `RuleBase` objects.
 
 ```xml
 <dependency>
@@ -41,7 +41,7 @@ After having a set of business rules registered in the Drools Workbench - or ser
 </dependency>
 ```
 
-- *drools-compiler*: this contains the compiler/builder components to take rule source, and build executable rule bases. This is often a runtime dependency of your application, but it need not be if you are pre-compiling your rules. 
+- *drools-compiler*: Contains the compiler and builder components that turn rule source into executable rule bases. This is often a runtime dependency, but it is not required if you precompile your rules.
 
 ```xml
 <dependency>
@@ -51,7 +51,7 @@ After having a set of business rules registered in the Drools Workbench - or ser
 </dependency>
 ```
 
-- *kie-ci* and *kie-api*: these dependencies allow to run Drools locally and to work with Maven to resolve the rule files and other artifacts outside of the classpath.
+- *kie-ci* and *kie-api*: Let us run Drools locally and use Maven to resolve rule files and other artifacts outside the classpath.
 
 ```xml
 <dependency>
@@ -67,7 +67,7 @@ After having a set of business rules registered in the Drools Workbench - or ser
 </dependency>
 ```
 
-2.- Create the resource folders for your rules:
+2. Create the resource folders for your rules:
 
 ```plain
 src/main/resources
@@ -75,7 +75,7 @@ src/main/resources
     | rules
 ```
 
-3.- Create our rule and module:
+3. Create the rule and module descriptor:
 
 - *resources/rules/older.drl*:
 
@@ -102,7 +102,7 @@ end
 </kmodule>
 ```
 
-4.- And run our application:
+4. Run the application:
 
 ```java
 public class App {
@@ -125,7 +125,7 @@ public class App {
 }
 ```
 
-Configure the manifest using Maven, *pom.xml*:
+Configure the manifest in *pom.xml*:
 
 ```xml
 <build>
@@ -152,13 +152,13 @@ Configure the manifest using Maven, *pom.xml*:
 
 Output:
 
-```
+``` bash
 mvn clean package exec:java
 > Victor is older than Jose
 ```
 
 ## Conclusions
 
-This post was based on [this site](http://www.mastertheboss.com/jboss-jbpm/drools/drools-and-maven-example-project), so greetings to them. Also, we worked with the *Kie* dependencies which are useful for testint purposes, but in order to take fully advantage of Drools, the rules must be integrated to [Business Manager workbench](https://docs.jboss.org/drools/release/6.2.0.CR3/drools-docs/html/wb.Workbench.html) (more in the next series in  [here](https://sgitario.github.io/jbpm-introduction/)).
+This post is based on [this tutorial](http://www.mastertheboss.com/jboss-jbpm/drools/drools-and-maven-example-project), so thanks to its authors. We used the *Kie* dependencies for testing. To take full advantage of Drools, however, the rules should be integrated with the [Business Central Workbench](https://docs.jboss.org/drools/release/6.2.0.CR3/drools-docs/html/wb.Workbench.html). More on that in the [next post](https://sgitario.github.io/jbpm-introduction/).
 
-The source code can be found [here](https://github.com/Sgitario/drools_tutorial).
+The source code is available [here](https://github.com/Sgitario/drools_tutorial).

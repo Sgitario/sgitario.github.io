@@ -5,7 +5,7 @@ date: 2022-04-01
 tags: [ Java, Jester, JMH, Benchmark ]
 ---
 
-Nowadays, the [Java Microbenchmark Harness (JMH)](https://github.com/openjdk/jmh) tool is a very popular and well-known tool to write benchmarks in Java. Also, this tool is maintained by [OpenJDK](https://openjdk.java.net/projects/code-tools/jmh/) and you can find thousands of guides on the web about how to write all kinds of benchmarks - from throughput to memory benchmarks. For example, a very simple benchmark would look like as:
+The [Java Microbenchmark Harness (JMH)](https://github.com/openjdk/jmh) is a popular tool for writing Java benchmarks. It is maintained by [OpenJDK](https://openjdk.java.net/projects/code-tools/jmh/), and many guides explain how to write benchmarks for everything from throughput to memory usage. For example, a simple benchmark might look like this:
 
 ```java
 int x = 1;
@@ -17,9 +17,9 @@ public int measure() {
 }
 ```
 
-This benchmark will measure the sum operation of two integers.
+This benchmark measures the sum of two integers.
 
-But how can we use JMH to benchmark our application as a whole? Let's say we want to write the next benchmark to call my application via a REST endpoint:
+But how can we use JMH to benchmark an entire application? Suppose we want to call our application through a REST endpoint:
 
 ```java
 @Benchmark
@@ -28,11 +28,11 @@ public String measureRest() {
 }
 ```
 
-**Note**: Using REST endpoints to run benchmarks will indirectly add some lags due to the network layer. 
+**Note:** Benchmarking through REST endpoints adds some latency because of the network layer.
 
-To write this benchmark, we would first need to start/stop our application before and after running the benchmark to ensure we have a fresh run and hence have more realistic results. So, how can we do this in Java and that works fine with JMH? This is where [Jester](https://github.com/Sgitario/jester/) comes to play here to ease up these things.
+To run this benchmark, we first need to start and stop the application around the benchmark so each run starts from a clean state and produces realistic results. How can we do this in Java while integrating with JMH? This is where [Jester](https://github.com/Sgitario/jester/) can help.
 
-[Jester](https://github.com/Sgitario/jester/) is a JUnit 5 extension that I've been working in recently. This testing framework is the evolution of the [Quarkus QE Testing Framework](https://github.com/quarkus-qe/quarkus-test-framework) which much more features more focused on the cloud world rather than only [Quarkus](https://quarkus.io/). For example, using Jester we can easily write test scenarios like:
+[Jester](https://github.com/Sgitario/jester/) is a JUnit 5 extension I've been working on. It evolves the [Quarkus QE Testing Framework](https://github.com/quarkus-qe/quarkus-test-framework) with more cloud-focused features and support beyond [Quarkus](https://quarkus.io/). For example, Jester lets us write test scenarios like this:
 
 ```java
 @Jester
@@ -57,13 +57,13 @@ public class KeycloakGreetingResourceIT {
 }
 ```
 
-**Note**: The above example can be found [here](https://github.com/Sgitario/jester/blob/main/examples/quarkus-oidc/src/test/java/io/jester/examples/quarkus/oidc/KeycloakGreetingResourceIT.java).
+**Note:** The example above is available [here](https://github.com/Sgitario/jester/blob/main/examples/quarkus-oidc/src/test/java/io/jester/examples/quarkus/oidc/KeycloakGreetingResourceIT.java).
 
-This test will start a Keycloak container using the `quay.io/keycloak/keycloak` image and also a Quarkus application which sources are placed in the current module. To run this test using Maven, we simply run `mvn verify -Dit.test=KeycloakGreetingResourceIT` and the container and the Quarkus application will be started locally. But the greatest feature in Jester is that if we annotate the `KeycloakGreetingResourceIT` class with `RunOnKubernetes` or we provide the system property `-Dts.scenario.target=kubernetes` to the Maven command, the test will start the container and the Quarkus application in Kubernetes (you need to be logged into a Kubernetes cluster beforehand). 
+This test starts a Keycloak container using the `quay.io/keycloak/keycloak` image and a Quarkus application whose source is in the current module. To run it locally with Maven, use `mvn verify -Dit.test=KeycloakGreetingResourceIT`. Jester can also run the container and Quarkus application in Kubernetes: annotate `KeycloakGreetingResourceIT` with `RunOnKubernetes` or pass `-Dts.scenario.target=kubernetes` to Maven. You must already be logged in to a Kubernetes cluster.
 
-At this moment, Jester supports deployments on local and Kubernetes of Quarkus, Spring Boot and containers applications.
+Jester currently supports local and Kubernetes deployments of Quarkus, Spring Boot, and container-based applications.
 
-After having introduced the Jester testing framework, wouldn't it be great if we could use the services that we deploy as part of the test scenarios to run benchmarks? For example:
+Now that we've introduced Jester, wouldn't it be useful to benchmark the services deployed as part of a test scenario? For example:
 
 ```java
 @Jester
@@ -79,8 +79,7 @@ public class GreetingResourceIT {
 }
 ```
 
-This is exactly what [the Jester benchmark](https://github.com/Sgitario/jester#jester-benchmarks) extension is for.
-For using it, after installing this dependency, you simply need to implement the `EnableBenchmark` interface:
+That's exactly what the [Jester benchmark extension](https://github.com/Sgitario/jester#jester-benchmarks) is for. After adding the dependency, implement the `EnableBenchmark` interface:
 
 ```java
 @Jester
@@ -96,21 +95,21 @@ public class GreetingResourceIT implements EnableBenchmark {
 }
 ```
 
-And then all the JMH features and annotations will work as part of the scenario execution.
+Then JMH features and annotations are available during scenario execution.
 
-The benchmark results are saved at target/benchmarks-results/GreetingResourceIT.json. We can visualize the benchmark results by submitting this file in a JMH visualizer like [this](https://jmh.morethan.io/).
+Benchmark results are saved to `target/benchmarks-results/GreetingResourceIT.json`. We can visualize them by uploading the file to a JMH visualizer such as [this one](https://jmh.morethan.io/).
 
 ## Runtime Application Benchmarks
 
-In the previous section, we have seen how to implement JMH benchmarks and deploying services using Jester. 
+In the previous section, we saw how to write JMH benchmarks and deploy services using Jester.
 
-Let's now write a benchmark to measure the performance of runtime frameworks like Spring Boot and Quarkus. The idea would be to compare the performance of the same applications written in Quarkus and Spring Boot.
+Now let's benchmark runtime frameworks such as Spring Boot and Quarkus by comparing equivalent applications written with each framework.
 
 ### The Ping Pong REST application
 
-What is the easiest possible REST application? One with a GET endpoint that returns a string. Let's implement this application in the different runtime frameworks.
+The simplest REST application has a GET endpoint that returns a string. Let's implement it with different runtime frameworks.
 
-- Quarkus:
+- **Quarkus:**
 
 ```java
 import javax.ws.rs.GET;
@@ -129,12 +128,12 @@ public class PingResource {
 }
 ```
 
-Internally, Quarkus can be configured to use [Resteasy classic](https://quarkus.io/guides/rest-json) or [Resteasy Reactive](https://quarkus.io/guides/resteasy-reactive). 
-You can find these implementations in [here](https://github.com/Sgitario/frameworks-benchmarks/tree/main/rest-benchmark).
+Quarkus can use either [RESTEasy Classic](https://quarkus.io/guides/rest-json) or [RESTEasy Reactive](https://quarkus.io/guides/resteasy-reactive).
+Find these implementations [here](https://github.com/Sgitario/frameworks-benchmarks/tree/main/rest-benchmark).
 
-- Spring Boot:
+- **Spring Boot:**
 
-For Spring, we need two classes, the controller and the application:
+For Spring, we need two classes: the controller and the application:
 
 ```java
 import org.springframework.boot.SpringApplication;
@@ -161,14 +160,14 @@ public class GreetingResource {
 }
 ```
 
-You can find these implementations in [here](https://github.com/Sgitario/frameworks-benchmarks/tree/main/rest-benchmark).
+Find these implementations [here](https://github.com/Sgitario/frameworks-benchmarks/tree/main/rest-benchmark).
 
 ### The Throughput Benchmark
 
-Let's now measure the overall throughput (operations per second) of these applications: Quarkus using Resteasy Classic, Quarkus using Resteasy Reactive and Spring Boot Web.
+Let's measure the overall throughput (operations per second) of these applications: Quarkus with RESTEasy Classic, Quarkus with RESTEasy Reactive, and Spring Boot Web.
 
-Jester also supports the deployment of services that are in other source locations and this is what will be doing here. 
-The source locations of our applications are [here](https://github.com/Sgitario/frameworks-benchmarks/tree/main/rest-benchmark), so let's start writing our benchmark:
+Jester also supports deploying services from other source locations, which is what we'll do here.
+The application sources are [here](https://github.com/Sgitario/frameworks-benchmarks/tree/main/rest-benchmark), so let's write the benchmark:
 
 ```java
 @Jester
@@ -206,10 +205,10 @@ public class ThroughputBenchmarks implements EnableBenchmark {
 }
 ```
 
-**Note**: The `HttpService` implementation uses internally the new Java Http Client that is more suitable for performance testing than the RestAssured framework.
+**Note:** The `HttpService` implementation uses the Java HTTP Client, which is better suited to performance testing than the RestAssured framework.
 
-The problem with the above benchmarks is that we're running the three applications at the same time, so the measurements might be compromised. 
-Thankfully, Jester also supports auto-start of the services by using `.setAutoStart(false)`, so the services will be by default stopped and we can now use JMH states to start and stop the services before and after each benchmark by using the `ServiceState` implementation from Jester:
+The benchmarks above run all three applications at the same time, which could compromise the measurements.
+Fortunately, Jester supports disabling automatic service startup with `.setAutoStart(false)`. The services then remain stopped by default, and we can use JMH states to start and stop them around each benchmark with Jester's `ServiceState` implementation:
 
 ```java
 @Quarkus(location = "../quarkus-resteasy-reactive")
@@ -223,7 +222,7 @@ public static class QuarkusResteasyReactiveState extends ServiceState<HttpServic
 }
 ```
 
-Where `ServiceState` is simply an utility to avoid repeating the same code for all the services:
+`ServiceState` is a utility that prevents us from repeating the same code for every service:
 
 ```java
 @State(Scope.Benchmark)
@@ -255,7 +254,7 @@ public class ServiceState<T extends Service> {
 }
 ```
 
-And now, we can inject these states in our benchmark (all this is done by JMH):
+Now we can inject these states into our benchmark; JMH handles the rest:
 
 ```java
 @Benchmark
@@ -264,14 +263,14 @@ public String quarkusResteasyReactive(QuarkusResteasyReactiveState state) {
 }
 ```
 
-The final version of this benchmark can be found [here](https://github.com/Sgitario/frameworks-benchmarks/blob/main/rest-benchmark/benchmarks/src/test/java/io/sgitario/benchmarks/rest/ThroughputBenchmarks.java).
+The final benchmark is available [here](https://github.com/Sgitario/frameworks-benchmarks/blob/main/rest-benchmark/benchmarks/src/test/java/io/sgitario/benchmarks/rest/ThroughputBenchmarks.java).
 
-After running the benchmark using the Maven command `mvn clean install`, the benchmark results will be generated at `target/benchmarks-results/ThroughputBenchmarks.json` and if we visualize it using the JMH visualizer, we would see something along this plot:
+After running `mvn clean install`, the benchmark results are generated at `target/benchmarks-results/ThroughputBenchmarks.json`. If we visualize them with the JMH visualizer, we get a plot like this:
 
 ![benchmark results]({{ site.url }}{{ site.baseurl }}/images/quarkus-spring-rest-performance.png)
 
 ## Conclusions
 
-The idea of the Jester benchmark was to ease up the implementation of benchmarks for applications and this can be useful for other users as well. 
+The Jester benchmark extension aims to simplify benchmarking applications, which may be useful for other developers as well.
 
-For the future, I will include more relevant and useful applications to measure and more different benchmarks in [https://github.com/Sgitario/frameworks-benchmarks](https://github.com/Sgitario/frameworks-benchmarks).
+In the future, I'll add more useful applications and benchmarks to [this repository](https://github.com/Sgitario/frameworks-benchmarks).

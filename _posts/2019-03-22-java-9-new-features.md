@@ -5,11 +5,11 @@ date: 2019-03-22
 tags: [ Java ]
 ---
 
-Sorry for another post about the new features of Java 9. There are already tons of sites talking about this. As usual, I like to create a post as a notebook for me with useful tips when working on something. Moreover, this is how I like to learn about something! No more time to excuses.
+This is another post about Java 9 features, even though many sites have already covered them. I like to use these posts as notebooks of useful tips and as a way to learn. No more excuses!
 
 # Factory Methods
 
-Oh god! How many times did I want to build an immutable list directly with a single command? 
+How often have I wanted to create an immutable list in a single call?
 
 ```java
 // In Java 8:
@@ -19,7 +19,7 @@ List<Integer> list = Collections.unmodifiableList(Arrays.asList(1, 2, 3));
 List<Integer> list = List.of(1, 2, 3); 
 ```
 
-Digging in how this feature is implemented, we can find nothing fancy here:
+Looking at the implementation, there's nothing complicated:
 
 ```java
     static <E> List<E> of(E e1) {
@@ -37,7 +37,7 @@ Digging in how this feature is implemented, we can find nothing fancy here:
     // ...
 ```
 
-However, it's still an improvement. What about maps? This is where this new feature comes trully helpful:
+However, it's still an improvement. What about maps? This is where the new feature becomes especially useful:
 
 ```java
 // In Java 8:
@@ -50,7 +50,7 @@ Map<String, String> map = Collections.unmodifiableMap(auxMap);
 Map<String, String> map = Map.of("k1", "val1", "k2", "val2"); // :)
 ```
 
-Of course, the map factory method does a really well usage of generics to map the key to a type and value to another type. 
+The map factory methods use generics effectively to enforce the key and value types.
 
 # Stream API Improvements
 
@@ -58,7 +58,7 @@ There are four new methods in the Stream API:
 
 ## - takeWhile()
 
-The takeWhile() method returns all the elements until they match Predicate condition, then the process is stopped. 
+The `takeWhile()` method returns elements as long as they match the predicate, then stops processing.
 
 ```java
 Stream<Integer> stream = Stream.of(1,2,3,4,5);
@@ -78,7 +78,7 @@ stream.takeWhile(x -> x < 4).forEach(System.out::println);
 
 ## - dropWhile()
 
-The dropWhile() method returns all the elements after they match Predicate condition, then the process is stopped. 
+The `dropWhile()` method skips elements while they match the predicate, then returns the remaining elements.
 
 ```java
 Stream<Integer> stream = Stream.of(1,2,3,4,5);
@@ -101,7 +101,7 @@ stream.dropWhile(x -> x < 3).forEach(System.out::println);
 
 ## - iterate()
 
-This intends to replace the *for* loops:
+This overload of `iterate()` can replace some *for* loops:
 
 ```java
 IntStream.iterate(0, x -> x < 3, x -> x++).forEach(System.out::println);
@@ -112,7 +112,7 @@ IntStream.iterate(0, x -> x < 3, x -> x++).forEach(System.out::println);
 
 ## - ofNullable()
 
-This method now returns a sequancial Stream:
+This method returns a sequential stream containing zero or one element:
 
 ```java
 Stream<Integer> s = Stream.ofNullable(1);
@@ -122,9 +122,9 @@ s.forEach(System.out::println);
 
 # Reactive Streams
 
-Another important feature coming in Java 9 is the native support of reactive streams. So far, we needed to use [RxJava](https://github.com/ReactiveX/RxJava) or [Akka](https://doc.akka.io/docs/akka/2.5.3/scala/stream/stream-flows-and-basics.html). 
+Another important Java 9 feature is native support for reactive streams. Previously, we needed libraries such as [RxJava](https://github.com/ReactiveX/RxJava) or [Akka](https://doc.akka.io/docs/akka/2.5.3/scala/stream/stream-flows-and-basics.html).
 
-This is the natural evalution of the Java 8 Stream API whereby the streams were tied to the place where you were using it. Now, you can subscribe/publish streams in a decoupled approach:
+This is a natural evolution of the Java 8 Stream API. Previously, streams were tied to the place where they were used; now, we can publish and subscribe to streams in a decoupled way:
 
 ```java
 // Create Publisher
@@ -140,7 +140,7 @@ publisher.submit(new Person()); // subs is invoked here asynced
 publisher.close();
 ```
 
-Please, follows to [this](https://www.journaldev.com/20723/java-9-reactive-streams) good explained article about the topic.
+For a clear explanation of the topic, see [this article](https://www.journaldev.com/20723/java-9-reactive-streams).
 
 # New HTTP 2 Client
 
@@ -150,7 +150,7 @@ Java 9 finally embraces the [HTTP/2 protocol](https://es.wikipedia.org/wiki/HTTP
 - WebSockets: Server Push
 - ... and more
 
-Let's see an example of usage:
+Here's an example:
 
 ```java
 HttpClient httpClient = HttpClient.newHttpClient(); //Create a HttpClient
@@ -166,11 +166,11 @@ CompletableFuture<String> httpResponse = httpClient
     .sendAsync(request, HttpResponse.BodyHandler.asString()); // async
 ```
 
-More examples in [here](https://www.baeldung.com/java-9-http-client).
+Find more examples [here](https://www.baeldung.com/java-9-http-client).
 
 # Private Methods in Interfaces
 
-We can now create private methods in Interfaces. I would not say this is a very useful feature in Java 9, moreover I would not say the next example is a good practice. Let's see how default methods (from Java 8) and private methods (from Java 9) can work altogether:
+We can now declare private methods in interfaces. I wouldn't call this Java 9's most useful feature, and the following example may not be a best practice. Still, let's see how Java 8 default methods and Java 9 private methods can work together:
 
 ```java
 public interface Person {
@@ -199,11 +199,11 @@ public interface Person {
 	}
 ```
 
-I'm not sure whether this is a good example or not, but I could not find any that suits better.
+I'm not sure whether this is a good example, but I couldn't find a better one.
 
 # Process API Improvements
 
-Java 9 released a new API to manage processes in a OS agnostic way. Let's see an example to start a new Java process:
+Java 9 introduced a new API for managing processes in an OS-agnostic way. Here's an example of starting a new Java process:
 
 ```java
 ProcessBuilder pb = new ProcessBuilder("java");
@@ -211,7 +211,7 @@ Process p = pb.start();
 System.out.printf("Process ID : %s%n", p.pid());
 ```
 
-In Windows, we could have started a notepad program like:
+On Windows, we could start Notepad like this:
 
 ```java
 ProcessBuilder pb = new ProcessBuilder("notepad.exe");
@@ -219,19 +219,19 @@ Process p = pb.start();
 System.out.printf("Process ID : %s%n", p.pid());
 ```
 
-What information can we get from the above process?
+What information can we get about the process above?
 
 ```java
 ProcessHandle.Info info = p.info();
 ```
 
-And what about to get information about the current process?
+How can we get information about the current process?
 
 ```java
 ProcessHandle.Info info = ProcessHandle.current();
 ```
 
-And about another existing process?
+What about another running process?
 
 ```java
 ProcessHandle.allProcesses().filter(aFilter()).findOne();
@@ -241,22 +241,22 @@ And this is the information we can display or use:
 
 | Info Field  | Description |
 | ------------- | ------------- |
-| info.command() | the executable pathname |
-| info.commandLine() | the command line of the process |
-| info.startInstant() | the start time of the process |
-| info.totalCpuDuration() | the total cputime accumulated of the process |
-| info.arguments() | an array of Strings of the arguments |
-| info.user() | the user of the process |
+| info.command() | The executable path |
+| info.commandLine() | The process's command line |
+| info.startInstant() | The process start time |
+| info.totalCpuDuration() | The process's accumulated CPU time |
+| info.arguments() | An array of the process's arguments |
+| info.user() | The process owner |
 
 # New Default Garbage Collector: G1GC
 
-The default garbage collector has changed from the [ParallelGC](https://docs.oracle.com/javase/8/docs/technotes/guides/vm/gctuning/parallel.html) to the [G1GC](https://www.oracle.com/technetwork/articles/java/g1gc-1984535.html). But what is the different between both?
+The default garbage collector changed from [ParallelGC](https://docs.oracle.com/javase/8/docs/technotes/guides/vm/gctuning/parallel.html) to [G1GC](https://www.oracle.com/technetwork/articles/java/g1gc-1984535.html). What is the difference between them?
 
-Basically and as a summary, ParallelGC algorithm does nothing during the application execution in order to not disturb the application. However, when the garbage collector needs to be run (there is no more memory or the memory increased too much: it can be configured), the algorithm needs to loop all the memory and so the application threads are stopped longer ("stop-the-world" key). On the other hand, the G1GC algorithm continously does really quick "collections" or "management" jobs in order to sort the objects in a clever way (in three areas actually), so when the application is running out of memory and the garbage collector needs to play, the application threads are not stopped very long (the garbage collector only runs out the objects of an area). 
+In summary, ParallelGC aims to maximize throughput by doing less work while the application is running. When garbage collection is triggered—because memory is exhausted or usage crosses a configured threshold—the collector scans memory and may pause application threads for longer periods (a "stop-the-world" pause). G1GC performs shorter, incremental collection and management tasks, organizing objects into regions. When collection is needed, it can focus on selected regions to reduce the time application threads are paused.
 
 # Try With Resources Improvement
 
-In Java 7, we can automatically close any instance that inherits to Closeable in a try-catch:
+In Java 7, we can automatically close any instance that implements `Closeable` in a try-with-resources statement:
 
 ```java
 try (BufferedReader reader = new BufferedReader(...)) {
@@ -266,7 +266,7 @@ try (BufferedReader reader = new BufferedReader(...)) {
 // ready will be automatically closed outside of the try.
 ```
 
-However, this didn't work if the instance was created before the try:
+However, this didn't work if the instance was created before the `try` statement:
 
 ```java
 BufferedReader reader = new BufferedReader(...);
@@ -277,19 +277,19 @@ try (reader) {
 
 # CompletableFuture API Improvements
 
-The CompletableFuture API has been improved by adding delay and timeout method utilities. Let's see an example:
+The `CompletableFuture` API now includes methods for delaying execution and setting timeouts. Here's an example:
 
 ```java
 Executor exe = CompletableFuture.delayedExecutor(50L, TimeUnit.SECONDS);
 ```
 
-This executor will submit a task after 50 seconds delay.
+This executor submits a task after a 50-second delay.
 
-More about this topic [here](https://www.baeldung.com/java-9-completablefuture).
+Learn more about this topic [here](https://www.baeldung.com/java-9-completablefuture).
 
 # Stack Walking API
 
-This API allows us to check the thread callers in a single method:
+This API lets us inspect the callers on a thread's stack:
 
 ```java
 StackWalker walker = StackWalker.getInstance(StackWalker.Option.RETAIN_CLASS_REFERENCE);
@@ -299,10 +299,10 @@ walker.walk(...); // loop through the stack frames
 
 # Java 9 Module System
 
-Here we are. This new feature is not quite popular in the community. Why would a Java developer need this? My opinion is that we do not. I don't think a Java developer needs to deal with modules. However, this feature is still needed as a low level feature that will help Maven or Gradle dependency management tool to build compacter Java files. 
+Here we are: the module system. It has not been widely adopted by the community. Why would a Java developer need it? In my opinion, most application developers don't need to work directly with modules. However, it provides a low-level feature that can help tools such as Maven and Gradle build smaller, more compact Java applications.
 
-More about this feature [here](https://www.journaldev.com/13106/java-9-modules).
+Learn more about this feature [here](https://www.journaldev.com/13106/java-9-modules).
 
 # Extra
 
-There are much more features like JShell and Strings we didn't talk about. As I said in the introducation, this works for me as a notebook and there are many posts with similar topics. Therefore, I will write about them if I use them in the future.
+There are many more features, such as JShell and changes to Strings, that we haven't covered. As I said in the introduction, I use these posts as a notebook. I'll write about the other features if I use them in the future.

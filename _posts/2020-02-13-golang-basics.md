@@ -5,16 +5,16 @@ date: 2020-02-13
 tags: [ Golang ]
 ---
 
-This is a very basic post about some golang main concepts. 
+This is a basic introduction to some of Go's main concepts.
 
-[Golang](https://golang.org/) is a open source programming language, designed by Google. The core concepts around golang are:
+[Go](https://golang.org/) is an open-source programming language designed by Google. Its core concepts include:
 
-- Developer Experience: golang aims for simplicity structure and syntax, based mainly on functions. It gets rid of dynamic types or automatic conversions among types, in order to gain performance and intuitive compiler errors (errors if a variable is not used as an example).
-- Types: integers, string, boolean, pointers, complex... that's it!
-- Concurrency: it supports concurrency using coroutines and channels. 
-- Cross-platform: the runtime program can be executed in all OS.
-- Garbage Collector
-- Strong naming conventions: Exportable functions are capital letters (when we're writing libraries) and Internal functions lowercase.
+- **Developer experience:** Go aims for simple structure and syntax, centered around functions. It uses static types and avoids implicit conversions, helping with performance and clear compiler errors (for example, when a variable is unused).
+- **Types:** Integers, strings, booleans, pointers, complex numbers, and more.
+- **Concurrency:** Go supports concurrency through goroutines and channels.
+- **Cross-platform:** Compiled programs can run on supported operating systems.
+- **Garbage collection.**
+- **Naming conventions:** Exported identifiers start with a capital letter; unexported identifiers start with a lowercase letter.
 
 ## First example
 
@@ -41,16 +41,16 @@ go run main.go
 
 ## Eclipse integration
 
-- Install golang extension
-- Setup golang preferences
+- Install the Go extension.
+- Configure the Go preferences.
 
-Preferences> Go
+**Preferences > Go**
 
 Directory: /usr
-Eclipse GOPATH: :/home/josecarvajalhilario/go
+Eclipse GOPATH: /home/your-username/go
 
-- Create go project
-- Move the above file to src/main (where main is the package name we declared in the go file)
+- Create a Go project.
+- Move the file above to `src/main` (where `main` is the package name declared in the Go file).
 
 ## Build and run the binaries
 
@@ -72,7 +72,7 @@ func main() { // if we don't specify a type, then it's void.
 }
 ```
 
-Moreover, functions can return more than one value:
+Functions can also return more than one value:
 
 ```go
 func foo() string, string {
@@ -82,7 +82,7 @@ func foo() string, string {
 
 ## Variables
 
-Every variable starts with *var*
+Variables are declared with `var`:
 
 ```go
 var Glob string // global variable
@@ -123,7 +123,7 @@ func main() {
 }
 ```
 
-- channels: to share data across threads
+- Channels let goroutines communicate and share data.
 
 ```go
 package main

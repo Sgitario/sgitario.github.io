@@ -5,20 +5,20 @@ date: 2018-10-17
 tags: [ gRPC, Spring, Java ]
 ---
 
-[gRPC](https://grpc.io) is a high performance RPC framework that works over HTTP/2. It's designed to "refactor" the REST api to fix some of its pitfalls and bring very many interesting features. 
+[gRPC](https://grpc.io) is a high-performance RPC framework that runs over HTTP/2. It is designed to address some of the limitations of REST APIs and provide several useful features.
 
 From my point of view, these are the major features:
-- Simple Definition Languages: [Proto3](https://developers.google.com/protocol-buffers/docs/proto3)
-- Bi-Direccional Streaming between clients and servers
-- Auto-Generated Client Libraries in more than 10 languages
+- A simple interface definition language: [Proto3](https://developers.google.com/protocol-buffers/docs/proto3)
+- Bidirectional streaming between clients and servers
+- Automatically generated client libraries for more than 10 languages
 
-But it's not everything perfect:
-- Bye bye, JSON. The client libraries will abstract you of dealing with binary streams, but I'll miss my very simple curl commands. 
-- Not ready to be used by web browsers yet.
+It isn't perfect, though:
+- Goodbye, JSON. The client libraries hide the binary streams, but I'll miss my simple `curl` commands.
+- It isn't ready for use in web browsers yet.
 
 # Getting Started
 
-Let's start. We'll use Maven for this project. Let's begin with the [gRPC Maven dependencies](https://mvnrepository.com/artifact/io.grpc):
+We'll use Maven for this project. First, add the [gRPC Maven dependencies](https://mvnrepository.com/artifact/io.grpc):
 
 ```xml
 <dependencies>
@@ -40,7 +40,7 @@ Let's start. We'll use Maven for this project. Let's begin with the [gRPC Maven 
 </dependencies>
 ```
 
-And finally let's add the protobuf plugin:
+Then add the Protocol Buffers plugin:
 
 ```xml
 <build>
@@ -74,15 +74,15 @@ And finally let's add the protobuf plugin:
 </build>
 ```
 
-The [extension](https://github.com/trustin/os-maven-plugin) is used to generate various useful platform-dependent properties in the build. The [protobuf plugin](https://www.xolstice.org/protobuf-maven-plugin/) will create the Java sources from the .proto files.
+The [extension](https://github.com/trustin/os-maven-plugin) generates useful platform-specific properties for the build. The [protobuf plugin](https://www.xolstice.org/protobuf-maven-plugin/) generates Java source files from the `.proto` files.
 
 # Lottery Service
 
-We'll build a very simple lottery service that allows anybody enters and sees the list of players in live.
+We'll build a simple lottery service that lets anyone enter and view the list of players in real time.
 
 ## Service Definition
 
-This is the service definition written in [Proto3](https://developers.google.com/protocol-buffers/docs/proto3). This language is pretty basic but good enough to see directly what our service is intended to do. 
+This is the service definition, written in [Proto3](https://developers.google.com/protocol-buffers/docs/proto3). The language is simple, but it makes the purpose of our service clear.
 
 ```java
 syntax = "proto3";
@@ -115,23 +115,23 @@ service LotteryService {
 }
 ```
 
-The number next to each field in the message is the position within the final binary object. We should not modify this once our services are in production.
+The number next to each field in a message is its position in the final binary object. We should not change these numbers after our services are in production.
 
-We set the java package as the option in "java_package".
+We set the Java package with the `java_package` option.
 
 ## Generating sources
 
-Once the definition is done, we need to generate the sources by doing:
+Once the definition is complete, generate the source files by running:
 
 ```bash
 > mvn clean verify
 ```
 
-And all the sources will be in the package "com.sgitario.grpc.lottery". The important class is com.sgitario.grpc.lottery.LotteryServiceGrpc.LotteryServiceImplBase. This is the {package}.{service-name}Grpc.{service-name}ImplBase. 
+The generated sources will be in the `com.sgitario.grpc.lottery` package. The key class is `com.sgitario.grpc.lottery.LotteryServiceGrpc.LotteryServiceImplBase`, following the `{package}.{service-name}Grpc.{service-name}ImplBase` naming pattern.
 
 ## Service Implementation
 
-All we need to extend is the LotteryServiceImplBase class:
+We only need to extend the `LotteryServiceImplBase` class:
 
 ```java
 public class LotteryService extends LotteryServiceImplBase {
@@ -139,7 +139,7 @@ public class LotteryService extends LotteryServiceImplBase {
 }
 ```
 
-Then, let's start with the services in our definition. I guess all of these services are self-explanatory.
+Let's implement the services in our definition. Their names are mostly self-explanatory.
 
 - Stream players
 
@@ -153,7 +153,7 @@ Then, let's start with the services in our definition. I guess all of these serv
     }
 ```
 
-This service will join the input stream in a list of observers.
+This service adds the input stream to a list of observers.
 
 - Enter
 
@@ -170,7 +170,7 @@ This service will join the input stream in a list of observers.
 	}
 ```
 
-This service will add the new player into a list and it will notify the observers streams.
+This service adds the new player to a list and notifies the observer streams.
 
 - pickWinner
 
@@ -190,7 +190,7 @@ This service will add the new player into a list and it will notify the observer
 	}
 ```
 
-This service will close the observers streams and will pick a random winner. 
+This service closes the observer streams and picks a random winner.
 
 - listPlayers
 
@@ -202,11 +202,11 @@ This service will close the observers streams and will pick a random winner.
 	}
 ```
 
-I was corious about how to have a list if a message and how sources will look like. This is the example. I only had to add the *repeated* keyboard in the definition and I have a list in my message object and the builder. Easy peasy.
+I was curious about how to represent a list in a message and what the generated source would look like. The example below shows it. I only had to add the *repeated* keyword to the definition, and the generated message and builder support a list. Easy!
 
 ### Start The Server
 
-This is just to run a java application and there are a lot of ways to do this. As a Spring adopter, I recommend to use [Spring Boot ecosystem](https://github.com/LogNet/grpc-spring-boot-starter). For this proof of concept, the easiest way is:
+You can run this as a regular Java application in several ways. As a Spring user, I recommend the [Spring Boot ecosystem](https://github.com/LogNet/grpc-spring-boot-starter). For this proof of concept, the simplest option is:
 
 ```java
 import io.grpc.Server;
@@ -224,11 +224,11 @@ public class LotteryServer {
 }
 ```
 
-This is a new class and run it as a java application. 
+This is a new class that you can run as a Java application.
 
 ## Client Side
 
-We have already our server up and running. But we miss the client side. gRPC also generates some stubs that eases the work a lot:
+The server is up and running, but we still need a client. gRPC also generates stubs to make client development easier:
 
 ```java
 public class LotteryClient {
@@ -243,9 +243,9 @@ public class LotteryClient {
 }
 ```
 
-We only need to use the ManagedChannelBuilder builder from gRPC and that's it. Using *usePlaintext*, we instruct gRPC to not use SSL to encrypt the messages. **Please, note that we disabled security and this should not be an option for production environments.** More about security, go [here](https://github.com/grpc/grpc-java/blob/master/SECURITY.md). Again, this is the easiest approach.
+We only need the `ManagedChannelBuilder` from gRPC. Calling `usePlaintext()` tells gRPC not to encrypt messages with TLS. **Note that this disables transport security and must not be used in production.** See the [gRPC security documentation](https://github.com/grpc/grpc-java/blob/master/SECURITY.md) for more information. This is the simplest approach.
 
-gRPC provides a blocking and async approach to invoke the methods:
+gRPC provides both blocking and asynchronous ways to invoke methods:
 
 ```java
     public LotteryServiceStub async() {
@@ -257,7 +257,7 @@ gRPC provides a blocking and async approach to invoke the methods:
     }
 ```
 
-And finally all we need is to start using the services accodingly:
+Finally, we can start using the services:
 
 - Stream Players
 
@@ -283,7 +283,7 @@ client.async().seePlayers(Empty.getDefaultInstance(), new StreamObserver<Player>
 });
 ```
 
-This client implementation needs to use the async mode to listen for new players.
+This client uses the asynchronous API to listen for new players.
 
 - enter
 
@@ -293,12 +293,12 @@ String clientName = UUID.randomUUID().toString();
 client.blocking().enter(Player.newBuilder().setName(clientName).build());
 ```
 
-In the other hand, this will use the blocking mode to just enter a new player to the lottery.
+On the other hand, this client uses the blocking API to add a player to the lottery.
 
 # Conclusion
 
-gRPC is very straightforward to use once you understand all the concepts around. Also, there are a very huge community behind giving support and ideas and work. 
+gRPC is straightforward to use once you understand the core concepts. It also has a large community that provides support, ideas, and tools.
 
-One of my main concerns is about how to troubleshoot issues in production. So far, I'm used to work with curl commands and see the responses. But again, thanks to the community, there are some workarounds to, as an example, [return JSON responses or to work as an usual REST API](https://github.com/grpc-ecosystem/grpc-gateway).
+One of my main concerns is troubleshooting production issues. I'm used to using `curl` and inspecting responses. Fortunately, the community provides workarounds, such as [returning JSON responses or exposing a REST-like API](https://github.com/grpc-ecosystem/grpc-gateway).
 
-See the sources in [my github project](https://github.com/Sgitario/grpc-getting-started).
+See the source code in [my GitHub project](https://github.com/Sgitario/grpc-getting-started).

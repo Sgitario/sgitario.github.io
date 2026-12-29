@@ -5,17 +5,17 @@ date: 2018-10-23
 tags: [ Kotlin, Java ]
 ---
 
-[Kotlin](https://kotlinlang.org/) is created by Jetbrains and is designed to cover some of the more painful aspects in Java: verbose, more concise and safety on exceptions. Also, it's intended to be simpler than Scala. 
+[Kotlin](https://kotlinlang.org/), created by JetBrains, addresses some of Java's pain points, such as verbosity and exception handling, while aiming to be simpler than Scala.
 
-Kotlin is a statically typed object orientated language on JVM just like Java. This means that all the code written in Java can be used in Kotlin and vice versa. It's licensed by Apache 2 OSS. 
+Kotlin is a statically typed, object-oriented language for the JVM, like Java. The two languages are interoperable, so Java code can be used from Kotlin and vice versa. Kotlin is licensed under Apache 2.0.
 
-This tutorial is a guide to compare Kotlin with Java. We'll be using Java 11 and Kotlin 1.2.31. 
+This tutorial compares Kotlin with Java. We'll use Java 11 and Kotlin 1.2.31.
 
 # Basics
 
 ## Hello World!
 
-Let's start from the basics
+Let's start with the basics.
 
 Kotlin:
 ```kotlin
@@ -38,7 +38,7 @@ public class HelloWorld {
 
 ## Null Safety
 
-In Kotlin, we don't need to check nullability any longer (unless we're using some Java library). For this purpose, Kotlin introduces the *?* character for this.
+In Kotlin, we don't need to check for null values in every case (unless we're using a Java library). Kotlin uses the `?` character to mark nullable types.
 
 Kotlin:
 ```kotlin
@@ -56,7 +56,7 @@ if (file != null) {
 
 ## Smart Casts
 
-Another feature I really like in Kotlin is the smart casts. 
+Another Kotlin feature I really like is smart casts.
 
 Kotlin:
 ```kotlin
@@ -90,7 +90,7 @@ public void myFunction(Object obj) {
 
 ## Singletons
 
-This is the implementation of the Singleton pattern in Java:
+Here's an implementation of the Singleton pattern in Java:
 
 ```java
 public class MySingleton {
@@ -123,11 +123,11 @@ object MySingleton {
 
 ## Unit vs Void
 
-Unit in Kotlin is the equivalent in Java to Void.
+In Kotlin, `Unit` is similar to Java's `void`.
 
 ## Strings
 
-As in Groovy, in Kotlin the variables are replaced directly in strings.
+As in Groovy, Kotlin supports string templates that interpolate variables directly.
 
 Kotlin:
 ```kotlin
@@ -143,7 +143,7 @@ String helloName = String.format("Hello %s!", name);
 
 ## Delegation Properties
 
-Kotlin has a very nice feature to implement the [delegation pattern](https://en.wikipedia.org/wiki/Delegation_pattern):
+Kotlin has a convenient feature for implementing the [delegation pattern](https://en.wikipedia.org/wiki/Delegation_pattern):
 
 ```kotlin
 interface Engine {
@@ -162,9 +162,9 @@ fun main(args: Array<String>) {
 }
 ```
 
-Car is defined by an engine and we delegate it to the *e* property "(e: Engine) : Engine by e".
+The `Car` class delegates the `Engine` implementation to its `e` property using `Engine by e`.
 
-However, I think the most interesting feature is the [**delegation properties**](https://kotlinlang.org/docs/reference/delegated-properties.html). We can configure the properties to have a delegate in between:
+However, I think the most interesting feature is [**delegated properties**](https://kotlinlang.org/docs/reference/delegated-properties.html). We can configure a property to use a delegate:
 
 ```kotlin
 import kotlin.reflect.KProperty
@@ -193,13 +193,13 @@ fun main(args: Array<String>) {
 }
 ```
 
-In the above example, we are changing the behaviour of the engine depending on the speed field into the HybridCar instance. 
+In the example above, the delegated property changes the engine's behavior based on the `speed` field of the `HybridCar` instance.
 
-There are three types of in-built delegates in Kotlin:
+Kotlin provides three built-in delegates:
 
 **- Lazy:**
 
-The value gets computed only upon first access:
+The value is computed only on first access:
 
 ```kotlin
 import kotlin.lazy
@@ -214,7 +214,7 @@ class LazyCar {
 
 **- Observable:**
 
-This delegate allows to track the changes in the properties:
+This delegate lets us observe changes to a property:
 
 ```kotlin
 import kotlin.properties.Delegates
@@ -251,7 +251,7 @@ fun main(args: Array<String>) {
 
 # Functions
 
-Kotlin works like Javascript where you can write a function under any scope and this function will be directly available. In Java, all the functions are tied to a class. 
+In Kotlin, functions can be declared at the top level and are available in their scope. In Java, methods belong to a class.
 
 Kotlin:
 ```kotlin
@@ -279,7 +279,7 @@ public class Functions {
 
 ## Overloading
 
-Kotlin allows to set default values in the parameters of a function. This is something I was realling missing from a while in Java, so we don't need to overload too many methods as we had to do so far.
+Kotlin lets us assign default values to function parameters. This is something I had been missing in Java for a while, and it reduces the need to overload methods.
 
 Kotlin:
 ```kotlin
@@ -307,7 +307,7 @@ Both code snippets are equivalent.
 
 # Classes
 
-In Java, classes have fields and setters/getters for these fields. In Kotklin, classes only have mutable or inmmutable properties. 
+In Java, classes have fields and getters and setters for those fields. In Kotlin, classes have mutable or immutable properties.
 
 Kotlin:
 ```kotlin
@@ -320,7 +320,7 @@ fun main(args: Array<String>) {
 }
 ```
 
-As we can see, we declare a property as immutable using *val* and mutable using *var*. This class is equivalent to:
+We declare an immutable property with *val* and a mutable property with *var*. This Kotlin class is equivalent to:
 
 Java:
 ```java
@@ -356,14 +356,14 @@ public class User {
 
 ## ToString and Equals/HashCode
 
-In Java, we needed to implement the toString, equals and hashCode too often. In Kotlin, we can only use the [*data*](https://kotlinlang.org/docs/reference/data-classes.html) modified.
+In Java, we often need to implement `toString`, `equals`, and `hashCode`. In Kotlin, we can use the [*data*](https://kotlinlang.org/docs/reference/data-classes.html) keyword to generate these methods.
 
 Kotlin:
 ```kotlin
 data class User(val name: String, var age: Int)
 ```
 
-In Java, this is equivalent to (we skipped the hashCode and some other methods):
+In Java, the equivalent looks like this (with `hashCode` and some other methods omitted):
 
 ```java
 public class User {
@@ -390,7 +390,7 @@ public class User {
 }
 ```
 
-Let's note that we can use [Lombok](https://projectlombok.org/) in Java to auto-implement these methods as:
+We can also use [Lombok](https://projectlombok.org/) in Java to generate these methods:
 
 ```java
 @Data
@@ -401,7 +401,7 @@ public class User {
 
 ## Inheritance
 
-In Java, by default all the classes are able to be inherit, but the classes marked as final. In Kotlin, it's the oppositve, we cannot inherit to a class unless is marked as *open*:
+In Java, classes can be extended by default unless they are marked `final`. Kotlin is the opposite: classes are final by default, and we must mark a class as *open* to allow inheritance:
 
 ```kotlin
 open class Car(var engine: String)
@@ -411,7 +411,7 @@ public class Ferrari: Car("diesel")
 
 ## Extensions
 
-[Extensions](https://kotlinlang.org/docs/reference/extensions.html) in Kotlin works like in C# and similar to Javascript. We can add custom extensions to our classes or even to properties and group these extensions into a package.
+[Extensions](https://kotlinlang.org/docs/reference/extensions.html) in Kotlin work similarly to those in C# and JavaScript. They let us add custom extensions to classes or properties and group those extensions into a package.
 
 ```kotlin
 package examples.kotlin
@@ -426,10 +426,10 @@ fun main(args: Array<String>) {
 }
 ```
 
-If we move the hasTable into another package, all we need to do is to import the other package and we will have visility to invoke the new method or extension.
+If we move `hasTable` into another package, we can import that package and call the extension.
 
 # Conclusion
 
-There are a lot of topics around Kotlin and this post will remain in work-in-progress state for a while. I will be adding new sections in the future while I learn Kotlin. 
+There are many more Kotlin topics to cover, so this post will remain a work in progress for a while. I'll add new sections as I continue learning Kotlin.
 
-See [my Github repository](https://github.com/Sgitario/kotlin-for-java-developers) for a full example.
+See [my GitHub repository](https://github.com/Sgitario/kotlin-for-java-developers) for a complete example.

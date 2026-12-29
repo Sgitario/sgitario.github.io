@@ -5,24 +5,24 @@ date: 2022-06-23
 tags: [ Java, GitHub ]
 ---
 
-It's the day you want to publish your framework/tool/API/library, to sum up, your artifacts, into Maven Central, so the community can start using it. So, how to do it? You'd need to follow the official instructions from [here](https://central.sonatype.org/publish/publish-guide/#deployment). 
+When you're ready to publish your framework, tool, API, or library to Maven Central, the community can start using your artifacts. How do you do that? Follow the [official deployment instructions](https://central.sonatype.org/publish/publish-guide/#deployment).
 
-So, every time you want to release a new version of your artifacts, you'd need to perform the steps from the link. But what about if we'd have a repetitive release process that anybody could start? Here we are! We'll explain how to achieve exactly this using Maven and the Maven Release Plugin, and how to trigger the release from GitHub actions.
+You would otherwise need to repeat those steps for every release. What if we had a repeatable process that anyone on the team could trigger? This post explains how to automate the release with Maven and the Maven Release Plugin, then trigger it from GitHub Actions.
 
 ## Getting Started
 
-The artifacts cannot be pushed to Maven Central directly. They first need to be deployed to the Sonatype OSSRH (OSS Repository Hosting) staging repository. Releasing from OSSRH to the maven central can then be initiated via the Maven Release plugin. Before release, various checks are done against the project and artifacts to ensure they meet the standards of maven central. The artifacts are synced to maven central only if all the checks pass.
+Artifacts cannot be published directly to Maven Central. They must first be deployed to the Sonatype OSSRH (OSS Repository Hosting) staging repository. We can then release them from OSSRH to Maven Central with the Maven Release Plugin. Before release, the project and artifacts are checked against Maven Central's requirements. The artifacts are synchronized to Maven Central only if all checks pass.
 
-### Step 1: Request access to the Sonatype OSSRH JIRA
+### Step 1: Request Access to the Sonatype OSSRH JIRA
 
-As we're going to be pushing artifacts to the OSSRH repository, we first need to request access. 
-To do so, you need to signup to [the OSSRH JIRA site](https://issues.sonatype.org/) and then create a ticket to request permission to publish your project. You can use [this ticket](https://issues.sonatype.org/browse/OSSRH-81782) as an example.
+Before publishing artifacts to OSSRH, we need to request access.
+Sign up for [the OSSRH JIRA site](https://issues.sonatype.org/) and create a ticket requesting permission to publish your project. You can use [this ticket](https://issues.sonatype.org/browse/OSSRH-81782) as an example.
 
-**IMPORTANT:** The group-id must follow Maven naming conventions and be the reverse of a domain you own. For projects hosted on GitHub, it can start with com.github or io.github.
+**Important:** The group ID must follow Maven naming conventions and be the reverse of a domain you own. For projects hosted on GitHub, it can start with `com.github` or `io.github`.
 
-### Step 2: Prepare your Maven configuration
+### Step 2: Prepare Your Maven Configuration
 
-Before continuing with the release process, let's start preparing the Maven profile we'll use to start the release. We will only need to add this profile in your pom.xml file:
+Before continuing, let's prepare the Maven profile we'll use for releases. Add this profile to `pom.xml`:
 
 ```xml
 <profile>
@@ -35,7 +35,7 @@ Before continuing with the release process, let's start preparing the Maven prof
 </profile>
 ```
 
-We'll need also to fulfill some information that Sonatype requires:
+We also need to provide the information required by Sonatype:
 
 ```xml
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
@@ -69,7 +69,7 @@ We'll need also to fulfill some information that Sonatype requires:
 </project>
 ```
 
-And finally, let's add the distribution management configuration that will be needed for the Maven Release plugin:
+Finally, add the distribution management configuration required by the Maven Release Plugin:
 
 ```xml
   <distributionManagement>
@@ -84,17 +84,17 @@ And finally, let's add the distribution management configuration that will be ne
   </distributionManagement>
 ```
 
-See a full example of the pom.xml [here](https://github.com/yaml-path/YamlPath/blob/main/pom.xml).
+See a complete example of `pom.xml` [here](https://github.com/yaml-path/YamlPath/blob/main/pom.xml).
 
-### Step 3: Sign your artifacts
+### Step 3: Sign Your Artifacts
 
-One of the requirements is that the artifacts are signed with GPG.
+One requirement is that artifacts are signed with GPG.
 
-You first need to install [the GPG tool](http://www.gnupg.org/download/), and generate [a new key-par](https://central.sonatype.org/publish/requirements/gpg/#generating-a-key-pair) using "gpg --gen-key". 
+First, install [the GPG tool](http://www.gnupg.org/download/) and generate [a new key pair](https://central.sonatype.org/publish/requirements/gpg/#generating-a-key-pair) with `gpg --gen-key`.
 
-When you have generated your key-par, you should see it using:
+After generating the key pair, you can view it with:
 
-```
+``` bash
 > gpg --list-keys
 
 pub   rsa2048 2022-06-16 [SC]
@@ -103,17 +103,17 @@ uid        [  absoluta ] Your Name <xxx@gmail.com>
 sub   rsa2048 2022-06-16 [E]
 ```
 
-Now, you need to synchronize this key to the keyservers:
+Next, synchronize the key with the keyservers:
 
-```
+``` bash
 gpg --keyserver keyserver.ubuntu.com --send-keys 7CB022E3CFC857AEE78C81F6D480140178B9D7D8
 gpg --keyserver keys.openpgp.org --send-keys 7CB022E3CFC857AEE78C81F6D480140178B9D7D8
 gpg --keyserver pgp.mit.edu --send-keys 7CB022E3CFC857AEE78C81F6D480140178B9D7D8
 ```
 
-Note that you don't need to send the key to all the servers as, eventually, they all are going to be synchronized with each other. However, if you don't want to wait, you can send the keys individually to each one.
+You don't need to upload the key to every server; they will eventually synchronize with each other. If you don't want to wait, you can upload it to each server individually.
 
-And, finally, you need to append the GPG Maven plugin in the Maven release profile we created in step 2.:
+Finally, add the GPG Maven plugin to the release profile we created in step 2:
 
 ```xml
     <profile>
@@ -145,9 +145,9 @@ And, finally, you need to append the GPG Maven plugin in the Maven release profi
     </profile>
 ```
 
-### Step 4: Add the Source and the JavaDoc Maven plugins
+### Step 4: Add the Source and Javadoc Maven Plugins
 
-Another requirement is to add the sources and the JavaDoc artifacts, so we need to add these two plugins as part of the Maven release profile as well:
+Another requirement is to publish source and Javadoc artifacts, so add these two plugins to the Maven release profile as well:
 
 ```xml
 <profile>
@@ -187,14 +187,14 @@ Another requirement is to add the sources and the JavaDoc artifacts, so we need 
     </profile>
 ```
 
-### Step 5: Configure the Maven Release plugin
+### Step 5: Configure the Maven Release Plugin
 
-The GitHub job to perform the release will use the Maven release plugin to do the actual work. There are a lot of benefits of using the Maven Release plugin:
-- It ensures your artifact version conforms to the standards
-- It will automatically tag your repository
-- It will update your POM versions by removing the SNAPSHOT tag and by incrementing the version
+The GitHub job uses the Maven Release Plugin to perform the release. It provides several benefits:
+- It ensures that artifact versions conform to the required conventions.
+- It automatically tags the repository.
+- It updates POM versions by removing the `SNAPSHOT` suffix and incrementing the version.
 
-So, let's add it to our Maven release profile as well:
+Add it to the Maven release profile:
 
 ```xml
 <profile>
@@ -242,28 +242,28 @@ So, let's add it to our Maven release profile as well:
     </scm>
 ```
 
-The Maven release plugin will invoke the Nexus staging plugin and also use the configuration under the `scm`.
+The Maven Release Plugin invokes the Nexus Staging Plugin and uses the configuration under `scm`.
 
 ### Step 6: GitHub Secrets
 
 
-Since you're not going to perform releases from your local machine, but from a GitHub job, you need somehow to provide the `YOUR OSSRH USER` and `YOUR OSSRH PASSWORD` values to login to the JIRA OSS site, and also the GPG private key and GPG passphrase to sign the artifacts. We'll provide these values via [GitHub secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets):
+Since releases run in a GitHub job rather than on a local machine, we need to provide the OSSRH login details, GPG private key, and GPG passphrase securely. We'll store these values in [GitHub secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets):
 
 - OSS_SONATYPE_USERNAME
 
-The username you used to sign up into the Sonatype OSSRH JIRA (see step 1).
+The username you used to sign up for the Sonatype OSSRH JIRA (see step 1).
 
 - OSS_SONATYPE_PASSWORD
 
-The password you used to sign up into the Sonatype OSSRH JIRA (see step 1).
+The password you used to sign up for the Sonatype OSSRH JIRA (see step 1).
 
-- GPG_PRIVATE_KEY
+- `GPG_PRIVATE_KEY`
 
-We can get the private key of the key-par you generated in step 3 using one of [these commands](https://github.com/crazy-max/ghaction-import-gpg#prerequisites).
+We can export the private key from the key pair generated in step 3 using one of [these commands](https://github.com/crazy-max/ghaction-import-gpg#prerequisites).
 
-The private key will look like this:
+The private key has a format like this:
 
-```
+``` properties
 -----BEGIN CERTIFICATE-----
 MIID0DCCArigAwIBAgIBATANBgkqhkiG9w0BAQUFADB/MQswCQYDVQQGEwJGUjET
 MBEGA1UECAwKU29tZS1TdGF0ZTEOMAwGA1UEBwwFUGFyaXMxDTALBgNVBAoMBERp
@@ -289,18 +289,18 @@ cbTV5RDkrlaYwm5yqlTIglvCv7o=
 -----END CERTIFICATE-----
 ```
 
-- GPG_PASSPHRASE
+- `GPG_PASSPHRASE`
 
-The passphrase you used when creating your key-par in step 3.
+The passphrase you set when creating the key pair in step 3.
 
-### Step 7: The GitHub Release workflow
+### Step 7: The GitHub Release Workflow
 
 At this point, we should have:
-- our OSSRH user,
-- our OSSRH JIRA ticket should have been resolved
-- the `pom.xml` file properly updated
+- An OSSRH user.
+- An approved OSSRH JIRA ticket.
+- An updated `pom.xml`.
 
-Let's now add the GitHub Release workflow that will do the actual release!
+Now let's add the GitHub Release workflow that performs the release:
 
 ```yaml
 name: Release
@@ -371,9 +371,9 @@ jobs:
           tags: true
 ```
 
-And, finally, let's trigger the release process! 
+Finally, let's trigger the release process.
 
-To trigger the release process, we need to open a pull request (pull requests from forked repositories are not allowed) and create/update the following file at `.github/project.yml` which contains:
+To trigger the release, open a pull request (pull requests from forks are not allowed) and create or update `.github/project.yml` with:
 
 ```yml
 name: PROJECT NAME
@@ -382,12 +382,12 @@ release:
   next-version: 0.0.2-SNAPSHOT
 ```
 
-This means that you'll be releasing the version `0.0.1` and then will set the version to `0.0.2-SNAPSHOT`. 
+This releases version `0.0.1` and then sets the project version to `0.0.2-SNAPSHOT`.
 
 ## Conclusions
 
-This is a very easy process that once in place, all the team members within a team can trigger. 
+Once configured, this process is easy for any team member to trigger.
 
-Note that we have chosen to trigger the process after pull requests are closed, but we could have also chosen to do this when pushing in the `main` branch and the `project.yml` file is modified, so this is really up to the team to decide. 
+Here, the process is triggered when a pull request is closed. A team could instead trigger it when changes to `project.yml` are pushed to the `main` branch.
 
-To see a complete example, go [here](https://github.com/yaml-path/YamlPath). 
+See a complete example [here](https://github.com/yaml-path/YamlPath).

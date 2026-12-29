@@ -5,35 +5,35 @@ date: 2021-06-10
 tags: [ Quarkus ]
 ---
 
-As part of my position on the QE team in [Quarkus](https://quarkus.io/), we need to play with a lot of integration tools and frameworks. Also, we need to use many cloud infrastructures like OpenShift and Kubernetes. 
+As part of my role on the QE team at [Quarkus](https://quarkus.io/), I work with many integration tools, frameworks, and cloud platforms such as OpenShift and Kubernetes.
 
-This post is a guide to deploy Quarkus applications into cloud infrastructures. For now, it only covers OpenShift and Kubernetes, but I will try to add all the options that Quarkus allows like AWS and Azure in the future. Moreover, I will try to keep these steps up-to-date.
+This post explains how to deploy Quarkus applications to cloud platforms. For now, it covers OpenShift and Kubernetes; I'll try to add other Quarkus deployment options, such as AWS and Azure, in the future. I'll also try to keep these steps up to date.
 
 ## Getting Started
 
-Before going forward, I'm assuming that you already have a Quarkus application in place. If not, please proceed first with [the official getting started guide](https://quarkus.io/get-started/) in Quarkus.
+Before continuing, I'll assume you already have a Quarkus application. If not, start with [the official Quarkus getting-started guide](https://quarkus.io/get-started/).
 
-As an example, using the [Quarkus CLI](https://quarkus.io/version/main/guides/cli-tooling) tool, you can easily create a Quarkus application by doing:
+For example, we can use the [Quarkus CLI](https://quarkus.io/version/main/guides/cli-tooling) to create an application:
 
-```
+``` plain
 quarkus create app
 ```
 
-This command will create a simple Quarkus application at `./code-with-quarkus`. 
+This command creates a simple Quarkus application in `./code-with-quarkus`.
 
 ## OpenShift
 
-For all the methods, we recommend first to create a new OpenShift project where to deploy our resources:
+For all methods, we recommend creating a new OpenShift project in which to deploy the resources:
 
-```
+``` bash
 oc new-project my-project
 ```
 
-### Using s2i: From Binaries and Sources
+### Using S2I: From Binaries or Sources
 
-OpenShift offers a really useful feature called [Source-to-IMage (s2i)](https://docs.openshift.com/container-platform/4.7/cicd/builds/understanding-image-builds.html#understanding-image-builds). Basically, OpenShift can build our App images from binaries or from a source repository. Let's see how to do this using a Quarkus application.
+OpenShift provides a useful feature called [Source-to-Image (S2I)](https://docs.openshift.com/container-platform/4.7/cicd/builds/understanding-image-builds.html#understanding-image-builds). It can build application images from binaries or a source repository. Let's see how to use it with a Quarkus application.
 
-To use this method, we need to create our Build Configuration that will be used to generate our Quarkus applications. OpenShift s2i delegates the build onto a image, so the important bit is to select the right image.
+To use this method, we need to create a BuildConfig for building the Quarkus application image. OpenShift S2I performs the build using a builder image, so we need to select the right one.
 
 For Quarkus, the right images are:
 
@@ -41,17 +41,17 @@ For Quarkus, the right images are:
 | ------------- | ------------- |
 | registry.access.redhat.com/ubi8/openjdk-11 | quay.io/quarkus/ubi-quarkus-native-binary-s2i:1.0 |
 
-In this tutorial, we're using only JVM build, so I will be using only `registry.access.redhat.com/ubi8/openjdk-11`.
+In this tutorial, we'll use only the JVM build, so we'll use `registry.access.redhat.com/ubi8/openjdk-11`.
 
 - **From Binaries**
 
-Let's create the Build configuration:
+Let's create the BuildConfig:
 
-```
+``` bash
 oc new-build registry.access.redhat.com/ubi8/openjdk-11 --name quarkus-app --binary=true
 ```
 
-Or simply apply the YAML format:
+Or apply the YAML configuration directly:
 
 ```yaml
 apiVersion: "build.openshift.io/v1"
@@ -68,92 +68,92 @@ spec:
         name: "registry.access.redhat.com/ubi8/openjdk-11"
 ```
 
-Now, let's trigger the previous Build configuration using our binaries:
+Now let's trigger the BuildConfig using our binaries:
 
 ```bash
 mvn clean install
 ```
 
-And trigger the s2i from the `target/quarkus-app` location:
+Start the S2I build from the `target/quarkus-app` directory:
 
-```
+``` bash
 oc start-build quarkus-app --from-dir=target --follow=true --wait
 ```
 
-| Note that we're assuming that you're using [the `fast-jar` package type](https://quarkus.io/guides/maven-tooling#fast-jar) which is the default option. If not, basically you need to pick the folder where the `.jar` file is.
+> This assumes that you're using the [default `fast-jar` package type](https://quarkus.io/guides/maven-tooling#fast-jar). Otherwise, select the directory containing the `.jar` file.
 
-When finished, the App image should be installed in our project:
+When the build finishes, the application image should be available in the project:
 
-```
+``` bash
 > oc get imagestream
 NAME          IMAGE REPOSITORY                                                                 TAGS     UPDATED
 quarkus-app   default-route-openshift-image-registry.apps.XXXX/my-project/quarkus-app          latest   41 minutes ago
 ```
 
-And, finally, let's deploy it and expose the service.
+Finally, deploy the application and expose the service.
 
-```
+``` bash
 oc new-app quarkus-app:latest
 oc expose svc/quarkus-app
 ```
 
-Check out the generated routes for our app:
+Check the generated routes for the application:
 
-```
+``` bash
 > oc get routes
 NAME           HOST/PORT                                 PATH   SERVICES   PORT       TERMINATION   WILDCARD
 quarkus-app    quarkus-app-my-project.apps.XXXX          app               8080-tcp                 None
 ```
 
-We should be able to invoke our App which is up and running in our OCP instance!
+We should now be able to call the application running in our OpenShift instance.
 
-```
+``` bash
 > curl quarkus-app-my-project.apps.XXXX/hello
 Hello RESTEasy!
 ```
 
 - **From Sources**
 
-This method is even easiest, but we need our sources to be publicly available in a repository like [github.com](github.com) and then create all the application resources in one go:
+This method is even easier, but our source code must be publicly available in a repository such as [GitHub](https://github.com/). We can then create all the application resources at once:
 
-```
+``` bash
 oc new-app registry.access.redhat.com/ubi8/openjdk-11~https://github.com/quarkusio/quarkus-quickstarts.git --context-dir=getting-started --name=quarkus-app
 ```
 
-| Note that `registry.access.redhat.com/ubi8/openjdk-11` is the image builder, see the introduction for further details.
+> `registry.access.redhat.com/ubi8/openjdk-11` is the builder image. See the introduction for more details.
 
-This command will create the deployment config, the service, the build config and will start the build in one go. In order to see how the build goes:
+This command creates the DeploymentConfig, Service, and BuildConfig, then starts the build. To monitor its progress:
 
-```
+``` bash
 oc logs -f bc/quarkus-app
 ```
 
-When finished, we can expose the service and use it:
+When the build finishes, expose the service and use it:
 
-```
+``` bash
 oc expose svc/quarkus-app
 ```
 
-Check out the generated routes for our app:
+Check the generated routes for the application:
 
-```
+``` bash
 > oc get routes
 NAME           HOST/PORT                                 PATH   SERVICES   PORT       TERMINATION   WILDCARD
 quarkus-app    quarkus-app-my-project.apps.XXXX          app               8080-tcp                 None
 ```
 
-And we should be able to invoke our App which is up and running in our OCP instance!
+We should now be able to call the application running in our OpenShift instance.
 
-```
+``` bash
 > curl quarkus-app-my-project.apps.XXXX/hello/greeting/quarkus
 hello quarkus
 ```
 
 ### Using Quarkus OpenShift extension
 
-Is there an even easiest way to deploy Quarkus apps into OpenShift? Yes! Using [the Quarkus OpenShift](https://quarkus.io/guides/deploying-to-openshift) extension. 
+Is there an even easier way to deploy Quarkus applications to OpenShift? Yes—use the [Quarkus OpenShift extension](https://quarkus.io/guides/deploying-to-openshift).
 
-All we need is to add the Quarkus OpenShift extension into our pom.xml:
+All we need to do is add the Quarkus OpenShift extension to `pom.xml`:
 
 ```xml
 <dependency>
@@ -162,144 +162,144 @@ All we need is to add the Quarkus OpenShift extension into our pom.xml:
 </dependency>
 ```
 
-Or using the [Quarkus CLI](https://quarkus.io/version/main/guides/cli-tooling) tool:
+Or use the [Quarkus CLI](https://quarkus.io/version/main/guides/cli-tooling):
 
-```
+``` plain
 > quarkus extension add quarkus-openshift
 [SUCCESS] ✅ Extension io.quarkus:quarkus-openshift has been installed
 ```
 
-And deploy it using the Maven command:
+Then deploy the application with Maven:
 
-```
+``` bash
 mvn clean package -Dquarkus.kubernetes.deploy=true -Dquarkus.openshift.route.expose=true
 ```
 
-| Note that if you are using an OpenShift with unsecure SSL, you also need to append `-Dquarkus.kubernetes-client.trust-certs=true` to the Maven command.
+> If you're using OpenShift with an untrusted SSL certificate, also append `-Dquarkus.kubernetes-client.trust-certs=true` to the Maven command.
 
-| Internally, this method will use the Binaries s2i to build the image and then start the application. However, you can configure this method by using either Docker or [jib](https://github.com/GoogleContainerTools/jib). More in [here](https://quarkus.io/version/main/guides/deploying-to-openshift#non-s2i-builds).
+> Internally, this method uses binary S2I to build the image and start the application. We can also configure it to use Docker or [Jib](https://github.com/GoogleContainerTools/jib). See [the documentation](https://quarkus.io/version/main/guides/deploying-to-openshift#non-s2i-builds) for details.
 
-When the Maven command finished, your app should be up and running!
+When the Maven command finishes, the application should be running.
 
-```
+``` bash
 > oc get routes
 NAME           HOST/PORT                                 PATH   SERVICES   PORT       TERMINATION   WILDCARD
 quarkus-app    quarkus-app-my-project.apps.XXXX          app               8080-tcp                 None
 ```
 
-And we should be able to invoke our App which is up and running in our OCP instance!
+We should now be able to call the application running in our OpenShift instance.
 
-```
+``` bash
 > curl quarkus-app-my-project.apps.XXXX/hello
 Hello RESTEasy!
 ```
 
 ### Manual: Using Container Registry
 
-Do you like to do everything on your own? Fair enough! Let's explain how to deploy Quarkus applications without using s2i or the Quarkus OpenShift extension, but directly docker and a container registry where to push/pull images.
+Do you prefer to manage everything yourself? Fair enough! Let's deploy Quarkus applications without S2I or the Quarkus OpenShift extension, using Docker and a container registry to push and pull images.
 
-First thing you need is to have access to a container registry and be logged in:
+First, make sure you have access to a container registry and are logged in:
 
-```
+``` bash
 docker login <container-registry>
 ```
 
-Where `<container-registry>` could be `quay.io`.
+Here, `<container-registry>` could be `quay.io`.
 
-Then, we need to build our images locally. The good news is that the auto generated project by code starters contains the necessary `Dockerfile`, so all you need to do is:
+Next, build the images locally. Projects generated by the code starters already contain the required `Dockerfile`, so we only need to:
 
-```
+``` bash
 > docker build -f src/main/docker/Dockerfile.jvm -t quarkus-app:latest .
 (...)
 Successfully tagged quarkus-app:latest
 ```
 
-| This example only shows the JVM build, but the native Dockerfile is also present by default when generating a new Quarkus project.
+> This example shows only the JVM build. A native Dockerfile is also included by default when generating a Quarkus project.
 
-Let's push the recently created `quarkus-app:latest` image into our container registry:
+Push the `quarkus-app:latest` image to the container registry:
 
-```
+``` bash
 docker tag quarkus-app:latest <container-registry>/<namespace>/quarkus-app:latest
 docker push <container-registry>/<namespace>/quarkus-app:latest
 ```
 
-Now, we can create our application in our OpenShift project using this image:
+Now we can create the application in our OpenShift project using this image:
 
-```
+``` bash
 oc new-app <container-registry>/<namespace>/quarkus-app:latest
 ```
 
-And expose it:
+Then expose it:
 
-```
+``` bash
 oc expose svc/quarkus-app
 ```
 
-Check out the generated routes for our app:
+Check the generated routes for the application:
 
-```
+``` bash
 > oc get routes
 NAME           HOST/PORT                                 PATH   SERVICES   PORT       TERMINATION   WILDCARD
 quarkus-app    quarkus-app-my-project.apps.XXXX          app               8080-tcp                 None
 ```
 
-And we should be able to invoke our App which is up and running in our OCP instance!
+We should now be able to call the application running in our OpenShift instance.
 
-```
+``` bash
 > curl quarkus-app-my-project.apps.XXXX/hello
 Hello RESTEasy!
 ```
 
 ## Kubernetes
 
-We don't have s2i in Kubernetes, but there are other many options to deploy applications into Kubernetes. For now, I've only included the container registry strategy.
+Kubernetes does not have S2I, but there are many other ways to deploy applications. For now, I've included only the container registry strategy.
 
-Again, we recommend first to create a new Kubernetes project where to deploy our resources:
+Again, we recommend creating a new Kubernetes namespace in which to deploy the resources:
 
-```
+``` plain
 kubect create namespace my-project
 ```
 
 ### Manual: Using Container Registry
 
-First thing you need is to have access to a container registry and be logged in:
+First, make sure you have access to a container registry and are logged in:
 
-```
+``` bash
 docker login <container-registry>
 ```
 
-Where `<container-registry>` could be `quay.io`.
+Here, `<container-registry>` could be `quay.io`.
 
-Then, we need to build our images locally. The good news is that the auto generated project by code starters contains the necessary `Dockerfile`, so all you need to do is:
+Next, build the images locally. Projects generated by the code starters already contain the required `Dockerfile`, so we only need to:
 
-```
+``` bash
 > docker build -f src/main/docker/Dockerfile.jvm -t quarkus-app:latest .
 (...)
 Successfully tagged quarkus-app:latest
 ```
 
-| This example only shows the JVM build, but the native Dockerfile is also present by default when generating a new Quarkus project.
+> This example shows only the JVM build. A native Dockerfile is also included by default when generating a Quarkus project.
 
-Let's push the recently created `quarkus-app:latest` image into our container registry:
+Push the `quarkus-app:latest` image to the container registry:
 
-```
+``` bash
 docker tag quarkus-app:latest <container-registry>/<namespace>/quarkus-app:latest
 docker push <container-registry>/<namespace>/quarkus-app:latest
 ```
 
-Now, we can create our application in our Kubernetes project using this image:
+Now we can create the application in our Kubernetes namespace using this image:
 
-```
+``` bash
 kubectl create deployment --image=<container-registry>/<namespace>/quarkus-app:latest quarkus-app
 ```
 
-And expose it:
+Then expose it:
 
-```
+``` bash
 kubectl expose deployment quarkus-app --port=8080 --name=quarkus-app-http
 ```
 
-And we should be able to invoke our App which is up and running in our Kubernetes instance!
+We should now be able to call the application running in our Kubernetes cluster.
 
 ## Future Cloud Infrastructure to cover
 

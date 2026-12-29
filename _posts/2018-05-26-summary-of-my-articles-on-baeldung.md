@@ -4,11 +4,11 @@ title: Summary of my articles on Baeldung
 date: 2018-05-26
 tags: [ Spring, JUnit, Mockito, Hibernate ]
 ---
-It cannot exist a start without an ending. A few months ago I stopped working at Baeldung and I wanted to thank Baeldung's team all the help they gave me. I would say that learnt a lot of this experience but indeed I think I learnt more than just "a lot".
+Every beginning has an ending. A few months ago, I stopped working at Baeldung, and I wanted to thank the team for all their help. I learned a lot from the experience—more than just “a lot,” in fact.
 
-For now, I will focus on working at Piksel and I will try to make up some time to continue writing technical articles in here.
+For now, I'll focus on my work at Piksel and try to make time to keep writing technical articles here.
 
-Finally, this is the final articles where I collaborated at Baeldung:
+Here are the last articles I contributed to at Baeldung:
 
 - [Migrating from JUnit 4 to JUnit 5](http://www.baeldung.com/junit-5-migration)
 - [Introduction to Spring Cloud Stream](http://www.baeldung.com/spring-cloud-stream)

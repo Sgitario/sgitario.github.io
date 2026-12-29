@@ -5,23 +5,23 @@ date: 2020-03-26
 tags: [ jBPM ]
 ---
 
-The Automation Manager product from Red Hat consists of two versions:
+Red Hat's Automation Manager product has two versions:
 
-- [Red Hat Process Automation Manager](https://developers.redhat.com/products/rhpam/overview) uses [jBPM](https://sgitario.github.io/jbpm-introduction/) and has its own admin site to manage the processes.
-- [Red Hat Decision Manager](https://www.redhat.com/en/technologies/jboss-middleware/decision-manager) uses [Drools](https://sgitario.github.io/drools-introduction/) and intended to be used in middleware layer only
+- [Red Hat Process Automation Manager](https://developers.redhat.com/products/rhpam/overview) uses [jBPM](https://sgitario.github.io/jbpm-introduction/) and provides an administration site for managing processes.
+- [Red Hat Decision Manager](https://www.redhat.com/en/technologies/jboss-middleware/decision-manager) uses [Drools](https://sgitario.github.io/drools-introduction/) and is intended for use in the middleware layer.
 
-Without digging into the differences of these versions, its architecture consists of:
+Without going into the differences between the versions, the architecture consists of:
 
 ![Architecture]({{ site.url }}{{ site.baseurl }}/images/redhat-automation-manager-architecture.png)
 
-Where:
+The main components are:
 
-- Business/Decision Manager: a site where we can configure users/projects/tasks/...
-- Kie Server: the execution server where our processes will run
-- Smart Router: allows to group a number of Kie Servers
+- **Business/Decision Manager:** A site for configuring users, projects, tasks, and more.
+- **KIE Server:** The execution server where our processes run.
+- **Smart Router:** Groups multiple KIE Servers.
 
-Also, this product allows to be configured for:
+The product can also be configured for:
 
-- Persistence: using any kind of Database (mysql, Oracle, Postgresql, ...)
+- **Persistence:** Uses various databases, including MySQL, Oracle, and PostgreSQL.
 - High Availability
 - Message Broker

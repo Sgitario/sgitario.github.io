@@ -5,9 +5,9 @@ date: 2019-04-24
 tags: [ Design Patterns, Kafka ]
 ---
 
-When thinking on distributed architecture solutions, we need to have many things in mind to choose the right one. Some of these are:
-- Scalability: how can scale my system?
-- Message size: number of requests we need to manage
+When choosing a distributed architecture, we need to consider several factors, including:
+- Scalability: How can we scale the system?
+- Message volume: How many requests do we need to handle?
 - Message Priorities
 - Eventual Consistency: do we need my response just now and quick? Does it exist?
 
@@ -15,23 +15,23 @@ Let's see some approaches.
 
 # Case #1: Three-Layer Architecture
 
-Presentation layer: Angular / React.s / Plain JSes 
-Service Layer: Spring Boot / Micronaut / node.js
-Data Layer: Oracle DB / Cassandra
+Presentation layer: Angular / React / plain JavaScript
+Service layer: Spring Boot / Micronaut / Node.js
+Data layer: Oracle DB / Cassandra
 
 ![Three-Layer Architecture]({{ site.url }}{{ site.baseurl }}/images/distributed_case_1_three_layer.png)
 
-This is the classic and more general approach, but still quite valid nowadays. 
+This is the classic, general-purpose approach, and it is still valid today.
 
-In order to scale up, we need to deploy more instances in Presentation and Services layers plus using a load balancer like nginx or ELB. 
-The complexity in Data layer is higher since it requires to apply replication patterns for resiliance. 
+To scale up, we can deploy more instances in the presentation and service layers and put a load balancer, such as Nginx or ELB, in front of them.
+The data layer is more complex because it requires replication patterns for resilience.
 
 ## Requirements
 
 - Stateless business layer
 - Framework flexibility
 - Load Balancer
-- Low eventual consistency: depending on the resiliance patterns in data layer.
+- Low eventual consistency, depending on the resilience patterns used in the data layer.
 
 ## Disadvantages
 
@@ -40,11 +40,11 @@ The complexity in Data layer is higher since it requires to apply replication pa
 
 # Case #2: Sharding
 
-This is an extension of Case #1, but having shards or partitions for different networks. 
+This extends Case #1 by adding shards or partitions across different networks.
 
 ![Sharding]({{ site.url }}{{ site.baseurl }}/images/distributed_case_2_sharding.png)
 
-This architecture used to be chosen when deploying in different regions. It requires to route messages to scale our instances better based on services or regions. 
+This architecture is often chosen when deploying across regions. It routes messages so we can scale instances by service or region.
 
 ## Requirements
 
@@ -60,46 +60,46 @@ This architecture used to be chosen when deploying in different regions. It requ
 
 # Case #3: Eventing
 
-Producers: Send events to Event Processor
-Event Processor: Kafka or ESB
-Consumers: Listen for events from Event Processor
+Producers: Send events to the event processor.
+Event processor: Kafka or an ESB.
+Consumers: Listen for events from the event processor.
 
 ![CQRS]({{ site.url }}{{ site.baseurl }}/images/distributed_case_3_cqrs.png)
 
-This should be used when the solution needs to hande user requests with high latency and can have eventual consistency, and also for enrichment or analytics purposes.
+Use this when the solution can tolerate eventual consistency and needs to handle user requests, data enrichment, or analytics.
 
-This architecture should be used when it requires multiple purposes like user requests handling, integrations, analytics, etc. 
+This architecture is useful when a system serves several purposes, such as handling user requests, integrations, and analytics.
 
-But wait? Kafka or ESB? Kafka has nothing to do with ESB! Let me ellaborate the advantanges and disadvantanges, as well as when to use each one as an event processor role.
+But wait—Kafka or an ESB? They serve different purposes. Let's discuss their advantages and disadvantages, and when to use each as an event processor.
 
 ## Kafka as Event Processor
 
-Kafka can be used as an event storage and it's a perfect match when doing Command Query Responsability Segregation (CQRS) architectures. 
+Kafka can be used to store events, making it a good fit for Command Query Responsibility Segregation (CQRS) architectures.
 
-Moreover, Kafka is a persistent storage, so we could live having a database working as an aggregator of the data in Kafka. This database could be used by the services layer for having very low latency in Read operations. 
+Kafka is persistent, so we can use it as the primary event log and maintain a database projection for low-latency reads in the service layer.
 
 ### Requirements
 
 - Immutable Data: Events. Advantages: rollback in history and rewind. 
 - Event Rewind
 - Messages rollback
-- Troubleshoting
+- Troubleshooting
 - Eventual Consistency
 - High scalability
 
 ### Disadvantages
 
-- No global ordering (If we use Kafka: only within partitions, so it needs to think carefully about how to partition)
+- No global ordering (Kafka guarantees ordering only within a partition, so we need to choose partition keys carefully.)
 
 ## ESB as Event Processor
 
-I confess I'm not a big fan of ESB services like Mule. Small services can do the same as good and fast as these services. 
+I'm not a big fan of ESBs such as Mule. Smaller services can often provide the same functionality more simply and quickly.
 
-ESB used to be useful as an integration layer among many third parties or gateways. So, it's a perfect match when working on enrichment applications. 
+ESBs can be useful as an integration layer across third-party systems and gateways, making them a good fit for data-enrichment applications.
 
 ### Requirements
 
-- Flexibility to add all kind of integrations: between HTTP to AMQP, or REST JSON to XML, etc. 
+- Flexibility to add many kinds of integration, such as HTTP to AMQP or REST JSON to XML.
 
 ### Disadvantages
 
@@ -109,4 +109,4 @@ ESB used to be useful as an integration layer among many third parties or gatewa
 
 # Conclusion
 
-Besides the architectures, there are more general challenges that need to be solved individually in distributed architectures as logging or service discovery or fault tolerance. The solution for all these problems are the same: apply the very well-known patterns like Circuit Breaker, Event Bus, etc. 
+Regardless of the architecture, distributed systems still need solutions for logging, service discovery, and fault tolerance. We can address these challenges with established patterns such as circuit breakers and event buses.

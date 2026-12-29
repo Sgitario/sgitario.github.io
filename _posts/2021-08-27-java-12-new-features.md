@@ -5,7 +5,7 @@ date: 2021-08-27
 tags: [ Java ]
 ---
 
-After looking into [the new features in Java 11](https://sgitario.github.io/java-11-new-features/), let's continue with my series of Java new features with [Java 12](https://openjdk.java.net/projects/jdk/12/).
+After reviewing [the new features in Java 11](https://sgitario.github.io/java-11-new-features/), let's continue the series with [Java 12](https://openjdk.java.net/projects/jdk/12/).
 
 ## New String Methods
 
@@ -20,7 +20,7 @@ After looking into [the new features in Java 11](https://sgitario.github.io/java
 | ------------- | ------------- |
 | Files.mismatch(path, path2) | The method is used to compare two files and find the position of the first mismatched byte in their contents. |
 
-## News in Stream API
+## New Stream API Features
 
 - Collectors.teeing
 
@@ -35,9 +35,9 @@ assertEquals(3.0, mean);
 
 ## [JEP 325: Switch Expressions (Preview)](https://openjdk.java.net/jeps/325)
 
-| This is on preview, so to use it, you need to supply the `--enable-preview` when running Java.
+> This is a preview feature. To use it, pass `--enable-preview` when running Java.
 
-I really like this change and as far I see, it's the kind of changes that improves the user experience of Java. Before of this, we had to write the `switch` statements like:
+I really like this change. It improves the Java developer experience. Before this, we had to write `switch` statements like this:
 
 ```java
 switch (day) {
@@ -59,7 +59,7 @@ switch (day) {
 }
 ```
 
-Now, we can do simply:
+Now we can write:
 
 ```java
 switch (day) {
@@ -72,12 +72,12 @@ switch (day) {
 
 ## [JEP 230: Microbenchmark Suite](https://openjdk.java.net/jeps/230)
 
-This is only meant for developers that are interesed in collaborating on JDK source code.
-With these changes, there is a test suite that helps to spot regression issues in terms of performance and allows developers to create new microbenchmark tests.
+This is intended for developers interested in contributing to the JDK source code.
+The new test suite helps identify performance regressions and lets developers create microbenchmarks.
 
-What framework is used for the microbenchmark suite? [JMH](https://github.com/openjdk/jmh)
-How can we run these tests? Information [here](https://github.com/openjdk/jdk/blob/master/doc/testing.md#microbenchmarks)
-Where can we find these tests? In [the github repository](https://github.com/openjdk/jdk), at `test/micro`, for example, [the Integers test suite](https://github.com/openjdk/jdk/blob/master/test/micro/org/openjdk/bench/java/lang/Integers.java) looks like:
+The microbenchmark suite uses [JMH](https://github.com/openjdk/jmh).
+Find instructions for running the tests [here](https://github.com/openjdk/jdk/blob/master/doc/testing.md#microbenchmarks).
+The tests are in the [OpenJDK repository](https://github.com/openjdk/jdk), under `test/micro`. For example, [the Integers test suite](https://github.com/openjdk/jdk/blob/master/test/micro/org/openjdk/bench/java/lang/Integers.java) looks like this:
 
 ```java
 import org.openjdk.jmh.annotations.Benchmark;
@@ -129,7 +129,7 @@ public class Integers {
 }
 ```
 
-Where [Blackhole](http://javadox.com/org.openjdk.jmh/jmh-core/1.6.3/org/openjdk/jmh/infra/Blackhole.html) is to save from the dead-code elimination of the computations resulting in the given values.
+[`Blackhole`](http://javadox.com/org.openjdk.jmh/jmh-core/1.6.3/org/openjdk/jmh/infra/Blackhole.html) prevents the JIT compiler from eliminating computations whose results are otherwise unused.
 
 
 ## [JEP 189: Shenandoah: A Low-Pause-Time Garbage Collector](https://openjdk.java.net/jeps/189)
@@ -142,5 +142,5 @@ This is not the one GC to rule them all. There are other garbage collection algo
 
 ## Some G1 garbage collector enhancements
 
-- [JEP 344: Abortable Mixed Collections for G1](https://openjdk.java.net/jeps/344) - Make G1 mixed collections abortable if they might exceed the pause target.
-- [JEP 346: Promptly Return Unused Committed Memory from G1](https://openjdk.java.net/jeps/346) - Enhance the G1 garbage collector to automatically return Java heap memory to the operating system when idle.
+- [JEP 344: Abortable Mixed Collections for G1](https://openjdk.java.net/jeps/344): Makes G1 mixed collections abortable if they might exceed the pause target.
+- [JEP 346: Promptly Return Unused Committed Memory from G1](https://openjdk.java.net/jeps/346): Enhances G1 so it can return unused Java heap memory to the operating system when idle.

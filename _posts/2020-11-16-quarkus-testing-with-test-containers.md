@@ -5,11 +5,11 @@ date: 2020-11-16
 tags: [ Quarkus ]
 ---
 
-In my [previous post](https://sgitario.github.io/quarkus-test-framework/), I covered how to test several Quarkus applications using internal Quarkus tooling. This approach works perfectly fine specially when we only want to cope with a single module. However, if we are working in a multi-modular project, there is an easier approach using [Testcontainers](https://www.testcontainers.org/) and [Docker](https://www.docker.com/). Let's see how to do this!
+In my [previous post](https://sgitario.github.io/quarkus-test-framework/), I covered how to test several Quarkus applications using Quarkus's built-in tooling. This works well when testing a single module. For a multi-module project, an easier approach is to use [Testcontainers](https://www.testcontainers.org/) and [Docker](https://www.docker.com/). Let's see how.
 
 ## Context
 
-Let's start with a multi-module project similar to:
+Let's start with a multi-module project like this:
 
 ```bash
 ├── Parent
@@ -18,13 +18,13 @@ Let's start with a multi-module project similar to:
 │   └── Integration Tests
 ```
 
-The goal is to have running Docker images at the Integration Tests stage, so we can use Testcontainers to start these images.
+The goal is to run Docker images during the integration-test phase so Testcontainers can start them.
 
 ## The Quarkus Container Image JIB extension
 
-In order to configure Quarkus to build a docker image when compiling each Quarkus Apps project, we need to use [the Quarkus Container Image JIB](https://quarkus.io/guides/container-image) extension.
+To configure Quarkus to build a Docker image while compiling each application module, we need the [Quarkus Container Image Jib](https://quarkus.io/guides/container-image) extension.
 
-To enable this extension, we need to add it into the `pom.xml`:
+To enable the extension, add it to `pom.xml`:
 
 ```xml
 <dependency>
@@ -33,9 +33,9 @@ To enable this extension, we need to add it into the `pom.xml`:
 </dependency>
 ```
 
-And configure the Docker image attributes in the `application.properties`:
+Then configure the Docker image attributes in `application.properties`:
 
-```
+``` properties
 quarkus.container-image.build=true # This property will enable the extension to build the image into Docker
 quarkus.container-image.group=my-group
 quarkus.container-image.name=quarkus-app-one
@@ -43,7 +43,7 @@ quarkus.container-image.name=quarkus-app-one
 
 ## Set Up the Integration Tests
 
-We are writing integration tests, so we need to use [the failsafe](https://maven.apache.org/surefire/maven-failsafe-plugin/) Maven plugin. The first thing we need to do is to ensure we have built our Quarkus Apps modules by configuring the failsafe plugin dependencies in our `pom.xml`:
+We're writing integration tests, so we need the Maven [Failsafe plugin](https://maven.apache.org/surefire/maven-failsafe-plugin/). First, ensure the Quarkus application modules are built by configuring the plugin dependencies in `pom.xml`:
 
 ```xml
 <build>
@@ -89,9 +89,9 @@ We are writing integration tests, so we need to use [the failsafe](https://maven
   </build>
 ```
 
-| Note that this is not required when we have a multi module project, but better be safe.
+> This is not required for a multi-module project, but it is better to be safe.
 
-Then we need to add the testcontainers dependencies:
+Then add the Testcontainers dependencies:
 
 ```xml
 <dependency>
@@ -102,7 +102,7 @@ Then we need to add the testcontainers dependencies:
 </dependency>
 ```
 
-Next, let's configure our full deployment by writing a custom JUnit 5 extension:
+Next, configure the complete deployment by writing a custom JUnit 5 extension:
 
 ```java
 public class MyFullDeploymentExtension implements BeforeAllCallback, AfterAllCallback {
@@ -147,9 +147,9 @@ public class MyFullDeploymentExtension implements BeforeAllCallback, AfterAllCal
 }
 ```
 
-We are configuring our services to be running in the same network, so each one can interact with each other. We should do the same if running another third services like databases or message brokers.
+We configure the services to run on the same network so they can communicate with each other. Do the same for third-party services such as databases or message brokers.
 
-Where `MyCustomServiceContainer` is:
+Here's the `MyCustomServiceContainer` class:
 
 ```java
 public class MyCustomServiceContainer extends GenericContainer<BaseServiceContainer> {
@@ -180,11 +180,11 @@ public class MyCustomServiceContainer extends GenericContainer<BaseServiceContai
 }
 ```
 
-Also, we can overwrite the default properties by using environment variables.
+We can also override the default properties using environment variables.
 
 ## Let's Write The Test
 
-Let's write a test to verify that the health endpoint returns OK for all our Quarkus apps:
+Let's write a test to verify that each Quarkus application's health endpoint returns OK:
 
 ```java
 @Testcontainers
@@ -220,4 +220,4 @@ public class HealthIT {
 } 
 ```
 
-Simply like this! :)
+That's all there is to it!

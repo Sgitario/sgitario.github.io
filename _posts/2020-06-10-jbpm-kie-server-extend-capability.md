@@ -5,23 +5,23 @@ date: 2020-06-10
 tags: [ jBPM ]
 ---
 
-The Kie Server REST API enables you to interact with our business assets (such as business rules, processes, and solvers). The available REST endpoints are determined by the **capabilities** enabled in our Kie Server. We can extend an existing Kie Server capability with a custom REST API endpoint to further adapt our business needs.
+The KIE Server REST API lets you interact with business assets such as rules, processes, and solvers. The available REST endpoints depend on the **capabilities** enabled in KIE Server. We can extend an existing capability with a custom REST endpoint to better meet our needs.
 
-In this post, we're going to extend the BRM capability (Drools extension) using the Kie Server 7.7.1 image with the following custom REST API endpoint:
+In this post, we'll extend the BRM capability (the Drools extension) in the KIE Server 7.7.1 image with the following custom REST endpoint:
 
-```
+``` plain
 /server/containers/instances/{containerId}/customksession/{ksessionId}
 ```
 
-## 1.- Create Project
+## 1. Create a Project
 
-```
+``` bash
 mvn archetype:generate -DgroupId=org.sgitario.jbpm -DartifactId=extend-capability -DarchetypeArtifactId=maven-archetype-quickstart -DinteractiveMode=false
 ```
 
-## 2.- Add kie server dependencies into the **pom.xml**
+## 2. Add KIE Server Dependencies to **pom.xml**
 
-Depending on the Kie Server image, you might need to change [the kie server dependencies](https://search.maven.org/artifact/org.kie/kie-api). For Kie Server 7.7.1 image, the dependencies version is **7.38.0.Final**.
+Depending on the KIE Server image, you might need to change [the KIE Server dependencies](https://search.maven.org/artifact/org.kie/kie-api). For the KIE Server 7.7.1 image, use dependency version **7.38.0.Final**.
 
 ```xml
 <packaging>jar</packaging>
@@ -79,8 +79,9 @@ Depending on the Kie Server image, you might need to change [the kie server depe
 </dependencies>
 ```
 
-## 3.- Implement **KieServerApplicationComponentsService** interface in order to filter out application resources depending on the caller extensions and transports
+## 3. Implement **KieServerApplicationComponentsService**
 
+Implement this interface to filter application resources based on the caller's extensions and transports.
 ```java
 public class CustomKieServerApplicationComponentsService implements KieServerApplicationComponentsService {
 
@@ -109,52 +110,52 @@ public class CustomKieServerApplicationComponentsService implements KieServerApp
 }
 ```
 
-## 4.- Make the service discoverable
+## 4. Make the Service Discoverable
 
-To make the new endpoint discoverable, create a _src/main/resources/META-INF/services/org.kie.server.services.api.KieServerApplicationComponentsService_ file and add the fully qualified class name of the KieServerApplicationComponentsService implementation class within the file:
+To make the new endpoint discoverable, create a `src/main/resources/META-INF/services/org.kie.server.services.api.KieServerApplicationComponentsService` file and add the fully qualified class name of your `KieServerApplicationComponentsService` implementation:
 
-```
+``` plain
 org.sgitario.jbpm.CustomKieServerApplicationComponentsService
 ```
 
-## 5.- Build the project
+## 5. Build the Project
 
-```
+``` bash
 mvn clean package
 ```
 
-It will generate the file **target/extend-capability-1.0-SNAPSHOT.jar**.
+This generates **target/extend-capability-1.0-SNAPSHOT.jar**.
 
-## 6.- Create our own image of Kie Server
+## 6. Create a Custom KIE Server Image
 
-Create a file called _Dockerfile_:
+Create a *Dockerfile*:
 
-```
+``` docker
 FROM registry.redhat.io/rhdm-7/rhdm-kieserver-rhel8:7.7.1
 COPY target/extend-capability-1.0-SNAPSHOT.jar /opt/eap/standalone/deployments/ROOT.war/WEB-INF/lib/
 ```
 
-| Note that we need to sign up in [the Red Hat registry](https://access.redhat.com/RegistryAuthentication).
+> **Note:** You need to sign up for [the Red Hat registry](https://access.redhat.com/RegistryAuthentication).
 
-Then, build the image:
+Then build the image:
 
-```
+``` bash
 docker build . --tag quay.io/jcarvaja/rhdm-kieserver-rhel8-extended-capability
 ```
 
-## 7.- Prepare the KJAR example
+## 7. Prepare the KJAR Example
 
-We're going to create a pretty simple example in Drools (more about this topic in [this post](https://sgitario.github.io/drools-introduction/)). This example will only say hello to persons.
+We'll create a simple Drools example (see [this post](https://sgitario.github.io/drools-introduction/) for more information). It will greet people.
 
-First, we need a Maven repository to be accessible to push the KJar module and our Kie Server:
+First, we need a Maven repository that is accessible for publishing the KJAR module and for KIE Server:
 
-```
+``` bash
 docker run -d -p 8081:8081 --name nexus sonatype/nexus
 ```
 
 The default credentials is _admin_/_admin123_.
 
-Create the **pom.xml**:
+Create *pom.xml*:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -187,7 +188,7 @@ Create the **pom.xml**:
 </project>
 ```
 
-Then, the **Person.java* domain model:
+Then create the *Person.java* domain model:
 
 ```java
 package org.jbpm.test;
@@ -201,7 +202,7 @@ public class Person  implements java.io.Serializable {
 }
 ```
 
-The **say-hello-person.drl** rule:
+Add the *say-hello-person.drl* rule:
 
 ```drl
 import org.jbpm.test.Person;
@@ -214,40 +215,40 @@ rule SayHello
 end
 ```
  
-And finally, we build and publish the artifact into our Nexus instance:
+Finally, build and publish the artifact to our Nexus instance:
 
-```
+``` bash
 mvn --settings settings.xml clean install deploy
 ```
 
-## 8.- Test it
+## 8. Test It
 
-We first run our Kie Server image:
+First, run the KIE Server image:
 
-```
+``` bash
 docker run -it -p 8080:8080 --rm --env KIE_ADMIN_USER=admin --env KIE_ADMIN_PWD=admin --env MAVEN_MIRROR_URL=http://nexus:8081/nexus/content/groups/public/ --link nexus quay.io/jcarvaja/rhdm-kieserver-rhel8-extended-capability
 ```
 
-Then, we deploy our KJAR example:
+Then deploy the KJAR example:
 
-```
+``` bash
 curl -X PUT "http://admin:admin@localhost:8080/services/rest/server/containers/sayHello" -H "accept: application/json" -H "Content-Type: application/json" -d "{ \"container-id\" : \"sayHello\", \"release-id\" : { \"group-id\" : \"org.jbpm.test\", \"artifact-id\" : \"say-hello-kjar-example\", \"version\" : \"1.0-SNAPSHOT\" }}"
 ```
 
-And run our example:
+Now run the example:
 
-```
+``` bash
 curl -X POST "http://admin:admin@localhost:8080/services/rest/server/containers/instances/sayHello/customksession/ksession" -H "Content-Type: application/json" -d '[{"org.jbpm.test.Person": {"name": "john","age": 25}}]'
 ```
 
-Where *ksession* is the name in the **kmodule.xml** of our KJAR module.
+Here, *ksession* is the name specified in the KJAR module's *kmodule.xml*.
 
-In our server logs, as "john" is older than 21, we should see:
+Because "john" is older than 21, the server logs should show:
 
-```
+``` plain
 14:12:49,715 INFO  [stdout] (default task-1) Hello john
 ```
 
 ## Conclusion
 
-All the source code can be found in [this repository](https://github.com/Sgitario/kie-server-examples/tree/master/kie-server-extend-capability).
+The source code is available in [this repository](https://github.com/Sgitario/kie-server-examples/tree/master/kie-server-extend-capability).

@@ -5,13 +5,13 @@ date: 2021-08-30
 tags: [ Java ]
 ---
 
-After looking into [the new features in Java 14](https://sgitario.github.io/java-14-new-features/), let's continue with my series of Java new features with [Java 15](https://openjdk.java.net/projects/jdk/15/).
+After reviewing [the new features in Java 14](https://sgitario.github.io/java-14-new-features/), let's continue the series with [Java 15](https://openjdk.java.net/projects/jdk/15/).
 
 ## [JEP 360: Sealed Classes (Preview)](https://openjdk.java.net/jeps/360)
 
-| This is on preview, so to use it, you need to supply the `--enable-preview` when running Java.
+> This is a preview feature. To use it, pass `--enable-preview` when running Java.
 
-A sealed class or interface can be extended or implemented only by those classes and interfaces permitted to do so:
+A sealed class or interface can be extended or implemented only by the types it explicitly permits:
 
 ```java
 public abstract sealed class Shape permits Circle, Rectangle, Square {
@@ -28,7 +28,7 @@ public abstract sealed class Shape permits Circle, Rectangle, Square {
 }
 ```
 
-Previously, without having declared the `permits`, we had to implement the `getCenter` method like:
+Previously, without a `permits` clause, we had to implement the `getCenter` method like this:
 
 ```java
 int getCenter(Shape shape) {
@@ -44,20 +44,20 @@ int getCenter(Shape shape) {
 }
 ```
 
-With sealed, we don't need to throw any runtime exception because we're only allowing the three types of shapes.
+With a sealed type, we don't need to throw a runtime exception because only the three permitted shape types are allowed.
 
-Another important point is that every permitted subclass must define a modifier: 
-- sealed: to declare that the class is an implementation.
-- final: it's like a strong sealed where we can't reimplement the class.
-- non-sealed: to say that the current class is still open to extension
+Each permitted subclass must declare a modifier:
+- `sealed`: The class restricts which types can extend it.
+- `final`: The class cannot be extended.
+- `non-sealed`: The class remains open to extension.
 
-More information about these changes in [Baeldung](https://www.baeldung.com/java-sealed-classes-interfaces).
+Learn more about these changes at [Baeldung](https://www.baeldung.com/java-sealed-classes-interfaces).
 
 ## [JEP 384: Records (Second Preview)](https://openjdk.java.net/jeps/384)
 
-| This is on preview, so to use it, you need to supply the `--enable-preview` when running Java.
+> This is a preview feature. To use it, pass `--enable-preview` when running Java.
 
-This feature was entered in Java 14 as preview, and it's improved here by allowing to extend the generated class, for example to redefine the default constructor:
+This feature was introduced as a preview in Java 14. In Java 15, it was enhanced to let us extend the generated class, for example, to redefine the canonical constructor:
 
 ```java
 public record Person(String name, int age) { 
@@ -71,9 +71,9 @@ public record Person(String name, int age) {
 
 ## [JEP 375: Pattern Matching for instanceof (Second Preview)](https://openjdk.java.net/jeps/375)
 
-| This is on preview, so to use it, you need to supply the `--enable-preview` when running Java.
+> This is a preview feature. To use it, pass `--enable-preview` when running Java.
 
-This feature was entered in Java 14 as preview, and it's improved here by allowing to use the variable in the combined expression:
+This feature was introduced as a preview in Java 14. Java 15 enhances it by allowing the pattern variable to be used in the combined expression:
 
 ```java
 if (person instanceof Person person && person.getAge() > 23) {
@@ -83,8 +83,8 @@ if (person instanceof Person person && person.getAge() > 23) {
 
 ## [JEP 378: Text Blocks](https://openjdk.java.net/jeps/378)
 
-This feature was entered in Java 13 and 14 as preview and it's now officially supported. 
-As a summary, we can write multiline text as:
+This feature was previewed in Java 13 and 14 and is now standard.
+We can write multiline text like this:
 
 ```java
 String text = """
@@ -97,7 +97,7 @@ String text = """
 
 ## [JEP 371: Hidden Classes](https://openjdk.java.net/jeps/371)
 
-Create classes that are intended to be used internally by frameworks via reflection:
+Hidden classes are intended for internal use by frameworks, for example, through reflection:
 
 ```java
 import java.lang.invoke.MethodHandles;
@@ -117,7 +117,7 @@ public class MyHiddenClass {
 }
 ```
 
-## Change Garbage Collector Implementations from Experimental to Production
+## Garbage Collectors Promoted from Experimental to Production
 
-- [JEP 377: ZGC: A Scalable Low-Latency Garbage Collector](https://openjdk.java.net/jeps/377)
-- [JEP 379: Shenandoah: A Low-Pause-Time Garbage Collector](https://openjdk.java.net/jeps/379)
+- [JEP 377: ZGC: A Scalable Low-Latency Garbage Collector](https://openjdk.java.net/jeps/377).
+- [JEP 379: Shenandoah: A Low-Pause-Time Garbage Collector](https://openjdk.java.net/jeps/379).

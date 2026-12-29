@@ -5,19 +5,19 @@ date: 2020-08-05
 tags: [ jBPM ]
 ---
 
-Following up [this post](https://sgitario.github.io/jbpm-kie-server-extend-capability/) where we extend an existing capability of a Kie Server image. We're going to provide custom Prometheus metrics in Kie Server now.
+Following up on [this post](https://sgitario.github.io/jbpm-kie-server-extend-capability/), where we extended an existing KIE Server capability, we'll now add custom Prometheus metrics to KIE Server.
 
-We're going to continue with the same example that says hello to people. For this purpose, we are going to create a custom metric to count the number of matched rules. So using this counter, we can know the number of people that we said hello. 
+We'll continue with the same example that greets people. We'll add a custom metric that counts the matched rules, letting us see how many people we've greeted.
 
-## 1.- Create Project
+## 1. Create a Project
 
-```
+``` bash
 mvn archetype:generate -DgroupId=org.sgitario.jbpm -DartifactId=extend-metrics -DarchetypeArtifactId=maven-archetype-quickstart -DinteractiveMode=false
 ```
 
-## 2.- Add kie server dependencies into the **pom.xml**
+## 2. Add KIE Server Dependencies to **pom.xml**
 
-Depending on the Kie Server image, you might need to change [the kie server dependencies](https://search.maven.org/artifact/org.kie/kie-api). For Kie Server 7.7.1 image, the dependencies version is **7.38.0.Final**.
+Depending on the KIE Server image, you might need to change [the KIE Server dependencies](https://search.maven.org/artifact/org.kie/kie-api). For the KIE Server 7.7.1 image, use dependency version **7.38.0.Final**.
 
 ```xml
 <dependency>
@@ -27,15 +27,15 @@ Depending on the Kie Server image, you might need to change [the kie server depe
 </dependency>
 ```
 
-## 3.- Extend capatibility to trigger Drools rules via REST endpoint
+## 3. Extend the Capability to Trigger Drools Rules via REST
 
-This capatibility was added as part of [this post](https://sgitario.github.io/jbpm-kie-server-extend-capability/). So, add the sources, resources and dependencies following the instructions in the post.
+This capability was added in [the previous post](https://sgitario.github.io/jbpm-kie-server-extend-capability/). Add the source files, resources, and dependencies by following those instructions.
 
-## 4.- Implement **AgendaEventListener** interface that listen for the matched rules
+## 4. Implement **AgendaEventListener** to Listen for Matched Rules
 
-In our example, we say hello using [a drools rule](https://github.com/Sgitario/kie-server-examples/blob/master/kie-server-extend-capability/src/main/resources/say-hello-kjar-example/src/main/resources/say-hello-person.drl), therefore we need to implement the interface **AgendaEventListener**.
+In our example, we greet people using [a Drools rule](https://github.com/Sgitario/kie-server-examples/blob/master/kie-server-extend-capability/src/main/resources/say-hello-kjar-example/src/main/resources/say-hello-person.drl), so we need to implement the **AgendaEventListener** interface.
 
-| In case we use a decision table (dmn), we should implement the interface **DMNRuntimeEventListener** and provide the implementation in the createDMNRuntimeEventListener method (see step 4)
+> If we use a decision table (DMN), we should implement **DMNRuntimeEventListener** and provide the implementation in the `createDMNRuntimeEventListener` method (see step 4).
 
 ```java
 package org.sgitario.jbpm;
@@ -59,9 +59,9 @@ public class RulesMatchedCountAgendaEventListener implements AgendaEventListener
 }
 ```
 
-We have created a counter to have a count of the number of triggered and matched rules. This counter can be grouped by the rule name which can be useful when generating the graphs in Prometheus (to check the counter by rule name).
+We created a counter for the number of triggered and matched rules. The counter can be grouped by rule name, which is useful when generating Prometheus graphs.
 
-## 5.- Implement **PrometheusMetricsProvider** interface in order to provide our custom metrics
+## 5. Implement **PrometheusMetricsProvider** to Expose Custom Metrics
 
 ```java
 public class RulesPrometheusMetricsProvider implements PrometheusMetricsProvider {
@@ -77,52 +77,52 @@ public class RulesPrometheusMetricsProvider implements PrometheusMetricsProvider
 
 ```
 
-## 6.- Make the implementation of **PrometheusMetricsProvider** discoverable
+## 6. Make the **PrometheusMetricsProvider** Implementation Discoverable
 
-To make the new endpoint discoverable, create a _src/main/resources/META-INF/services/org.kie.server.services.prometheus.PrometheusMetricsProvider_ file and add the fully qualified class name of the RulesPrometheusMetricsProvider implementation class within the file:
+To make the new provider discoverable, create a `src/main/resources/META-INF/services/org.kie.server.services.prometheus.PrometheusMetricsProvider` file and add the fully qualified name of the `RulesPrometheusMetricsProvider` implementation:
 
-```
+``` plain
 org.sgitario.jbpm.RulesPrometheusMetricsProvider
 ```
 
-## 7.- Build the project
+## 7. Build the Project
 
-```
+``` bash
 mvn clean package
 ```
 
-It will generate the file **target/extend-metrics-1.0-SNAPSHOT.jar**.
+This generates **target/extend-metrics-1.0-SNAPSHOT.jar**.
 
-## 8.- Create our own image of Kie Server
+## 8. Create a Custom KIE Server Image
 
-Create a file called _Dockerfile_:
+Create a *Dockerfile*:
 
-```
+``` docker
 FROM registry.redhat.io/rhdm-7/rhdm-kieserver-rhel8:7.7.1
 COPY target/extend-metrics-1.0-SNAPSHOT.jar /opt/eap/standalone/deployments/ROOT.war/WEB-INF/lib/
 ```
 
-| Note that we need to sign up in [the Red Hat registry](https://access.redhat.com/RegistryAuthentication).
+> **Note:** You need to sign up for [the Red Hat registry](https://access.redhat.com/RegistryAuthentication).
 
-Then, build the image:
+Then build the image:
 
-```
+``` bash
 docker build . --tag quay.io/jcarvaja/rhdm-kieserver-rhel8-custom-metrics
 ```
 
-## 9.- Prepare the KJAR example
+## 9. Prepare the KJAR Example
 
-We're going to create a pretty simple example in Drools (more about this topic in [this post](https://sgitario.github.io/drools-introduction/)). This example will only say hello to persons.
+We'll create a simple Drools example (see [this post](https://sgitario.github.io/drools-introduction/) for more information). It will greet people.
 
-First, we need a Maven repository to be accessible to push the KJar module and our Kie Server:
+First, we need a Maven repository that is accessible for publishing the KJAR module and for KIE Server:
 
-```
+``` bash
 docker run -d -p 8081:8081 --name nexus sonatype/nexus
 ```
 
 The default credentials is _admin_/_admin123_.
 
-Create the **pom.xml**:
+Create *pom.xml*:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -155,7 +155,7 @@ Create the **pom.xml**:
 </project>
 ```
 
-Then, the **Person.java* domain model:
+Then create the *Person.java* domain model:
 
 ```java
 package org.jbpm.test;
@@ -169,7 +169,7 @@ public class Person  implements java.io.Serializable {
 }
 ```
 
-The **say-hello-person.drl** rule:
+Add the *say-hello-person.drl* rule:
 
 ```drl
 import org.jbpm.test.Person;
@@ -182,27 +182,27 @@ rule SayHello
 end
 ```
  
-And finally, we build and publish the artifact into our Nexus instance:
+Finally, build and publish the artifact to our Nexus instance:
 
-```
+``` bash
 mvn --settings settings.xml clean install deploy
 ```
 
-## 10.- Test it
+## 10. Test It
 
-We first need to run our Kie Server image. The key point here is to enable the prometheus integration using the **PROMETHEUS_SERVER_EXT_DISABLED** parameter:
+First, run the KIE Server image. The key is to enable Prometheus integration using the **PROMETHEUS_SERVER_EXT_DISABLED** parameter:
 
-```
+``` bash
 docker run -it -p 8080:8080 -p 9123:9123 --rm --env KIE_ADMIN_USER=admin --env KIE_ADMIN_PWD=admin --env MAVEN_MIRROR_URL=http://nexus:8081/nexus/content/groups/public/ --env PROMETHEUS_SERVER_EXT_DISABLED=false --link nexus --name kieserver quay.io/jcarvaja/rhdm-kieserver-rhel8-custom-metrics
 ```
 
-Then, we need to deploy the prometheus instance:
+Then deploy the Prometheus instance:
 
-```
+``` bash
 docker run -it -p 9090:9090 -v ${PWD}/prometheus-config.yml:/etc/prometheus/prometheus.yml:z --link kieserver --name prometheus prom/prometheus:v2.8.0 --config.file=/etc/prometheus/prometheus.yml
 ```
 
-Where _prometheus-config.yml_ is:
+Use the following *prometheus-config.yml*:
 
 ```yml
 scrape_configs:
@@ -220,26 +220,26 @@ scrape_configs:
       - targets: ['kieserver:8080']
 ```
 
-Prometheus will collect the metrics by calling kieserver:8080/services/rest/metrics every 10s.
+Prometheus collects metrics by calling `kieserver:8080/services/rest/metrics` every 10 seconds.
 
-Now, we're going to run the same KJAR example as in [this post](https://sgitario.github.io/jbpm-kie-server-extend-capability/) (step 9):
+Now we'll run the same KJAR example as in [this post](https://sgitario.github.io/jbpm-kie-server-extend-capability/) (step 9):
 
-```
+``` bash
 curl -X PUT "http://admin:admin@localhost:8080/services/rest/server/containers/sayHello" -H "accept: application/json" -H "Content-Type: application/json" -d "{ \"container-id\" : \"sayHello\", \"release-id\" : { \"group-id\" : \"org.jbpm.test\", \"artifact-id\" : \"say-hello-kjar-example\", \"version\" : \"1.0-SNAPSHOT\" }}"
 ```
 
-And run our example:
+Then run the example:
 
-```
+``` bash
 curl -X POST "http://admin:admin@localhost:8080/services/rest/server/containers/instances/sayHello/customksession/ksession" -H "Content-Type: application/json" -d '[{"org.jbpm.test.Person": {"name": "john","age": 25}}]'
 ```
 
-As the user "john" is older than 21, we expect our rule to be triggered. If we go to prometheus site, after several minutes, we should see our custom metric now:
+Because the user "john" is older than 21, we expect the rule to be triggered. After a few minutes, we should see the custom metric on the Prometheus site:
 
 ![New Metrics]({{ site.url }}{{ site.baseurl }}/images/kieserver-custom-metrics-prometheus.png)
 
 ## Conclusion
 
-Credits to [this post](https://developers.redhat.com/blog/2019/10/31/domain-specific-prometheus-metrics-with-red-hat-process-automation-manager-and-decision-manager/) where explains how to use the **PrometheusMetricsProvider** class to add custom metrics in a custom Kie Service (not overriding a Kie Server image) and [the official support documentation](https://access.redhat.com/documentation/en-us/red_hat_process_automation_manager/7.5/html/managing_and_monitoring_process_server/prometheus-monitoring-con_execution-server) where explains how to enable prometheus using a Kie Server image.
+Thanks to [this post](https://developers.redhat.com/blog/2019/10/31/domain-specific-prometheus-metrics-with-red-hat-process-automation-manager-and-decision-manager/), which explains how to use **PrometheusMetricsProvider** to add custom metrics to a KIE Service without overriding a KIE Server image. Also see [the official documentation](https://access.redhat.com/documentation/en-us/red_hat_process_automation_manager/7.5/html/managing_and_monitoring_process_server/prometheus-monitoring-con_execution-server) for enabling Prometheus in a KIE Server image.
 
-All the source code can be found in [this repository](https://github.com/Sgitario/kie-server-examples/tree/master/kie-server-extend-metrics).
+The source code is available in [this repository](https://github.com/Sgitario/kie-server-examples/tree/master/kie-server-extend-metrics).

@@ -5,7 +5,7 @@ date: 2021-02-18
 tags: [ Quarkus ]
 ---
 
-Recently, I wanted to update some custom properties in order to dynamically change some inner behaviours in my application. As an example, let's see a simple example:
+Recently, I wanted to update custom properties at runtime to change my application's behavior dynamically. Here's a simple example:
 
 ```java
 @Path("/request-api")
@@ -22,25 +22,25 @@ public class GreetingResource {
 }
 ```
 
-At service start-up time, the Quarkus application reads the `my.property` value from the `application.properties`:
+At startup, the Quarkus application reads the value of `my.property` from `application.properties`:
 
 ```yaml
 my.property=Default
 ```
 
-And then the CDI framework in Quarkus (`Arc`) injects the value into my `GreetingResource` endpoint. So, by default, my service will return `Hello default` the first time we call the endpoint.
+The Quarkus CDI framework (`Arc`) then injects the value into the `GreetingResource` endpoint. By default, the first request returns `Hello default`.
 
-What about if I want to update this property `my.property` at runtime? I mean without needing to restart my application, I want to change the default value from `default` to `Jose`. 
+What if I want to change `my.property` at runtime without restarting the application—for example, from `default` to `Jose`?
 
-Let's see first what we need to do to watch config changes and then how to change configuration dynamically.
+First, let's look at how to detect configuration changes, then how to update configuration dynamically.
 
 # Watch Configuration Changes
 
-We can do this either using the `@RequestScope` annotation or watching config change events. 
+We can do this either by using the `@RequestScope` annotation or by watching for configuration-change events.
 
 ## Using `@RequestScope` annotation
 
-By default, all the beans have application scope. This means that the CDI framework will instantiate our beans only once per application life. So, we need to mark our beans to request scope, so the CDI updates it accordingly everytime the endpoint is invoked:
+By default, beans have application scope, so CDI instantiates each bean only once during the application's lifetime. We can instead mark a bean as request-scoped so CDI refreshes it each time the endpoint is invoked:
 
 ```java
 @RequestScoped // important!
@@ -58,11 +58,11 @@ public class GreetingResource {
 }
 ```
 
-With our resource marked with the `@RequestScoped` annotation, the CDI framework will evaluate the property `my.property` everytime our `GreetingResource` bean is called and inject its most recent value.
+With the resource marked `@RequestScoped`, CDI evaluates `my.property` and injects its latest value each time the `GreetingResource` bean is created.
 
-## Watching config change events
+## Watching Configuration-Change Events
 
-If we can't mark our beans as request scoped. Another option is to watch for config change events:
+If we cannot make our beans request-scoped, we can watch for configuration-change events instead:
 
 ```java
 @Path("/request-api")
@@ -89,13 +89,13 @@ public class GreetingResource {
 
 # Update Configuration at Runtime
 
-Quarkus uses the `microprofile-config` module that allows to use different config sources by providing a custom [`ConfigSource`](https://github.com/eclipse/microprofile-config/blob/master/api/src/main/java/org/eclipse/microprofile/config/spi/ConfigSource.java) implementation. The purpose of this interface is to cope with use cases where users work with different sources like injecting properties from GitHub, or NFS or any other source. 
+Quarkus uses the `microprofile-config` module, which supports different configuration sources through a custom [`ConfigSource`](https://github.com/eclipse/microprofile-config/blob/master/api/src/main/java/org/eclipse/microprofile/config/spi/ConfigSource.java) implementation. This interface supports use cases such as loading properties from GitHub, NFS, or another source.
 
-For this post, what we would need is to have an in-memory source and have some exposed REST endpoints to read/update properties. Fortunately, this is exactly what It's implemented in the [microprofile-extensions/config-ext/configsource-memory](https://github.com/microprofile-extensions/config-ext/blob/master/configsource-memory) microprofile extension. So, this would just be a matter of configuring this extension in our Quarkus application.
+For this post, we need an in-memory source with REST endpoints for reading and updating properties. The [configsource-memory MicroProfile extension](https://github.com/microprofile-extensions/config-ext/blob/master/configsource-memory) provides exactly that, so we only need to configure it in our Quarkus application.
 
-## Use "configsource-memory" microprofile extension
+## Use the `configsource-memory` MicroProfile Extension
 
-First, let's add this extension into the `pom.xml` file:
+First, add this extension to `pom.xml`:
 
 ```xml
 <dependency>
@@ -105,13 +105,13 @@ First, let's add this extension into the `pom.xml` file:
 </dependency>
 ```
 
-Also, we need to configure the CDI to use this `ConfigSource` implementation. For doing so, we need to add the file `org.eclipse.microprofile.config.spi.ConfigSource` into `src/main/resources/META-INF/services` with the content:
+We also need to configure CDI to use this `ConfigSource` implementation. Add a file named `org.eclipse.microprofile.config.spi.ConfigSource` under `src/main/resources/META-INF/services` with the following content:
 
-```
+``` plain
 org.microprofileext.config.source.memory.MemoryConfigSource
 ```
 
-Secondly, if we are not using it yet, we need to use a REST quarkus extension. In this post, we're going to use `resteasy`. Let's update the `pom.xml` file again by adding it:
+Next, if we haven't already, add a Quarkus REST extension. In this post, we'll use `resteasy`; add it to `pom.xml`:
 
 ```xml
 <dependency>
@@ -120,9 +120,9 @@ Secondly, if we are not using it yet, we need to use a REST quarkus extension. I
 </dependency>
 ```
 
-| Note that we could use simply `quarkus-resteasy` (without JSON support) or use `quarkus-resteasy-jsonb`. 
+> We could also use `quarkus-resteasy` without JSON support or `quarkus-resteasy-jsonb`.
 
-To simplify things, we can also add `swagger` in order to update the configuration via UI:
+To simplify configuration, we can also add Swagger and update the properties through its UI:
 
 ```xml
 <dependency>
@@ -131,25 +131,25 @@ To simplify things, we can also add `swagger` in order to update the configurati
 </dependency>
 ```
 
-And finally, we can start playing around the new endpoints!
+Now we can try the new endpoints.
 
-```
+``` bash
 mvn compile quarkus:dev
 ```
 
-The first time we call our endpoint `http://localhost:8081/request-api` and we'll get `Hello Default`.
-Let's update the property via Swagger. We need to browse to `http://localhost:8081/q/swagger-ui` and use the right endpoint as shown in:
+The first time we call `http://localhost:8081/request-api`, we get `Hello Default`.
+To update the property through Swagger, open `http://localhost:8081/q/swagger-ui` and select the appropriate endpoint:
 
 ![Swagger]({{ site.url }}{{ site.baseurl }}/images/quarkus_custom_config_source.png)
 
-And finally, if we hit again into our endpoint, we'll get `Hello Jose`!
+Finally, if we call the endpoint again, we'll get `Hello Jose`!
 
 # Conclusions
 
-We've seen how to dynamically update custom properties at runtime using either `@RequestScope` or obversing events. In order to update the configuration at runtime, we have made use of an existing Microprofile extension.
+We've seen how to update custom properties dynamically using either `@RequestScope` or configuration-change events. To update the configuration source at runtime, we used an existing MicroProfile extension.
 
-I also tried to use [Consul](https://quarkus.io/guides/consul-config) Quarkus extension to dynamically update configuration at runtime. Unfortunately, Quarkus is not watching for changes in Consul, so if we change the property in Consul, Quarkus will never get notified. Also, it seems this won't be supported: [issues/10287](https://github.com/quarkusio/quarkus/issues/10287).
+I also tried the Quarkus [Consul extension](https://quarkus.io/guides/consul-config) for dynamic configuration. Unfortunately, Quarkus does not watch for changes in Consul, so it is not notified when a property changes. This may not be supported; see [issue 10287](https://github.com/quarkusio/quarkus/issues/10287).
 
-What about Quarkus properties? To sum up, we can't dynamically update Quarkus properties at runtime. This is because Quarkus is fully focused on cloud-native application and does a lot of stuff to boost the application performance. Therefore, this feature is not supported.
+What about Quarkus properties? In short, we cannot dynamically update Quarkus properties at runtime. Quarkus is focused on cloud-native applications and performs substantial work at build time to improve performance, so this feature is not supported.
 
-Source Code: [Sgitario/quarkus-examples/quarkus-custom-config-source](https://github.com/Sgitario/quarkus-examples/tree/main/quarkus-custom-config-source)
+Source code: [Sgitario/quarkus-examples/quarkus-custom-config-source](https://github.com/Sgitario/quarkus-examples/tree/main/quarkus-custom-config-source)

@@ -5,14 +5,14 @@ date: 2020-08-20
 tags: [ Cypress, Javascript ]
 ---
 
-[Cypress](https://www.cypress.io/) is a lightweight framework made by frontend developers to test UI applications. Cypress is gaining popularity in a world where [Selenium](https://www.selenium.dev/) is the master because it's easy to use, it's fast and really user friendly. 
+[Cypress](https://www.cypress.io/) is a lightweight framework built by frontend developers for testing UI applications. It is gaining popularity alongside [Selenium](https://www.selenium.dev/) because it is easy to use, fast, and user-friendly.
 
-It supports debugging, repeat tests, headless mode and many more features just by using the Cypress browser. But it's limited to write tests in JavaScript using the [Mocka](https://mochajs.org/) test runner which should not be a limitation at all.
+It supports debugging, test retries, headless mode, and many other features through the Cypress browser. Tests are written in JavaScript and use the [Mocha](https://mochajs.org/) test runner, which should not be a limitation.
 
 ## Setting Up Cypress
 
-**1.- Install [NodeJS](https://nodejs.org/en/) higher than 8.x**
-**2.- Create the _package.json_ file with content:**
+**1. Install [Node.js](https://nodejs.org/en/) 8 or later.**
+**2. Create a _package.json_ file with the following content:**
 
 ```json
 {
@@ -30,40 +30,40 @@ It supports debugging, repeat tests, headless mode and many more features just b
 }
 ```
 
-Using the above configuration, we can then run our tests using either "npm run cypress" or "npm test".
+With this configuration, we can run our tests using either `npm run cypress` or `npm test`.
 
-**3.- Install Cypress:**
+**3. Install Cypress:**
 
 ```sh
 npm install cypress
 ```
 
-Cypress will create the folder structure:
+Cypress creates the following directory structure:
 
-- cypress.json - to configure Cypress
-- cypress/fixtures - to configure static data to be used by our tests
-- cypress/integration/examples - to have the test files
-- cypress/plugins - to customise the Cypress behaviour (more in [here](https://docs.cypress.io/guides/tooling/plugins-guide.html#Use-Cases))
-- cypress/screenshots - to see the screenshots or recordings made by Cypress when running the tests
+- `cypress.json`: Cypress configuration.
+- `cypress/fixtures`: Static data used by tests.
+- `cypress/integration/examples`: Example test files.
+- `cypress/plugins`: Customize Cypress behavior (see [the plugin guide](https://docs.cypress.io/guides/tooling/plugins-guide.html#Use-Cases)).
+- `cypress/screenshots`: Screenshots or recordings created when tests run.
 
-**4.- Run cypress:**
+**4. Run Cypress:**
 
 ```sh
 npx cypress open
 ```
 
-This will open a browser to run the example tests. 
+This opens a browser where we can run the example tests.
 
 ## First Test Case
 
-Let's write our first test in _cypress/integration/<name_of_test>.spec.js_. In Cypress, we can have either:
+Let's write our first test in `cypress/integration/<name_of_test>.spec.js`. In Cypress, we use:
 
-- action or commands: "cy.get(...).type" or ".click" or ...
-- validations or assertions: "cy.get(...).should"
+- **Actions or commands:** `cy.get(...).type()` or `.click()`.
+- **Validations or assertions:** `cy.get(...).should()`.
 
-For this test, we're going to visit a TODO app that is part of the installed Cypress examples:
+For this test, we'll visit a TODO app included in the Cypress examples:
 
-_cypress/integration/todoapp.spec.js_:
+`cypress/integration/todoapp.spec.js`:
 ```js
 /// <reference types="cypress" />
 
@@ -99,43 +99,43 @@ describe('todo actions', () => {
 })
 ```
 
-| Note this is only an example, for further commands, visit [the official Cypress documentation](https://docs.cypress.io/api/api/table-of-contents.html).
+> This is only an example. For more commands, see [the official Cypress documentation](https://docs.cypress.io/api/api/table-of-contents.html).
 
 ### Run our tests!
 
-Cypress supports two ways to run the tests:
+Cypress supports two ways to run tests:
 
-**- Interactively** - see the actions in the browser
+**- Interactively:** View the actions in the browser.
 
 ```sh
 npx cypress open
 ```
 
-And select our new test file and run it.
+Select the new test file and run it.
 
-**- Non Interactively (headless mode)** - see the test statuses via command line
+**- Non-interactively (headless mode):** View test results in the command line.
 
 ```sh
 npx cypress run
 ```
 
-We can see a rendered video to check what happened in each test.
+We can also watch a rendered video to see what happened during each test.
 
 ### Improve tests using Page Objects
 
-The idea is that instead of doing:
+The idea is to replace code like this:
 
 ```js
 cy.get('.new-todo').type("Clean room{enter}")
 ```
 
-We want to have something with:
+with a page object like this:
 
 ```js
 todoPage.addTodo('Clean room')
 ```
 
-In order to achieve this, we need to create our page object class _cypress/page-objects/todo-page.js_:
+To do this, create the page object class `cypress/page-objects/todo-page.js`:
 
 ```js
 export class TodoPage {
@@ -152,9 +152,9 @@ export class TodoPage {
 }
 ```
 
-And our tests would look like as:
+Then our test looks like this:
 
-_cypress/integration/todoapp.spec.js_:
+`cypress/integration/todoapp.spec.js`:
 ```js
 /// <reference types="cypress" />
 
@@ -174,11 +174,11 @@ describe('todo actions', () => {
 })
 ```
 
-| Note that we could export directly our functions if our page object does not share any data among tests.
+> We could export the functions directly if the page object does not share data between tests.
 
 ## Tips
 
-**- Use the Cypress browser to inspect the element you want to test**
+**- Use the Cypress browser to inspect the element you want to test.**
 
 ```js
 cy.get('<the element that I inspected in the Cypress browser>')
@@ -186,21 +186,21 @@ cy.get('<the element that I inspected in the Cypress browser>')
 
 **- Delay elements in the UI**
 
-What if my web is rendered but some of our components are loaded asynchronously? The way we can simulate this scenario is by sending a delay parameter when we browse to our web:
+What if the page renders before some of its components load asynchronously? We can simulate this by adding a delay parameter to the URL:
 
 ```js
 cy.visit('http://todomvc-app-for-testing.surge.sh/?delay-<MY_CLASS_ELEMENT=3000') // 3 sec
 ```
 
-Also, we can configure the timeout to wait until a component appears:
+We can also configure a timeout for waiting until a component appears:
 
 ```js
 cy.get('.<MY_CLASS_ELEMENT', {timeout: 6000})
 ```
 
-**- Run only one test of my group**
+**- Run only one test in a group**
 
-We can mark a mocha test with **it.only**:
+We can mark a Mocha test with **it.only**:
 
 ```js
 it.only('should ... 1', () => {
@@ -212,11 +212,11 @@ it('should ... 2', () => {
 })
 ```
 
-In this case, only the first test will be executed. Also, we can mark other tests with only.
+In this case, only the selected test runs. We can use `.only` on another test to run that one instead.
 
-**- Disable for file changes**
+**- Disable automatic reruns when files change**
 
-Go to cypress.js and add this settings:
+Add this setting to `cypress.json`:
 
 ```js
 {
@@ -224,4 +224,4 @@ Go to cypress.js and add this settings:
 }
 ```
 
-This way Cypress won't load our tests automatically.
+This prevents Cypress from rerunning tests automatically when files change.

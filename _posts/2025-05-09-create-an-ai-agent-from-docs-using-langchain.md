@@ -5,78 +5,78 @@ date: 2025-05-09
 tags: [ AI, Java ]
 ---
 
-This is my first time posting about artificial intelligence, even though I've been digging into this topic a lot lately. 
-My idea is to build an AI agent / bot that uses a set of folders with documents, and then be able to reply questions using these documents as root of information.  
-The genesis of this concept arose from a collaborative engagement with another team within my organization. Specifically, upon the posting of a message to the mentioned team's Slack channel, an automated bot responded with a proposed solution. So, I wanted to understand how this system was built and working. 
+This is my first post about artificial intelligence, although I've been exploring the topic a lot lately.
+I want to build an AI agent that uses documents from a set of folders to answer questions grounded in those documents.
+The idea came from collaborating with another team at my organization. When someone posted a message in the team's Slack channel, an automated bot responded with a proposed solution. I wanted to understand how that system worked and how it was built.
 
-Let's start first with a very high level introduction about AI services which tooks inspiration from modern RAG (Retrieval Augmented Generation) architectures. 
+Let's start with a high-level introduction to AI services, inspired by modern Retrieval-Augmented Generation (RAG) architectures.
 
 # Introduction to AI services
 
-In a high level overview, AI services do a couple of actions:
+At a high level, AI services perform a few tasks:
 
 - Embeddings
-Embeddings convert text into vectors (lists of numbers) that capture the semantic meaning of the content. 
-Example: "The capital of France is Paris." is embedded as [0.13, -0.22, ..., 0.08] (typical dimensions: 384, 768, 1024...)
-This allows us to compare texts by semantic (not exact) similarity, using metrics such as cosine similarity.
-In this project, we'll divide the local files into smaller chunks of text that will be added to the AI service for embedding
+Embeddings convert text into vectors (lists of numbers) that capture its semantic meaning.
+For example, "The capital of France is Paris." might be embedded as `[0.13, -0.22, ..., 0.08]` (typical dimensions include 384, 768, and 1,024).
+This lets us compare texts by semantic rather than exact similarity, using metrics such as cosine similarity.
+In this project, we'll split local files into smaller text chunks and send them to the AI service for embedding.
 
 - LLM (large language model)
-Its goal is to understand natural language and generate coherent responses.
-Examples of LLMs: GPT-3, GPT-4 → from OpenAI, LLaMA, LLaMA2, Mistral, Phi-2 → from Meta, and others, available locally Gemini, Claude, Falcon, etc.
+An LLM understands natural language and generates coherent responses.
+Examples include GPT-3 and GPT-4 from OpenAI, LLaMA, Mistral, Phi, and others. Some models run locally, while others are available through hosted services such as Gemini and Claude.
 
 To sum up:
-1. Someone asks a question
-2. The AI service use embeddings to find the most relevant pieces of your documents which is then used as a "context"
-3. This "context" plus the question from the user then goes to the LLM that will generate the final answer in natural language. 
+1. A user asks a question.
+2. The AI service uses embeddings to find the most relevant document segments and adds them as context.
+3. The LLM receives the context and question, then generates a natural-language answer.
 
 # Architecture
 
 Let's enumerate the components that we'll need:
 
-- **Input**: 
-  We'll use local files from different folders.
+- **Input:**
+  We'll use local files from several folders.
 
 - **Embeddings service**: 
   Converts document text chunks into high-dimensional vectors (embeddings).
-  We'll use `nomic-embed-text` served via Ollama because it works locally without any other third-party services dependencies.
+  We'll use `nomic-embed-text` through Ollama because it runs locally without dependencies on third-party services.
 
 - **LLM (Large Language Model)**: 
-  Runs locally using Ollama (e.g., llama2).
+  Runs locally using Ollama (for example, Llama 2).
 
 - **Vector Store**
-  Stores embeddings + text as JSON in `/app/vectorstore/store.json` into into memory at startup.
+  Stores embeddings and text as JSON in `/app/vectorstore/store.json`, then loads the data into memory at startup.
 
 - **LangChain4j**:
-  This is the Java framework that integrates with the embeddings service, the Ollama (for LLM) and provides the interfaces for managing them cleanly.
+  This Java framework integrates with the embedding service and Ollama and provides clean interfaces for managing them.
 
 - **UI**:
-  Using Vaadin to generate the HTML files.
+  Uses Vaadin to build the UI.
 
 - **API**:
   Quarkus WebSocket service.
 
-To be precise, I will be using the Quarkiverse LangChain4j extension which makes all the above integration super easy to follow and understand.
+More specifically, I'll use the Quarkiverse LangChain4j extension, which makes these integrations easy to understand and use.
 
 # Getting Started
 
-You can start by cloning the GitHub repository: [https://github.com/Sgitario/docbot](https://github.com/Sgitario/docbot) which is a Maven project using the following extensions:
-- quarkus-websockets-next: to connect the UI and Langchain4j.
-- quarkus-langchain4j-ollama: to automatically configure the ollama model with langchain4j. 
-- langchain4j-embeddings-bge-small-en-q: to embed external files using the [bge-small-en-q](https://huggingface.co/RedHatAI/bge-small-en-v1.5-quant) embedding model by huggingface.
-- quarkus-langchain4j-pgvector: to store the embeddings (we'll use a postgresql instance).
-- importmap + vaadin: for UI
+Start by cloning the [GitHub repository](https://github.com/Sgitario/docbot). It's a Maven project that uses these extensions:
+- `quarkus-websockets-next`: Connects the UI to LangChain4j.
+- `quarkus-langchain4j-ollama`: Configures the Ollama model for LangChain4j.
+- `langchain4j-embeddings-bge-small-en-q`: Embeds files using Hugging Face's [bge-small-en-v1.5](https://huggingface.co/RedHatAI/bge-small-en-v1.5-quant) model.
+- `quarkus-langchain4j-pgvector`: Stores embeddings in PostgreSQL.
+- Import Maps and Vaadin: Build the UI.
 
-Credits to [https://quarkus.io/quarkus-workshop-langchain4j](https://quarkus.io/quarkus-workshop-langchain4j).
+Thanks to the [Quarkus LangChain4j workshop](https://quarkus.io/quarkus-workshop-langchain4j).
 
-The first step is to pull the ollama container:
-```
+First, pull the Ollama container image:
+``` bash
 docker pull ollama/ollama:latest
 ```
 
-When starting the Quarkus service, this is the image that will be used to interact with the Ollama model. 
+When the Quarkus service starts, it uses this image to interact with the Ollama model.
 
-And looks like the AI service? Here, it is:
+What does the AI service look like? Here's its implementation:
 
 ```java
 @SessionScoped
@@ -89,12 +89,12 @@ public interface CustomerSupportAgent {
 }
 ```
 
-Simple like that. The Quarkus Langchain4j extension will auto-generate the actual service that internally uses Langchain4j with Ollama. 
-Note that the annotation `@SystemMessage` allows us to configure the tone and general directives of the AI bot. 
+That's all there is to it. The Quarkus LangChain4j extension generates the service, which uses LangChain4j and Ollama internally.
+The `@SystemMessage` annotation lets us configure the AI bot's tone and general instructions.
 
-Now, let's configure the folder where will be adding the files:
+Now let's configure the folder where we'll add the files:
 
-```
+``` properties
 # use the bge-small-en-q embedding model:
 quarkus.langchain4j.embedding-model.provider=dev.langchain4j.model.embedding.onnx.bgesmallenq.BgeSmallEnQuantizedEmbeddingModel
 # size of the embeddings that will be stored:
@@ -103,7 +103,7 @@ quarkus.langchain4j.pgvector.dimension=384
 
 ## Ingestor
 
-Ok, so, we have configured the hugging face embedding for ingesting the files, but what files? This is what we need a new component:
+We've configured the Hugging Face embedding model, but which files should it ingest? We need another component:
 
 ```java
 @ApplicationScoped
@@ -134,11 +134,11 @@ public class RagIngestion {
 }
 ```
 
-And now, we can configure the documents we want to ingest using the property `rag.location`. 
+We can configure which documents to ingest with the `rag.location` property.
 
 ## Retrieval
 
-Now, we have all the embeddings in our vector store (postgres), we need to retriever which is the responsible for finding the most relevant segments for a given text:
+Now that the embeddings are in our PostgreSQL vector store, we need a retriever to find the most relevant segments for a given query:
 
 ```java
 public class RagRetriever {
@@ -161,12 +161,12 @@ public class RagRetriever {
 
 ## Start application
 
-Using `mvn quarkus:dev`, it will pull the ollama model, start up the postgresql database and then our service that is running at `http://localhost:8080` waiting for you to make questions!
-Take into account that we can also check how the embedding store looks in http://localhost:8080/q/dev-ui. 
+Running `mvn quarkus:dev` pulls the Ollama model, starts PostgreSQL, and launches our service at `http://localhost:8080`, ready to answer questions.
+We can also inspect the embedding store at `http://localhost:8080/q/dev-ui`.
 
 # What's next
 
-Note that we can add as many other retrieval augmentors as we want and also that we can define even a repository that our model could use to make queries directly to our database, for example:
+We can add other retrieval augmentors and even define a repository that lets the model query our database directly. For example:
 
 ```java
 @SessionScoped
@@ -185,7 +185,7 @@ public interface CustomerSupportAgent {
 }
 ```
 
-where BookingRepository is a regular Panache repository:
+Here, `BookingRepository` is a regular Panache repository:
 
 ```java
 @ApplicationScoped
@@ -206,8 +206,8 @@ public class BookingRepository implements PanacheRepository<Booking> {
 }
 ```
 
-Note that annotations `@ToolBox` and `@Tool`. 
+The `@ToolBox` and `@Tool` annotations expose these methods as tools the model can use.
 
 # Conclusion
 
-All the credits to the Quarkus community and specially to this blog [https://quarkus.io/quarkus-workshop-langchain4j](https://quarkus.io/quarkus-workshop-langchain4j) and [https://developers.redhat.com/articles/2025/04/07/how-build-ai-ready-applications-quarkus](https://developers.redhat.com/articles/2025/04/07/how-build-ai-ready-applications-quarkus), where you can find much more information about how this internally works.
+Thanks to the Quarkus community, especially the [Quarkus LangChain4j workshop](https://quarkus.io/quarkus-workshop-langchain4j) and [this article about building AI-ready applications with Quarkus](https://developers.redhat.com/articles/2025/04/07/how-build-ai-ready-applications-quarkus), for more information about how this works internally.

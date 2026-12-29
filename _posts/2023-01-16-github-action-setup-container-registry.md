@@ -5,9 +5,9 @@ date: 2023-01-16
 tags: [ Containers, GitHub ]
 ---
 
-I'm pleased to announce my first GitHub action (https://github.com/marketplace/actions/setup-container-registry)[https://github.com/marketplace/actions/setup-container-registry]!
+I'm pleased to announce my first GitHub Action: [Setup Container Registry](https://github.com/marketplace/actions/setup-container-registry)!
 
-This action setups the [Docker Registry](https://docs.docker.com/registry/) with a single GitHub Action!
+This action sets up the [Docker Registry](https://docs.docker.com/registry/) with a single GitHub Action.
 
 ```yaml
 on: [push]
@@ -27,8 +27,8 @@ jobs:
 
 ## Why do we need this action?
 
-Normally, you first build your container, and then you verify the image by running end-to-end tests. This already works if you run the images locally. However, if what you want is to test the image in a cluster environment like [Kind](https://github.com/marketplace/actions/kind-kubernetes-in-docker-action) or [OpenShift](https://github.com/marketplace/actions/setup-okd-openshift-cluster), you need the containers up and running in a registry and here is when it comes to playing this action :)
+Normally, you build your container and verify the image by running end-to-end tests. This works when you run the image locally. However, to test it in a cluster such as [Kind](https://github.com/marketplace/actions/kind-kubernetes-in-docker-action) or [OpenShift](https://github.com/marketplace/actions/setup-okd-openshift-cluster), the image must be available in a registry. That's where this action comes in.
 
 ## Conclusion
 
-I wanted to take this opportunity to learn how to implement and publish my custom actions in GitHub and I'm pleased to say that the experience was really easy and straightforward. 
+I wanted to use this opportunity to learn how to build and publish custom GitHub Actions. The experience was easy and straightforward.

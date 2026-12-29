@@ -5,17 +5,17 @@ date: 2020-03-30
 tags: [ Kogito ]
 ---
 
-0. Requirements
+## Requirements
 - [Java 11](https://openjdk.java.net/)
 - [Maven](https://maven.apache.org/)
-- [Openshift CLI](https://docs.openshift.com/container-platform/4.2/cli_reference/openshift_cli/getting-started-cli.html)
+- [OpenShift CLI](https://docs.openshift.com/container-platform/4.2/cli_reference/openshift_cli/getting-started-cli.html)
 - [Go 1.13](https://golang.org/)
-- [Node.JS](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
+- [Node.js](https://docs.npmjs.com/downloading-and-installing-node-js-and-npm)
 - [Quay](https://quay.io) account
-- [Docker](https://docker.io) (we can use also [Podman](https://podman.io/) using the parameter *image_builder* in scripts)
-- An Openshift instance and project
+- [Docker](https://docker.io) (we can also use [Podman](https://podman.io/) by setting the *image_builder* parameter in the scripts)
+- An OpenShift instance and project
 
-1. Build [Kogito Runtimes](https://github.com/kiegroup/kogito-runtimes)
+## 1. Build [Kogito Runtimes](https://github.com/kiegroup/kogito-runtimes)
 
 ```sh
 git clone https://github.com/kiegroup/kogito-runtimes
@@ -23,7 +23,7 @@ cd kogito-runtimes
 mvn clean install -DskipTests
 ```
 
-2. Build [Kogito Apps](https://github.com/kiegroup/kogito-apps)
+## 2. Build [Kogito Apps](https://github.com/kiegroup/kogito-apps)
 
 ```sh
 git clone https://github.com/kiegroup/kogito-apps
@@ -33,11 +33,11 @@ yarn install
 mvn clean install -DskipTests
 ```
 
-3. Prepare Your Openshift Project
+## 3. Prepare Your OpenShift Project
 
-4. Install Third Party Operators
+## 4. Install Third-Party Operators
 
-As we are going to install the operator manually from sources, we need to install the third party operators by ourselves (when installing the operator from OperatorHub, this is not needed).
+Because we're installing the operator manually from source, we need to install the third-party operators ourselves. This step is not needed when installing the operator from OperatorHub.
 
 - Install operator group:
 
@@ -100,12 +100,12 @@ oc apply -f strimzi.yaml
 rm strimzi.yaml
 ```
 
-5. Build and Deploy [Kogito Cloud Operator](https://github.com/Sgitario/kogito-cloud-operator)
+## 5. Build and Deploy [Kogito Cloud Operator](https://github.com/Sgitario/kogito-cloud-operator)
 
-First, we need to install some prerequisities:
+First, install the following prerequisites:
 
-- [Operator SDK](https://github.com/operator-framework/operator-sdk) V0.16.0 or later
-- [Golint dependency](golang.org/x/lint/golint): go get -u golang.org/x/lint/golint
+- [Operator SDK](https://github.com/operator-framework/operator-sdk) v0.16.0 or later.
+- [Golint](https://golang.org/x/lint/golint): `go get -u golang.org/x/lint/golint`.
 
 Then, build the operator:
 
@@ -115,7 +115,7 @@ cd kogito-cloud-operator
 make build
 ```
 
-Deploy the operator into [Quay](https://quay.io):
+Deploy the operator to [Quay](https://quay.io):
 
 ```sh
 PACKAGE_VERSION=<THE OPERATOR VERSION> -- 0.9.0
@@ -137,9 +137,9 @@ Expected output:
 Operator is now in quay.io/jcarvaja/kogito-cloud-operator:0.9.0
 ```
 
-| Check whether the operator is now in your Quay account and **make the repository public** so Openshift can reach it out.
+> Check that the operator image is available in your Quay account and **make the repository public** so OpenShift can access it.
 
-Finally, run the Operator into Openshift:
+Finally, run the operator on OpenShift:
 
 ```sh
 oc login youropenshiftinstance.com # login
@@ -147,16 +147,16 @@ oc project mynamespace # select openshift project
 make deploy-operator-on-ocp image=quay.io/jcarvaja/kogito-cloud-operator:0.9.0
 ```
 
-6. Install Services
+## 6. Install Services
 
-First, we need to install Kogito CLI:
+First, install the Kogito CLI:
 
 ```sh
 cd kogito-cloud-operator
 make install-cli
 ```
 
-And, then the services:
+Then install the services:
 
 ```sh
 kogito use-project mynamespace # your openshift project 
@@ -165,17 +165,17 @@ kogito install jobs-service
 kogito install mgmt-console
 ```
 
-And, let's finish deploying an example:
+Finally, deploy an example:
 
-```
+``` plain
 kogito deploy-service example-drools https://github.com/kiegroup/kogito-examples --context-dir drools-quarkus-example
 ```
 
-# Appendix. Add Latest Images from Source:
+# Appendix: Build the Latest Images from Source
 
-In case we want to override the images that the operator is using to deploy the components, we can do it this way:
+To override the images that the operator uses to deploy components, follow these steps:
 
-```
+``` bash
 git clone https://github.com/kiegroup/kogito-images
 cd kogito-images
 oc apply -f kogito-imagestream.yaml

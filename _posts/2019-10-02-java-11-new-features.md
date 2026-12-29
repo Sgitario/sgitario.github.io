@@ -5,7 +5,7 @@ date: 2019-10-02
 tags: [ Java ]
 ---
 
-After looking into [the new features in Java 10](https://sgitario.github.io/java-10-new-features/), I wanted to continue my series of Java new features with [Java 11](https://openjdk.java.net/projects/jdk/11/).
+After reviewing [the new features in Java 10](https://sgitario.github.io/java-10-new-features/), I wanted to continue my series with [Java 11](https://openjdk.java.net/projects/jdk/11/).
 
 ## New String Methods
 
@@ -15,20 +15,20 @@ After looking into [the new features in Java 10](https://sgitario.github.io/java
 | lines() | "Hello\nWorld".lines().collect(Collectors.toList()) == ["Hello", "World"] |
 | repeat(times) | "a".repeat(4) == "aaaa" |
 | stripLeading() | "    str".stripLeading() == "str" |
-| stripTrailing() | "str    ".stripLeading() == "str" |
-| strip() | "    str    ".stripLeading() == "str" |
+| stripTrailing() | `"str    ".stripTrailing().equals("str")` |
+| strip() | `"    str    ".strip().equals("str")` |
 
 ## New File Methods
 
 | New Method | Example |
 | ------------- | ------------- |
 | Files.writeString(path, str) | Files.writeString(Path.of("my.txt"), "Hello World") |
-| Files.readString(path) | Files.readString(Path.of("my.txt")) == "Hello World |
+| Files.readString(path) | `Files.readString(Path.of("my.txt")).equals("Hello World")` |
 | Files.isSameFile(path, path) | Files.isSameFile(Path.of("my.txt"), Path.of("my.txt")) == true |
 
 ## Pattern Methods
 
-- asMatchPredicate()
+- `asMatchPredicate()`: Creates a predicate that checks whether an input sequence matches the pattern.
 
 ```java
 var str = Pattern.compile("myPattern").asMatchPredicate();
@@ -38,7 +38,7 @@ str.test("aba"); // returns false
 
 ## [JEP 181: Nest-Based Access Control](https://openjdk.java.net/jeps/181)
 
-This feature is about to avoid having nested classes like:
+This feature lets nested classes access private members of their enclosing classes without relying on synthetic accessor methods:
 
 ```java
 public class Main {
@@ -58,48 +58,48 @@ public class Main {
 }
 ```
 
-Before Java 11, we could do something like above. However, via Reflection it threw an illegal access exception. After Java 11, we cannot design classes like above.
+Before Java 11, the compiler generated synthetic accessors to support this kind of access. Java 11 introduced nest-based access control, allowing classes in the same nest to access one another's private members directly.
 
 ## [JEP 315: Improve Aarch64 Intrinsics](https://openjdk.java.net/jeps/315)
 
-Specialized CPU architecture-specific code patterns improve the performance of user applications and benchmarks (on AArch64 processors). This includes (but is not limited to) such typical operations as String::compareTo, String::indexOf, StringCoding::hasNegatives, Arrays::equals, StringUTF16::compress, StringLatin1::inflate, and various checksum calculations.
+Specialized CPU-specific code patterns can improve application and benchmark performance on AArch64 processors. These include operations such as `String::compareTo`, `String::indexOf`, `StringCoding::hasNegatives`, `Arrays::equals`, `StringUTF16::compress`, `StringLatin1::inflate`, and various checksum calculations.
 
 ## [JEP 318: Epsilon: A No-Op Garbage Collector](https://openjdk.java.net/jeps/318)
 
-Develop a GC that handles memory allocation but does not implement any actual memory reclamation mechanism. Once the available Java heap is exhausted, the JVM will shut down.
+This garbage collector handles memory allocation but does not reclaim memory. Once the Java heap is exhausted, the JVM shuts down.
 
-The target usages are in performance testing, memory pressure testing and last drop latency improvements. Sometimes our applications behave with poor performance because of this memory reclamation mechanism. Now, situations like this can be easily spotted and we can increase the memory allocation at startup.
+Epsilon is intended for performance testing, memory-pressure testing, and measuring latency without garbage-collection pauses. It can help us identify performance issues caused by memory reclamation and determine whether increasing the heap size at startup would help.
 
 ## [JEP 320: Remove the Java EE and CORBA Modules](https://openjdk.java.net/jeps/320)
 
-Remove the Java EE and CORBA modules from the Java SE Platform and the JDK. These modules were deprecated in Java SE 9 with the declared intent to remove them in a future release. The to-be-removed modules include java.xml.ws, java.xml.ws.annotation, jdk.xml.ws, java.xml.bind, jdk.xml.bind. The to-be-removed tools include wsgen, wsimport, schemagen, xjc, and servertool.
+Java 11 removed the Java EE and CORBA modules from the Java SE Platform and the JDK. They had been deprecated in Java SE 9 with the intention of removing them in a future release. The removed modules include `java.xml.ws`, `java.xml.ws.annotation`, `jdk.xml.ws`, `java.xml.bind`, and `jdk.xml.bind`. Removed tools include `wsgen`, `wsimport`, `schemagen`, `xjc`, and `servertool`.
 
 ## [JEP 321: HTTP Client (Standard)](https://openjdk.java.net/jeps/321)
 
-The incubated HTTP Client API in Java 9 and 10 is standardized under the module java.net.http. This API supports both HTTP 1.1 and 2 and WebSocket through main types HttpClient, HttpRequest, HttpResponse and WebSocket and both sync and async operations.
+The HTTP Client API, incubated in Java 9 and 10, became a standard API in the `java.net.http` module. It supports HTTP/1.1, HTTP/2, and WebSocket through the `HttpClient`, `HttpRequest`, `HttpResponse`, and `WebSocket` types, with both synchronous and asynchronous operations.
 
 We already introduced this API in [the Java 9 new features post](https://sgitario.github.io/java-9-new-features/).
 
 ## [JEP 323: Local-Variable Syntax for Lambda Parameters](https://openjdk.java.net/jeps/323)
 
-We can allow to type our variables in the lambda expressions. This is something that was in place in Java 8, but was removed in Java 10.
+We can use `var` to declare lambda parameters. This syntax was available in Java 8 but was removed in Java 10.
 
 ```java
 BiFunction<Integer, Integer, Integer> sum = (var s1, var s2) -> s1 + s2;
 System.out.println(sum.apply(1, 2));
 ```
 
-Note, we can use the var in the lambda expression. But what did we win with this? The benefit is that we can use annotations like @NotNull or @Nullable. Another bit to take into account is that we can either define all the types or none (using var).
+We can use `var` in a lambda expression to add annotations such as `@NotNull` or `@Nullable`. Note that we must either declare the type for every parameter or use `var` for all of them.
 
 ## [JEP 330: Launch Single-File Source-Code Programs](https://openjdk.java.net/jeps/330)
 
-Now, we can launch our Java programs directly from our sources:
+We can now launch Java programs directly from their source files:
 
 ```bash
 java Program.java
 ```
 
-Where Program.java can be something like:
+For example, `Program.java` could contain:
 
 ```java
 public class Program {
@@ -111,7 +111,7 @@ public class Program {
 
 ## [JEP 328: Flight Recorder (JFR)](https://openjdk.java.net/jeps/328)
 
-Let's embrace a mecanism to produce/consume data as events in-build in Java to gather diagnostics and profiling data. Let's see an example with a producer that registry messages and a consumer that listen these messages:
+Java includes a mechanism for producing and consuming events to collect diagnostic and profiling data. Here's an example with a producer that records messages and a consumer that listens for them:
 
 ```java
 @Label("Number of messages")
@@ -130,13 +130,13 @@ public class FlightRecorderProducerMain extends Event {
 }
 ```
 
-This is our producer and this is how we run the application:
+Here's the producer and how to run the application:
 
 ```bash
 java -XX:StartFlightRecording=filename=recording.jfr FlightRecorderProducerMain.java
 ```
 
-Then, our consumer:
+Here's the consumer:
 
 ```java
 public class FlightRecorderConsumerMain {
@@ -154,25 +154,24 @@ public class FlightRecorderConsumerMain {
 }
 ```
 
-By running our consumer, we'll see our messages:
+When we run the consumer, we'll see the messages:
 
 ```java
 java FlightRecorderConsumerMain.java
 ```
 
-There is A LOT more about this feature, so if you want to know more, please go to [the Bealdung post](https://www.baeldung.com/java-flight-recorder-monitoring) that as usual provides really helpful information.
+There's much more to this feature. For more information, see [this Baeldung post](https://www.baeldung.com/java-flight-recorder-monitoring), which, as usual, provides helpful information.
 
 ## [JEP 332: Transport Layer Security (TLS) 1.3](https://openjdk.java.net/jeps/332)
 
-TLS 1.3 is now supported, however without 0-RTT data, Post-handshake authentication, and Signed certificate timestamps (SCT) (RFC 6962) support.
+TLS 1.3 is now supported, but 0-RTT data, post-handshake authentication, and Signed Certificate Timestamps (SCT, RFC 6962) are not supported.
 
 ## [JEP 333: ZGC: A Scalable Low-Latency Garbage Collector (Experimental)](https://openjdk.java.net/jeps/333)
 
-The Z Garbage Collector, also known as ZGC, is a scalable low-latency garbage collector.
+The Z Garbage Collector (ZGC) is a scalable, low-latency garbage collector.
 
-- GC pause times should not exceed 10ms
-- Handle heaps ranging from relatively small (a few hundreds of megabytes) to very large (many terabytes) in size
-- No more than 15% application throughput reduction compared to using G1
-- Lay a foundation for future GC features and optimizations leveraging colored pointers and load barriers
-- **Initially supported platform: Linux/x64**
-
+- GC pause times should not exceed 10 ms.
+- Handle heaps ranging from a few hundred megabytes to many terabytes.
+- Reduce application throughput by no more than 15% compared with G1.
+- Provide a foundation for future GC features and optimizations using colored pointers and load barriers.
+- **Initial supported platform:** Linux/x64.

@@ -5,62 +5,62 @@ date: 2019-06-25
 tags: [ AWS ]
 ---
 
-I've preparing [the AWS Certified Solutions Architect exam](https://aws.amazon.com/es/certification/certified-solutions-architect-associate/) running [the Udemy course](https://www.udemy.com/aws-certified-solutions-architect-associate) driven by [Ryan Kroonenburg](https://twitter.com/acloudguru).
+I'm preparing for the [AWS Certified Solutions Architect exam](https://aws.amazon.com/es/certification/certified-solutions-architect-associate/) by taking [Ryan Kroonenburg's Udemy course](https://www.udemy.com/aws-certified-solutions-architect-associate).
 
-AWS cloud stack is the most popular cloud infrastructure and since I've using AWS stack for some years already, I decided to prepare myself this exam to go deeper into my specialization. 
+AWS is one of the most popular cloud platforms. Since I've been using it for several years, I decided to prepare for this exam to deepen my specialization.
 
 # The exam composition
 
-- 130 minutes in length
-- 60 questions (scenario based questions)
+- 130 minutes.
+- 60 scenario-based questions.
 - Multiple choice
-- Results between 100 - 1000 with a passing score of 720
-- Qualification is valid for 2 years
+- Scores range from 100 to 1,000; the passing score is 720.
+- The qualification is valid for two years.
 
-# AWS - 10000 Foot Overview
+# AWS: 10,000-Foot Overview
 
 ![AWS Stack]({{ site.url }}{{ site.baseurl }}/images/aws_stack.png)
 
-Where the exam focuses on:
+The exam focuses on:
 
 - AWS Global Infrastructure
 - Security, Identity & Compliance
-- Compute: ec2, lambda
-- Storage: s3
+- Compute: EC2, Lambda
+- Storage: S3
 - Databases: RDS, DynamoDB
 - Network & Content Delivery: CloudFront, Route 53, VPC
 
 ## The Basics: Regions, Availability Zones, Edge Locations
 
-> Number of Edge Locations > Number of Availability zones > Number of regions
+> Number of edge locations > Number of Availability Zones > Number of regions
 
-**A region** is a physical location spread across globe to host your data to reduce latency. In each region there will be at least two **availability zones**.
+**A region** is a geographic area where AWS hosts resources. Each region contains multiple **Availability Zones**.
 
-**An availability zone** is a datacenter that does not need to be separated by multiple kilometers physically but by meters with in a physical compound which are completely isolated from each other failure such as power, network in a given AZ.
+**An Availability Zone** consists of one or more data centers within a region. The zones are physically separated and isolated from failures such as power or network outages.
 
-**An edge location** is where end users access services located at AWS. A site that CloudFront uses to cache copies of your content for faster delivery to users at any location. Edge locations serve requests for **CloudFront** and **Route 53**. Requests going to either one of these services will be routed to the nearest edge location automatically. 
+**An edge location** is a site where end users access AWS services. CloudFront uses edge locations to cache content for faster delivery. Edge locations also serve **CloudFront** and **Route 53** requests, which are automatically routed to the nearest location.
 
 # IAM: Identity Access Management
 
-Manage users and their level of access to AWS Console. The basics:
+IAM manages users and their access to the AWS Console. The basics:
 
-- Allow very granular permissions to leverage the user access.
-- Identify Federation (including Activate Directory, Facebook, Linkedin, etc).
-- The "root account" is simply the account created when first setup your AWS ccount. It has complete Admin access. 
-- Multifactor Authentication. We should setup the Multifactor authentication for "root account"s.
-- Password policies
-- IAM is universal. It does not apply to regions at this time. 
-- New Users have no permissions at the beginning. These can be granted to access via web or programmatically or both. When programmatically, they need to be assigned an Access Key ID & Secret Access Keys.
+- Use fine-grained permissions to control access.
+- Identity federation (including Active Directory, Facebook, LinkedIn, and other providers).
+- The "root account" is created when you first set up your AWS account. It has full administrator access.
+- Enable multi-factor authentication for the root account.
+- Configure password policies.
+- IAM is global and is not scoped to individual regions.
+- New users have no permissions by default. Grant access through the console, programmatically, or both. Programmatic access requires an Access Key ID and Secret Access Key.
 
-**Users** can be organised in **Groups** of people.
-**Policy** is a set of JSON documents with the permissions. Policies can be grouped in **Roles**. We can create new roles as needed. 
-Then, either **Users** or **Groups** can be attached to **Policies** or **Roles**. 
+**Users** can be organized into **Groups**.
+A **Policy** is a JSON document that defines permissions. Policies can be attached to **Roles**, which we can create as needed.
+We can attach policies or roles to **Users** or **Groups**.
 
 ## How to create a Role
 
-1. IAM > Roles > Create Role
-2. Choose the service that will use this role
-3. Attach policies
+1. Go to **IAM > Roles > Create Role**.
+2. Choose the service that will use the role.
+3. Attach policies.
 
 - Roles are more secure than storing your access key and secret access key on individual EC2 instances.
 - Roles are easier to manage.
@@ -69,10 +69,10 @@ Then, either **Users** or **Groups** can be attached to **Policies** or **Roles*
 
 ## Create a billing alarm
 
-1. Go to My Account > Billing Dashboard > Billing Preferences
-2. Enable Receive Billing Alarts
-3. Then, go to Services > Cloud Watch > Billing
-4. Fill the Billing alarm section (with the amount of dollars)
+1. Go to **My Account > Billing Dashboard > Billing Preferences**.
+2. Enable **Receive Billing Alerts**.
+3. Go to **Services > CloudWatch > Billing**.
+4. Configure the billing alarm threshold.
 
 # AWS Command Line
 
@@ -89,28 +89,28 @@ Default output format:
 
 # S3
 
-Secure, durable, highly-scalable object storage. The basics:
+S3 provides secure, durable, highly scalable object storage. The basics:
 
-- S3 is Object-based. An object is a key (the name), value (the content of the file in bytes), a version ID (important for versioning), some metadata and other subresources (like access control lists and torrent).
-- Files can be from 0 Bytes to 5 TB.
-- There is unlimited storage.
-- The objects are organised in buckets, that are like folders. The bucket name must be unique globally. 
-- The objects are directly available when adding new objects, but there will be eventual consistencies on updates (PUTS and DELETES).
+- S3 is object-based. An object consists of a key (its name), a value (the file contents in bytes), a version ID, metadata, and other subresources such as access control lists.
+- Objects can range in size from 0 bytes to 5 TB.
+- Storage capacity is unlimited.
+- Objects are organized into buckets, which are similar to folders. Bucket names must be globally unique.
+- New objects are immediately available, but updates (PUTs and DELETEs) may be eventually consistent.
 - 99.9(...)% availability and 99.9999999999 durability.
-- Tiered Storage available: Store objects in different tiers with different availability configuration (to save up money).
-- Lifecycle Management: it allows to move your objects in different tiers depending on the activity and time windows to save up money. It also can be used to configure expiration.
-- Versioning: Have multiple versions of objects. Once enabled versioning, it cannot be disabled.
-- Encryption: SSL/TLS (transport connection). SS3-S3 (server side encryption)
-- MultiFactor authentitcation for deleting objects
-- Secure your data using access control lists or using bucket policies.
+- Tiered storage: Store objects in different classes with different availability and cost profiles.
+- Lifecycle management: Move objects between storage classes based on activity or age, and configure expiration.
+- Versioning: Keep multiple versions of an object. Once enabled, versioning can only be suspended, not disabled.
+- Encryption: Use SSL/TLS for transport and SSE-S3 for server-side encryption.
+- Multi-factor authentication for deleting objects.
+- Secure data with access control lists or bucket policies.
 
 ## Storage Classes
 - S3 Standard
-- S3 IA: Infrequently Accessed but requires rapid access. Lower fee then standard, but you're charged a retrieval fee.
-- S3 One Zone - IA: Infrequently Accessed and do not require the multiple availability zones. Lowest option.
-- S3 Intelligent Tiering: Use machine learning to configure the objects around storage classes to the most cost-effective option.
+- S3 IA: For infrequently accessed data that still requires rapid access. Storage costs less than S3 Standard, but retrieval fees apply.
+- S3 One Zone-IA: For infrequently accessed data that does not require multiple Availability Zones. This is the lowest-cost option.
+- S3 Intelligent-Tiering: Uses machine learning to move objects to the most cost-effective storage class.
 - S3 Glacier: For data archiving. Secure, durable, low-cost storage. Retrieval times configurable from minutes to hours. 
-- S3 Glacier Deep Archive: Same as above but it allows retrieval times of 12 hours. 
+- S3 Glacier Deep Archive: Similar to Glacier, with retrieval times of up to 12 hours.
 
 ![AWS Storage Classes]({{ site.url }}{{ site.baseurl }}/images/aws-s3-storage-classes.png)
 
@@ -120,24 +120,24 @@ Amazon S3 Transfer Acceleration enables fast, easy, and secure transfer of files
 
 ## Security
 
-We can configure S3 to log who is accessing the objects. Secure your data using **access control lists** or using **bucket policies**. 
+We can configure S3 to log access to objects. Secure your data with **access control lists** or **bucket policies**.
 
-We can encrypt by:
-- Encryption In Transit: SSL/TLS
-- Encryption At Rest (Server Side) via (1) S3 Managed Keys - SSE-S3, (2) AWS Key Management Service - SS3-KMS, or (3) Server Side Encryption with customer - SS3-C (you provide the keys).
-- Client Side Encryption
+Encryption options include:
+- **In transit:** SSL/TLS.
+- **At rest (server-side):** S3-managed keys (SSE-S3), AWS Key Management Service (SSE-KMS), or customer-provided keys (SSE-C).
+- **Client-side encryption.**
 
 ## Cross Region Replication
 
-In order to replicate your data in different regions.
+To replicate data across regions:
 
-1. Create bucket
-2. Go to Management and Replication
-3. Enable versioning (it must be enabled in both source and destination)
-4. Set Source and Destination
-5. Configuration options: select/create the role
+1. Create a bucket.
+2. Go to **Management > Replication**.
+3. Enable versioning on both the source and destination buckets.
+4. Set the source and destination.
+5. Select or create the required role.
 
-Files in an existing bucket and delete markers (or versions) are not replicated automatically. It only works for new files.
+Objects already in a bucket, as well as delete markers and previous versions, are not replicated automatically. Replication applies only to new objects.
 
 ## Pricing
 - By Storage class
@@ -149,46 +149,46 @@ Files in an existing bucket and delete markers (or versions) are not replicated 
 
 # CloudFront
 
-A content delivery network (CDN) is a system of distributed servers (network) that deliver webpages and other web content to a user based on the geographic locations of the user, the origin of the webpage, and a content delivery server.
-- Edge Location: where content will be cached (using a TTL - Time To Live). We can clear cached objects, but we will be charged.
-- Origin: This is the origin of all the files that the CDN will distribute. This can be an S3 bucket, an EC2 instance, an Elastic Load Balancer, or Route53.
-- Distribution: This is the name given the CDN which consists of a collection of Edge Locations.
-- Types: (1) **Web Distribution**: To route whole websites; and (2) **RTMP**: Used for Media Streaming.
+A content delivery network (CDN) is a system of distributed servers that delivers webpages and other content based on the user's location and the content's origin.
+- **Edge location:** Caches content for a configured time to live (TTL). We can invalidate cached objects, but a fee may apply.
+- **Origin:** The source of the files distributed by the CDN. This can be an S3 bucket, an EC2 instance, an Elastic Load Balancer, or Route 53.
+- **Distribution:** The CDN configuration that uses a collection of edge locations.
+- **Types:** **Web distribution** routes websites; **RTMP** is used for media streaming.
 
 # Storage Gateway
 
-Service that connects an on-premises software appliance with cloud-based storage to provide seamless and secure integration between an organization's on-premises IT environment and AWS's storage infrastructure. The service enables you to securely store data to the AWS cloud for scalable and cost-effective storage. 
+Storage Gateway connects an on-premises software appliance to cloud storage, providing secure integration between an organization's IT environment and AWS storage. It lets you store data in the AWS cloud for scalable, cost-effective storage.
 
 | Type  | Description | 
 | ------------- | ------------- | 
-| File Gateway (NFS) | Files are stored as objects in your S3 buckets, accessed throught a NFS mount point. | 
-| Volume Gateway (iSCSI) | Same using virtual directories via iSCSI block protocol. Files are stored in the cloud as Amazon EBS snapshots. Two types: (1) Stored volumnes and (2) Cached volumes. |
-| Type Gateway (VTL) | It offers durable, cost-effective solution to archive your data in the AWS Cloud (same mecanism as Volume Gateway). |
+| File Gateway (NFS) | Files are stored as objects in S3 buckets and accessed through an NFS mount point. |
+| Volume Gateway (iSCSI) | Provides block storage through iSCSI. Files are stored in the cloud as Amazon EBS snapshots. There are two types: stored volumes and cached volumes. |
+| Tape Gateway (VTL) | Provides a durable, cost-effective way to archive data in the AWS Cloud, using a mechanism similar to Volume Gateway. |
 
 # EC2: Elastic Compute Cloud
 
-EC2 is a web service that provides resizable compute capacity in the cloud. It reduces the time required to obtain and boot new server instances to minutes, allowing you to quickly scale capacity, both up and down, as your computing requirements change.
+EC2 provides resizable compute capacity in the cloud. It reduces the time needed to provision and start new server instances to minutes, allowing you to scale capacity up or down as your requirements change.
 
-- Termination Protection: Disabled by default. We need to enable it in order to prevent our EC2 instance is accidentally shutdown. 
-- By default, the EC2 is linked to a EBS volume that will be deleted when the instance is terminated. This default volume can't be encrypted. But we can add additional volumes that can be encrypted. 
-- About security groups: All Inbound traffic is blocked by default. All outbound traffic is allowed. Changes to Security Groups take effect immediately. The security groups can be shared by different EC2 instances. We cannot configure with deny rules, only allow rules (in order to block IP addresses, we need to use Network Access Control Lists). 
+- **Termination protection:** Disabled by default. Enable it to prevent an EC2 instance from being terminated accidentally.
+- By default, an EC2 instance is linked to an EBS volume that is deleted when the instance is terminated. This default volume cannot be encrypted, but we can add encrypted volumes.
+- **Security groups:** Inbound traffic is blocked by default, while outbound traffic is allowed. Changes take effect immediately, and groups can be shared by EC2 instances. Security groups support allow rules only; use Network ACLs to block IP addresses.
 - Metadata: useful to get information about an instance (curl http://ec-ip/latest/meta-data). Also to get user data (curl http://ec-ip/latest/user-data). 
-- We can enable auto scaling group: when creating a EC2 instance, we can define the number of instances to scale up and the subnets.
+- We can enable an Auto Scaling group to define the number of instances and subnets used when scaling.
 
 ## Pricing
 
 | Type  | Description | Use Cases |
 | ------------- | ------------- | ------------- |
 | On Demand | Fixed rate by the hour (or by the second) | Low cost and flexibility. (1) Applications with short term, spiky or unpredictable workloads that cannot be interrupted. (2) Applications being developed or tested for the first time. |
-| Reserved: Standard or Convertible or Scheduled | Provides you with a capacity reservation, and offer a significant discount on the hourly charge for an instance. Contract terms are 1 year or 3 years. | (1) Applications with steady state or predictable usage. (2) Applications that require reserved capacity. (3) Users able to male upfront payments to reduce their total computing costs even further. |
+| Reserved: Standard, Convertible, or Scheduled | Provides a capacity reservation and a significant discount on the hourly instance charge. Terms are one or three years. | (1) Applications with steady or predictable usage. (2) Applications that require reserved capacity. (3) Users able to make upfront payments to reduce total computing costs. |
 | Spot | Enables you to bid whatever price you want for instance capacity, providing for even greater savings if your applications have flexible start and end times. | (1) Applications that have flexible start and end times. (2) Applications that are only feasible at very low compute prices. (3) Users with urgent computing needs for large amounts of additional capacity. |
-| Dedicated hosts | Physical EC2 server dedicated. It can help you reduce costs by allowing you to use your existing server-bound software licenses. It can be purchased On-Demand (hourly) or as a reservation for up to 70% off the On-Demand price. | (1) Useful for regulatory requirements that may not support multi-tenant virtualization. (2) Great for licensing which does not support multi-tenancy or cloud deployments. |
+| Dedicated hosts | A physical EC2 server dedicated to one customer. It can reduce costs by letting you use existing server-bound software licenses. Purchase it On-Demand (hourly) or reserve it for up to 70% off the On-Demand price. | (1) Useful for regulatory requirements that do not support multi-tenant virtualization. (2) Suitable for licenses that do not support multi-tenancy or cloud deployments. |
 
 ## Instance Types
 
 ![AWS EC2 Instance Types]({{ site.url }}{{ site.baseurl }}/images/aws-ec2-instance-types.png)
 
-This won't be part of the exam. The summary is:
+This won't be part of the exam. Here's a summary:
 - F: For FPGA
 - I: For IOPS
 - G: Graphics
@@ -206,22 +206,22 @@ This won't be part of the exam. The summary is:
 
 ## Placement Groups
 
-The name of placement groups must be unique within your AWS account. Only certain types of instances can be launched in a placement group: compute optimized, GPU, memory optimized and storage optimized. We can't move existing instances into a placement group (they must be selected when are being created).
+Placement group names must be unique within your AWS account. Only certain instance types can be launched in a placement group: compute-optimized, GPU, memory-optimized, and storage-optimized. We cannot move existing instances into a placement group; we must select the group when creating them.
 
-- Clustered Placement Group: group instances within a single availability zone. This is recommended for applications that need low network latency, high network throughput or both. Only certain instances can be launched in this mode.
+- **Cluster placement group:** Groups instances within a single Availability Zone. Recommended for applications that need low network latency, high network throughput, or both. Only certain instance types can be launched in this mode.
 
-- Spread Placement Group: This is the opposite. Instances that are each placed on distinct underlying hardware. This is recommended for applications that have a small number of critical instances that should be kept separate from each other. 
+- **Spread placement group:** Places instances on distinct underlying hardware. Recommended for applications with a small number of critical instances that should be kept separate.
 
 # ELB: Load Balancing
 
-There are three types: application (smarter option to operate at request level), network (ultra-high performance to operate at connection level - 4, this is the more expensive option) and classic load balancers. It's important to configure health checks properly. 
+There are three types: Application Load Balancers operate at the request level; Network Load Balancers provide very high performance at the connection level (Layer 4); and Classic Load Balancers support both. It's important to configure health checks properly.
 
-When a EC2 does not respond within the idle timeout, the load balancer will return 504 Gateway timeout.
+If an EC2 instance does not respond within the idle timeout, the load balancer returns a 504 Gateway Timeout.
 
-- If you need the IPv4 address of your end user, look for the X-Forwarded-For header.
-- Instances monitored by ELB are reported as InService or OutOfService.
-- HealthChecks check the instance health by talking to it
-- Load Balancers have their own DNE name. You are never given an IP address.
+- To get the end user's IPv4 address, check the `X-Forwarded-For` header.
+- ELB reports monitored instances as `InService` or `OutOfService`.
+- Health checks determine instance health by sending requests to the instance.
+- Load balancers have their own DNS name; they are not assigned a fixed IP address.
 
 More concepts:
 - Sticky sessions
@@ -230,12 +230,12 @@ More concepts:
 
 # EBS: Elastic Block Store
 
-EBS provides persistent block storage volumes for use with EC2 instances. EBS volume is like a virtual hard disk in the cloud. Each EBS volume is automatically replicated within its availability zone to protect you from component failure, offering high availability and durability. 
+EBS provides persistent block storage volumes for EC2 instances. An EBS volume is like a virtual hard disk in the cloud. Each volume is automatically replicated within its Availability Zone to protect against component failure and provide high availability and durability.
 
-- We can create snapshots on S3: point in time of Volumes. Snapshots are also incremental which means that only the blocks that have changed since your last snapshot are moved to S3. In order to create a snapshot for EBS that serve as root devices, you should stop the instance before taking the snapshot. We can create AMI's from both volumes and snapshots. 
-- Snapshots of encrypted volumes are encrypted automatically. Volumes restored from encrypted snapshots are encrypted automatically. Only unencrypted snapshots can be shared. These snapshots can be shared with other AWS accounts or made public.
-- We can change the EBS volume size or the storage type on the fly. 
-- EBS Volumes will always be in the same availability zone as the EC2 instance. 
+- We can create point-in-time snapshots of volumes in S3. Snapshots are incremental, so only blocks changed since the previous snapshot are copied. To snapshot an EBS volume serving as a root device, stop the instance first. We can create AMIs from volumes and snapshots.
+- Snapshots of encrypted volumes are encrypted automatically, as are volumes restored from them. Only unencrypted snapshots can be shared with other AWS accounts or made public.
+- We can change an EBS volume's size or storage type on the fly.
+- EBS volumes must be in the same Availability Zone as their EC2 instance.
 - Storage Types:
 
 | Type | Description | Use Cases | API Name | Volume Size | Max. IOPS / Volume |
@@ -248,115 +248,115 @@ EBS provides persistent block storage volumes for use with EC2 instances. EBS vo
 
 ## EBS-Backed Versus Instance Store
 
-**An instance store** provides temporary block-level storage for your instance. Instance Store Volumes are sometimes called Ephemeral Storage. This storage is located on disks that are physically attached to the host computer. Instance store is ideal for temporary storage of information that changes frequently, such as buffers, caches, scratch data, and other temporary content, or for data that is replicated across a fleet of instances, such as a load-balanced pool of web servers.
+**An instance store** provides temporary block-level storage for an instance. Instance store volumes are sometimes called ephemeral storage. They use disks physically attached to the host computer and are ideal for temporary data that changes frequently, such as buffers, caches, and scratch data, or for data replicated across a fleet of instances.
 
 - Instance store volumes cannot be stopped. If the underlying host fails, you will lose your data.
 
-**An "EBS-backed" instance** is an EC2 instance which uses an EBS volume as it’s root device. EBS volumes are redundant, "virtual" drives, which are not tied to any particular hardware, however they are restricted to a particular EC2 availability zone. This means that an EBS volume can move from one piece of hardware to another within the same availability zone. You can think of EBS volumes as a kind of Network Attached Storage.
+**An "EBS-backed" instance** is an EC2 instance that uses an EBS volume as its root device. EBS volumes are redundant virtual drives that are not tied to particular hardware, although they are restricted to one Availability Zone. This means an EBS volume can move between hardware within the same zone. You can think of EBS volumes as a kind of network-attached storage.
 
-If the virtual machine’s hardware fails, the EBS volume can simply be moved to another virtual machine and re-launched. In theory, you won’t lose any data.
+If the virtual machine's hardware fails, the EBS volume can be moved to another virtual machine and relaunched. In theory, you won't lose any data.
 
-Another benefit is that EBS volumes can easily be backed up and duplicated. So you can take easy backup snapshots of your volumes, create new volumes and launch new EC2 instances based on those duplicate volumes.
-- EBS backed instances can be stopped. You won't lose the data on this instance if it is stopped.
-- By default, both root volumes will be deleted on termination. However, with EBS volumes, you can tell AWS to keep the device volume.
+Another benefit is that EBS volumes can be backed up and duplicated easily. We can create snapshots, create new volumes, and launch EC2 instances from those duplicates.
+- EBS-backed instances can be stopped without losing their data.
+- By default, root volumes are deleted when an instance is terminated. We can configure AWS to keep an EBS volume instead.
 
 # EFS: Elastic File System
 
-Elastic File System is a file storage service for EC2 instances. EFS is easy to use and provides a simple interface that allows you to create and configure file systems quickly and easily. With EFS, storage capacity is elastic, growing and shrinking automatically as you add and remove files, so your applications have the storage they need, when they need it.
+Elastic File System is a file storage service for EC2 instances. EFS provides a simple interface for creating and configuring file systems. Its capacity grows and shrinks automatically as you add and remove files, so applications have storage when they need it.
 
-Once EC2 is created, we need to mount the EFS disks:
-- TLS mount for encrypted option
+After creating an EC2 instance, we need to mount the EFS file system:
+- Use a TLS mount for encryption:
 
 ```bash
 mount -t efs -o tls fs-xxxx:/ /target
 ```
 
-- It also supports network file system version 4 (NFSv4).
-- We only pay for the storage you use (no pre-provisioning required).
-- Can scale up to petabytes.
-- Can support thousands of concurrent NFS connections.
-- Data is stored across multiple AZ's within a region.
-- Read After Write Consistency. (No eventual consistency)
+- It also supports Network File System version 4 (NFSv4).
+- We pay only for the storage we use; no pre-provisioning is required.
+- It can scale to petabytes.
+- It can support thousands of concurrent NFS connections.
+- Data is stored across multiple AZs in a region.
+- It provides read-after-write consistency (not eventual consistency).
 
 # CloudWatch: Monitoring
 
-CloudWatch is a monitoring service to monitor your AWS resources, as well as the applications that you run on AWS. Metrics like CPU, network, disk, status check. 
+CloudWatch monitors AWS resources and the applications running on AWS. Metrics include CPU, network, disk, and status checks.
 
-- CloudWatch is about monitoring performance.
-- CloudWatch with EC2 will monitor events every 5 minutes by default. 
-- You can have 1 minute intervals by turning on detailed monitoring.
-- You can create CloudWatch alams which trigger notifications. 
-- **Dashboards:** Creates awesome dashboards to see what is happening with your AWS environment.
-- **Alamrs:** Allows you to set Alarms that notify you when particular thresholds are hit.
-- **Events:** Helps you to responde to state changes in your AWS resources.
-- **Logs:** Aggregates log data. 
+- CloudWatch helps monitor performance.
+- By default, CloudWatch monitors EC2 metrics every five minutes.
+- Enable detailed monitoring to get one-minute intervals.
+- We can create CloudWatch alarms that trigger notifications.
+- **Dashboards:** Create dashboards to view what's happening in your AWS environment.
+- **Alarms:** Notify you when specific thresholds are reached.
+- **Events:** Help you respond to state changes in AWS resources.
+- **Logs:** Aggregate log data.
 
 # CloudTrail: Auditing
 
-AWS CloudTrail increases visibility into your user and resource activity by recording AWS Management Console actions and API calls. You can identify which users and accounts called AWS, the source IP address from which the calls were made, and when the calls occurred.
+AWS CloudTrail increases visibility into user and resource activity by recording AWS Management Console actions and API calls. You can identify which users and accounts made calls, the source IP address, and when the calls occurred.
 
 # RDS: Relational Database Service
 
-At the moment, RDS supports the next database engines: SQL Server, Oracle, MySQL, PostgreSQL, Aurora, MariaDB. The main features in RDS are:
-- Multi-AZ for disaster recovery. It's only supported for MySQL, Oracle, SQL Server, PostgreSQL, and MariaDB.
-- Read replicas for performance: we can configure our instances to point out to any other read replicas to spread out the connections. It's only supported for MySQL, PostgreSQL, MariaDB and Aurora; and **needs to have the backup policy turned on**. Each replica will have its own DNE endpoint and we can create read replicas of Multi-AZ source database. Read replicas can be promoted to be their own databases which breaks the replication. We can have a read replica in a second region.
-- For caching, we need to use [Amazon ElastiCache](https://en.wikipedia.org/wiki/Amazon_ElastiCache) that is implemented by memcached or redis. 
-- RDS runs on virtual machines (it's not serverless - but Aurora), but we cannot have access on them.
-- Encryption At Rest using AWS KMS. It's only supported for MySQL, Oracle, SQL Server, PostgreSQL, MariaDB and Aurora. Backups, replicas and snapshots will be encrypted as well.
+RDS supports the following database engines: SQL Server, Oracle, MySQL, PostgreSQL, Aurora, and MariaDB. Its main features include:
+- **Multi-AZ deployments** for disaster recovery. They are supported for MySQL, Oracle, SQL Server, PostgreSQL, and MariaDB.
+- **Read replicas** for performance: We can distribute read traffic across replicas. They are supported for MySQL, PostgreSQL, MariaDB, and Aurora, and **require backups to be enabled**. Each replica has its own DNS endpoint. We can create read replicas from a Multi-AZ source database, promote a replica to a standalone database (breaking replication), or create a replica in another region.
+- For caching, we can use [Amazon ElastiCache](https://en.wikipedia.org/wiki/Amazon_ElastiCache), which supports Memcached and Redis.
+- RDS runs on virtual machines, but we cannot access them directly.
+- **Encryption at rest** with AWS KMS is supported for MySQL, Oracle, SQL Server, PostgreSQL, MariaDB, and Aurora. Backups, replicas, and snapshots are encrypted as well.
 
 ## Backups
 
-Automated backups allow you to recover your database to any point in time within a "retention period". The retention period can be between one and 35 days. Automated backups will take a full daily snapshot and will also store transaction logs throughout the day. When you do a recovery, AWS will first choose the most recent daily back up, and then apply transaction logs relevant to that day. This allows you to do a point in time recovery down to a second, within the retention period.
+Automated backups let you recover your database to any point in time within a retention period of one to 35 days. They take a full daily snapshot and store transaction logs throughout the day. During recovery, AWS selects the most recent daily backup and applies the relevant transaction logs. This allows point-in-time recovery down to the second within the retention period.
 
-Automated backups are enabled by default. The backup data is stored in S3 and you get free storage space equal to the size of your database. So if you have and RDS instance of 10GB, you will get 10GB worth of storage. 
+Automated backups are enabled by default. Backup data is stored in S3, and you get free storage equal to the size of your database. For example, a 10 GB RDS instance includes 10 GB of backup storage.
 
-Backups are taken within a defined window, storage I/O may be suspended while your data is being backed up and you may experience elevated latency. 
+Backups run during a defined window. Storage I/O may be suspended while your data is backed up, which can increase latency.
 
 ## Snapshots
 
-Database snapshots are done manually. They are stored even after you delete the original RDS instance, unlike automated backups. 
+Database snapshots are created manually. Unlike automated backups, they are retained even after you delete the original RDS instance.
 
 ## Restoring
 
-Whenever you restore either a backup or a snapshot, the restored version of the database will be a new RDS instance with a new DNS endpoint. 
+Restoring a backup or snapshot creates a new RDS instance with a new DNS endpoint.
 
 ## Aurora
 
-Amazon Aurora is a MySQL-compatible relational database that combines the speed and availability of high-end commercial databases with the simplicity and cost-effectiveness of open source database. It provides up to five times better performance than MySQL at better price for similar performance.
+Amazon Aurora is a MySQL-compatible relational database that combines the speed and availability of high-end commercial databases with the simplicity and cost-effectiveness of open-source databases. It provides up to five times the performance of MySQL at a lower price for comparable performance.
 
 - Start with 10GB, scales in 10GB increments to 64TB (storage autoscaling).
 - Compute resources can scale up to 32vCPUs and 244GB of Memory. It is designed to transparently handle the loss of up to two copies of data without affecting database write availability and up to three copies without affecting read availability.
-- It always maintain 2 copies in each availability zone with a minimum of 3 availability zones. 6 copies of your data.
+- It maintains two copies in each Availability Zone, with a minimum of three Availability Zones (six copies of your data).
 - Aurora storage is also self-healing. Data blocks and disks are continuously scanned for errors and automatically repaired.
-- Backups are always enabled and do not impact on database performance. 
+- Backups are always enabled and do not affect database performance.
 - We can take snapshots and share them with other AWS accounts.
 - 2 types of replicas available: aurora replicas and MySQL replicas. Automated failover is only available with Aurora replicas.
 
 # DynamoDB: NoSQL database service
 
-Amazon DynamoDB is a fast and flexible NoSQL database service for all applications that need consistent, single-digit millisecond latency at any scale. It's a fully managed database and supports both document and key-value data models. Its flexible data model and reliable performance make it a great fit for mobile, web, gaming, ad-tech, IoT, and many other applications. 
+Amazon DynamoDB is a fast, flexible NoSQL database service for applications that need consistent, single-digit-millisecond latency at any scale. It is fully managed and supports both document and key-value data models. Its flexible data model and reliable performance make it suitable for mobile, web, gaming, ad tech, IoT, and many other applications.
 
-- Stored on SSD storage.
-- Spread across 3 geographically distinct data centres.
-- Eventual Consistent Reads: enabled by default. If applications need to have the read in less than one second, we need to enable "Strongly Consistent Reads" instead.
+- Data is stored on SSDs.
+- Data is replicated across three geographically distinct data centers.
+- **Eventually consistent reads** are enabled by default. If an application needs strongly consistent reads, it can enable **Strongly Consistent Reads**.
 
 # Redshift
 
-Amazon Redshift is a fast and powerful, fully managed, petabyte-scale [data warehouse](https://en.wikipedia.org/wiki/Data_warehouse) service in the cloud. Customers can start small for $0,25 per hour with no commitments or upfront costs and scale to a petabyte or more for $1,000 per terabyte per year, less than a tenth of most other data warehousing solutions. 
+Amazon Redshift is a fast, fully managed, petabyte-scale [data warehouse](https://en.wikipedia.org/wiki/Data_warehouse) service in the cloud. Customers can start small at $0.25 per hour with no commitments or upfront costs, then scale to a petabyte or more for $1,000 per terabyte per year—less than a tenth of the cost of many other data warehousing solutions.
 
-- It can be configured in single node (160GB) or multi-node (leader node and up to 128 compute nodes).
-- Use advanced compression: it emplays multiple compression techniques and can often achieve signiticant compression relative to traditional relational data stores using row and column both levels compression. Redshift will select the most appropiate compression schema. 
-- It doesn't require indexes or materialized views, and so uses less space than traditional relational database systems. 
-- Massively Parallel Processing (MPP): it automatically distributes data and query load across all nodes. 
-- Backup: one day retention period by default. Max retention period is 35 days. It always attempts to maintain at least three copies or your data. Redshift can also asynchronously replicate your snapshots to S3 in another region for disaster recovery.
-- Pricing: in compute node hours (not for leader node hours) and for backups and data transfers.
-- Security: always SSL encrypted and about encrypted at rest the same as in EC2. 
-- Available only in one availability zone.
+- It can run as a single node (160 GB) or as a multi-node cluster with a leader node and up to 128 compute nodes.
+- It uses advanced compression techniques and can achieve significant compression compared with traditional relational databases, at both the row and column levels. Redshift selects the most appropriate compression scheme.
+- It does not require indexes or materialized views, so it uses less space than traditional relational database systems.
+- **Massively Parallel Processing (MPP):** Automatically distributes data and query workloads across all nodes.
+- **Backups:** The default retention period is one day, with a maximum of 35 days. Redshift attempts to maintain at least three copies of your data. It can also replicate snapshots asynchronously to S3 in another region for disaster recovery.
+- **Pricing:** Based on compute node hours (not leader node hours), backups, and data transfers.
+- **Security:** Data is encrypted in transit with SSL and at rest, as with EC2.
+- Available in one Availability Zone only.
 
 # ElastiCache
 
-Amazon ElastiCache is a web service that makes it easy to deploy, operate, and scale an in-memory cache in the cloud. **This service must be used to increase database and web application performance. The service improves the performance of web applications by allowing you to retrieve information from fast, managed, in-memory caches, instead of relying entirely on slower disk-based databases.
-- It supports two open-sources in-memory caching engines: [memcached](https://memcached.org/) and [redis](https://redis.io/).
+Amazon ElastiCache makes it easy to deploy, operate, and scale an in-memory cache in the cloud. **It can improve database and web application performance by letting applications retrieve information from a fast, managed cache instead of relying entirely on slower, disk-based databases.**
+- It supports two open-source in-memory caching engines: [Memcached](https://memcached.org/) and [Redis](https://redis.io/).
 
 | Requirement | Memcached | REDIS |
 | ------------- | ------------- | ------------- |
@@ -373,10 +373,10 @@ Amazon ElastiCache is a web service that makes it easy to deploy, operate, and s
 
 # Route53
 
-- Elastic Load Balancers do not have pre-defined IPv4 addresses, you resolve to them using a DNS name. 
-- The **CNAME** record maps a name to another name. It should only be used when there are no other records on that name. Use a CNAME record if you want to alias one name to another name.
-- The **ALIAS** record maps a name to another name, but can coexist with other records on that name. Use an ALIAS record if you’re trying to alias the root domain (apex zone).
-- More commonly used DNS record types:
+- Elastic Load Balancers do not have predefined IPv4 addresses; resolve them using a DNS name.
+- A **CNAME** record maps one name to another. Use it only when no other records exist for that name.
+- An **ALIAS** record maps one name to another and can coexist with other records for that name. Use it to alias the root domain (apex zone).
+- Common DNS record types include:
 
 | Record Type | Description |
 | ------------- | ------------- |
@@ -391,310 +391,309 @@ Amazon ElastiCache is a web service that makes it easy to deploy, operate, and s
 | SRV | Location of service |
 | TXT | Descriptive text |
 
-## Register a new domain:
-1. Go to Route53 > Register Domain
-2. Search for your domain
-3. Fill out the registrant contact
-4. Purchase your new domain
+## Register a New Domain
+1. Go to **Route 53 > Register Domain**.
+2. Search for the domain.
+3. Enter the registrant's contact information.
+4. Purchase the domain.
 
-It takes some time to register the domain... between a few hours up to 3 days. 
+Domain registration can take anywhere from a few hours to three days.
 
 ## Routing Policies
 
-First, let's see how to configure routing policies:
-1. Go to Route53 > Your domain
-2. Create Record Set
+First, let's configure a routing policy:
+1. Go to **Route 53 > Your Domain**.
+2. Create a record set.
 3. Select the DNS record type.
 
-Also, we can set health checks on individual record sets. If a record set fails a health check it will be removed from Route53 until it passes the health check. We can set SNS notifications to alert you if health check is failing.
+We can also configure health checks for individual record sets. If a record set fails a health check, Route 53 removes it until it passes again. We can configure SNS notifications to alert us when a health check fails.
 
 - Simple Routing Policy
 
-One record with multiple IP addresses. If you specify **multiple values in a record**, Route53 returns all values to the user in a random order. 
+One record can contain multiple IP addresses. If you specify **multiple values in a record**, Route 53 returns them in a random order.
 
 - Weighted Routing Policy
 
-Allows you split your traffic based on different weights assigned. For example, you can set 10% of your traffict to go to US-EAST-1 and 90% to EU-WEST-1. 
+This policy splits traffic according to assigned weights. For example, we can send 10% of traffic to US-EAST-1 and 90% to EU-WEST-1.
 
-- Letancy Routing Policy
+- Latency Routing Policy
 
-Allows you to route your traffic based on the lowest network latency for your end user (ie which region will give them the fastest response time).
+Routes traffic based on the lowest network latency for the end user (that is, the region that provides the fastest response).
 
-To use latency-based routing, we need to create a latency resource record set for EC2 or ELB resource in each region that hosts your website. 
+To use latency-based routing, create a latency record set for the EC2 or ELB resource in each region hosting your website.
 
-- Fallover Routing Policy
+- Failover Routing Policy
 
-This is used when you want to create an active/passive set up. For example, you may want your primary site to be in EU-WEST-2 and your secondary DR Site in AP-SOUTHEAST-2. Route53 will monitor the health or your primary site using health checks. 
+Use this policy to create an active/passive setup. For example, the primary site could be in EU-WEST-2 and the disaster-recovery site in AP-SOUTHEAST-2. Route 53 monitors the primary site's health using health checks.
 
 - Geolocation Routing Policy
 
-Depending on our final users location. 
+Routes traffic based on the end user's location.
 
-- Geoproximity Routing Policy (Traffict Flow Only)
+- Geoproximity Routing Policy (Traffic Flow Only)
 
-Geoproximity routing lets Route53 route traffic to your resources based on the geographic location of your users and your resources. You can also optionally choose to route more traffic or less to a given resource by specifying a value, known as a bias. A bias expands or shrinks the size of the geographic region from which traffic ir routed to a resource. 
+Geoproximity routing sends traffic to resources based on the geographic locations of users and resources. We can route more or less traffic to a resource by specifying a bias. A bias expands or shrinks the geographic region from which traffic is routed to that resource.
 
-- Multivalue Answer Policy
+- Multivalue Answer Routing Policy
 
-It lets you configure Route53 to return multiple values, such as IP addresses for your web servers, in response to DNS queries. You can specify multiple values for almost any record, but multivalue answer routing also lets you check the health of each resource, so Route53 returns only values for healthy resources. 
+This policy configures Route 53 to return multiple values, such as IP addresses for web servers, in response to DNS queries. We can specify multiple values for almost any record, and multivalue answer routing can check each resource's health so that Route 53 returns only healthy values.
 
-Similar to simple routing but with health checks on each record set. 
+It is similar to simple routing but adds health checks for each record set.
 
 # VPC: Virtual Private Cloud
 
-It lets us provision a logically isolated section of our infrastructure where we can launch AWS resources in a virtual network that we define. We have complete control over our virtual networking environment, including selection of our own IP address range, creation of subnets, and configuration of route tables and network gateways. Additionally, we can create a hardware VPN connection between our corporate datacenter and our VPC and leverage the AWS cloud as an extension of our corporative datacenter. 
+A VPC lets us provision a logically isolated section of our infrastructure where we can launch AWS resources in a virtual network we define. We control the network environment, including the IP address range, subnets, route tables, and network gateways. We can also create a hardware VPN connection between our corporate data center and VPC, extending the data center into the AWS cloud.
 
 ![AWS VPN]({{ site.url }}{{ site.baseurl }}/images/aws-vpn-1.png)
 
-- Launch instances into a subnet (= 1 availability zone) of your choosing
-- Assign custom IP address ranges in each subnet
-- Configure route tables between subnets
-- Create internet gateway and attach it to our VPC
-- Much better security control over your AWS resources
-- Instance security groups
-- Subnet network access control lists (ACLS)
-- We can conduct penetration testing without AWS engagement. 
-- By default, only 5 VPCs are allow in each AWS Region.
+- Launch instances in a subnet (one Availability Zone) of your choice.
+- Assign custom IP address ranges to each subnet.
+- Configure route tables between subnets.
+- Create an internet gateway and attach it to the VPC.
+- Gain more control over the security of your AWS resources.
+- Configure instance security groups.
+- Configure subnet network access control lists (ACLs).
+- Conduct penetration testing without engaging AWS.
+- By default, each AWS Region allows five VPCs.
 
-In order to visualize the range of IP address, use [CIDR.xyz](http://cidr.xyz/)
+To visualize IP address ranges, use [CIDR.xyz](http://cidr.xyz/).
 
 ## Default VPC vs Custom VPC
 
-- Default VPC is user friendly, allowing you to immediately deploy instances. 
-- All Subnets in default VPC have a route out to the internet. 
+- The default VPC is user-friendly and lets you deploy instances immediately.
+- All subnets in the default VPC have a route to the internet.
 - Each EC2 instance has both a public and private IP address.
 
 ## VPC Peering (VPC <--> VPC)
 
-Allows you to connect one VPC with another via a direct network route using private IP addresses. Instances behave as if they were on the same private network. We can peer VPC's with other AWS accounts as well as with other VPCs in the same account. Peering is a star configuration: 1 central VPC peers with 4 others: no transitive peering!!
+VPC peering connects two VPCs through a direct network route using private IP addresses. Instances behave as if they were on the same private network. We can peer VPCs across AWS accounts or within the same account. Peering uses a star configuration: one central VPC can peer with four others, but peering is not transitive.
 
 ## How-To
 
-1. Go To VPC service > Your VPCs > Create VPC
-2. Fill IPv4 CIDR block and tenancy and click on create.
+1. Go to **VPC > Your VPCs > Create VPC**.
+2. Enter the IPv4 CIDR block and tenancy, then click **Create**.
 
-No subnets and internet gateways have been created at this moment. Route table, network ACLs and security groups have been created. Security groups can't span VPCs.
+No subnets or internet gateways have been created yet. A route table, network ACLs, and security groups have been created. Security groups cannot span VPCs.
 
-3. Go to Subnets -> Create subnet
-4. Name it, select our VPC, the availability zone and the IPv4 CIDR block. Finally, click on create.
+3. Go to **Subnets > Create Subnet**.
+4. Name the subnet, select the VPC and Availability Zone, and enter the IPv4 CIDR block. Then click **Create**.
 
-By default, no subnet has public IP. In order to do this, select the subnet and click on actions and make it auto apply public IP. Amazon always reserve 5 IP addresses with your subnets. 
+By default, subnets do not assign public IP addresses. To enable this, select the subnet, open **Actions**, and enable automatic public IP assignment. Amazon reserves five IP addresses in each subnet.
 
-5. Go to Internet Gateways -> Create internet gateway
-6. Name it and click on create.
-7. Select it and with actions, attach the internet gateway to the VPC. (Only ONLY VPC can be attached to ONE internet gateway)
+5. Go to **Internet Gateways > Create Internet Gateway**.
+6. Name the gateway and click **Create**.
+7. Select the gateway, open **Actions**, and attach it to the VPC. Only one VPC can be attached to an internet gateway.
 
-At the moment, all our VPC are public because our routes allow it. Let's fix this:
+At this point, all our VPCs are public because of their routes. Let's change that:
 
-8. Go to Route Tables -> select our route table and select "Routes"
-9. Edit routes
-10. Fill destination (any IP) with target internet gateway
-11. Go to Subnet Associations
-12. Edit subnet associations in order to select the subnet that needs to be public.
+8. Go to **Route Tables**, select the route table, and open **Routes**.
+9. Edit the routes.
+10. Set the destination (any IP) and target internet gateway.
+11. Go to **Subnet Associations**.
+12. Edit the associations and select the subnet that should be public.
 
-Now, we can't ssh-access to our private ec2 instance from our public subnet.
+Now we cannot SSH to our private EC2 instance from the public subnet.
 
-13. Go to EC2 > Security Groups -> Create Security Group
-14. Select our VPC, type "All ICMP" (protocol ICMP) and the source the public subnet. 
-15. Select our VPC, type "SSH" and the source the private subnet. 
-16. Change the security group of our ec2 instance. 
+13. Go to **EC2 > Security Groups > Create Security Group**.
+14. Select the VPC, choose **All ICMP** as the protocol, and set the public subnet as the source.
+15. Select the VPC, choose **SSH**, and set the private subnet as the source.
+16. Change the security group assigned to the EC2 instance.
 
 ## How to connect to our instances?
 
-In order to install/update software, we can use the Network Address Translation:
-### Network Address Translation (NAT): via NAT instance of via NAT gateway
+To install or update software, we can use Network Address Translation:
+### Network Address Translation (NAT): NAT Instance or NAT Gateway
 
-This will allow private instances to download software (via yum) without becaming publicly exposed. For this, we need to make our private instance a **NAT instance**. This NAT instance will communicate with a **NAT Gateway**, so we need to change the source/destination check in order to replace the "internet" gateway by our NAT gateway".
+This lets private instances download software (for example, with `yum`) without being exposed publicly. We can configure a **NAT instance** to provide this access. The NAT instance communicates with a **NAT Gateway**, so we need to change the source/destination check and route traffic through the NAT gateway.
 
-Then, we need to go to VPC > Create NAT Gateway > Create. Then, select the public subnet and create a elastic IP address. Finally, we need to go to VPC > Routes and add a route to route all the IP addresses to a NAT gateway.
+Go to **VPC > Create NAT Gateway > Create**. Select the public subnet and allocate an Elastic IP address. Then go to **VPC > Routes** and add a route directing the required IP traffic to the NAT gateway.
 
 **About NAT instance:**
-- NAT instances must be in a public subnet. 
-- There must be a route out of the private subnet to the NAT instance, in order for this to work.
-- The amount of traffict that NAT instances can support depends on the instance size. If you are bottlenecking, increase the instance size.
-- You can create high availability using autoscaling groups, multiple subnets in different AZs, and a script to automate failover. 
+- NAT instances must be in a public subnet.
+- The private subnet needs a route to the NAT instance.
+- The amount of traffic a NAT instance can handle depends on its size. If it becomes a bottleneck, increase the instance size.
+- We can achieve high availability with Auto Scaling groups, multiple subnets in different AZs, and a failover automation script.
 
 **About NAT gateway:**
-- NAT Gateways are redundant inside the Availability Zone. One NAT gateway per availability zone. 
-- Preferred by the enterprise. 
-- Starts at 5Gbps and scales currently up to 45 Gbps.
-- No need to patch
-- Not associated with security groups.
-- Automatically assigned a public IP address.
-- No needed to disable the source/destination check. 
-- In order to have high availability, we should create a NAT gateway in each availability zone.
+- NAT Gateways are redundant within an Availability Zone. Use one NAT gateway per zone.
+- Preferred for enterprise workloads.
+- Starts at 5 Gbps and currently scales up to 45 Gbps.
+- Does not need patching.
+- Is not associated with security groups.
+- Is automatically assigned a public IP address.
+- Does not require disabling the source/destination check.
+- For high availability, create a NAT gateway in each Availability Zone.
 
 ### Bastion
-- A Bastion is used to securely administer EC2 instances (using ssh or RDP. Bastions are called Jump Boxes in Australia).
+- A bastion host is used to administer EC2 instances securely (using SSH or RDP). Bastions are called "jump boxes" in Australia.
 - We cannot use a NAT Gateway as a Bastion host. 
 
 ### Direct Connect
 
-AWS Direct Connect is a cloud service solution that makes it easy to establish a dedicated network connection from your premises to AWS. Therefore, we can establish private connectivity between AWS and your datacenter, office, or colocation environment, which in many cases can reduce your network costs, increase bandwidth throughput and provide a more consistent network experience than Internet-based connections.
+AWS Direct Connect makes it easy to establish a dedicated network connection from your premises to AWS. This private connectivity between AWS and your data center, office, or colocation environment can reduce network costs, increase bandwidth, and provide a more consistent network experience than internet-based connections.
 
 ### VPC Endpoint
 
-An interface endpoint is an elastic network interface with a private IP address that serves as an entry point for traffic destined to a supported service.
+An interface endpoint is an elastic network interface with a private IP address that serves as an entry point for traffic destined for a supported service.
 
-A VPC endpoint enables you to privately connect your VPC to supported AWS services and VPC endpoint services powered by PrivateLink without requiring an internet gateway, NAT device, VPN connection or AWS Direct Connection. Instances in your VPC do not require public IP addresses to communicate with resources in the service. Traffic between your VPC and the other service does not have the Amazon network.
+A VPC endpoint lets you privately connect your VPC to supported AWS services and services powered by PrivateLink without an internet gateway, NAT device, VPN connection, or AWS Direct Connect. Instances in your VPC do not need public IP addresses to communicate with these services. Traffic between your VPC and the service remains on the Amazon network.
 
-Endpoints are virtual devices. They are horizontally scaled, redundant, and highly available VPC components that allow communication between instances in your VPC and services without imposing availability risks or bandwidth constrains on your network traffic. 
+Endpoints are virtual devices. They are horizontally scaled, redundant, and highly available VPC components that let instances communicate with services without adding availability risks or bandwidth constraints to network traffic.
 
-- There are two types: interface and gateway
-- Currently, gateway endpoints support S3 and DynamoDB
+- There are two types: interface and gateway.
+- Gateway endpoints currently support S3 and DynamoDB.
 
 ## Network Access Control Lists (ACL)
 
-This works like a security group for all(or any) subnets in your VPC. We can add allow/deny rules. The default VPC comes a default network ACL, and by default it allows all outbound and inbound traffic.
+Network ACLs work like security groups for one or more subnets in your VPC. We can add allow or deny rules. The default VPC includes a default network ACL that allows all inbound and outbound traffic.
 
-When creating a custom network ACLs, by default denies all inbound and outbound traffic until you add rules. Each subnet in your VPC must be associated with a network ACL. If you don't explicitly associate a subnet with a network ACL, the subnet is automatically associated with the default network ACL. 
+By default, a custom network ACL denies all inbound and outbound traffic until we add rules. Each subnet in a VPC must be associated with a network ACL. If we do not explicitly associate one, the subnet is automatically associated with the default network ACL.
 
-In order to block IP Addresses, we need to use ACLs, not security groups. 
+To block IP addresses, we need to use ACLs rather than security groups.
 
-- A network ACL can be associated to N subnets, but 1 subnet can only be associated to 1 ACL. 
-- Network ACLs contain a numbered list of rules that is evaluated in order, starting with the lowest numbered rule.
-- Network ACLs have separate inbound and outbound rules, and each rule can either allow or deny traffic.
-- Network ACLs are stateless; responses to allowed inbound traffic are subject to the rules for outbound traffic and vice versa. 
+- A network ACL can be associated with multiple subnets, but each subnet can be associated with only one ACL.
+- Network ACL rules are evaluated in order, starting with the lowest-numbered rule.
+- Network ACLs have separate inbound and outbound rules, and each rule can allow or deny traffic.
+- Network ACLs are stateless. Responses to allowed inbound traffic are subject to outbound rules, and vice versa.
 
 ## VPC Flow Logs
 
-Flow Logs is a feature that enables you to capture information about the IP traffic going to and from network interfaces in your VPC. Flow log data is stored using Amazon CloudWatch Logs. After you've created a flow log, you can view and retrieve its data in Amazon CloudWatch Logs. 
+VPC Flow Logs capture information about IP traffic to and from network interfaces in your VPC. The data is stored in Amazon CloudWatch Logs, where we can view and retrieve it.
 
-- There are three levels of abstraction: VPC, subnet and network access level. 
-- You cannot enable flow logs for VPCs that are peered with your VPC unless the peer VPC is in your account.
-- You cannot tag a flow log. 
-- After you've created a flow log, you cannot change its configuration; for example, you can't associate a different IAM role with the flow log.
-- Not ALL IP Traffic is monitored: internal traffic done by AWS mostly.
+- Flow Logs can be created at three levels: VPC, subnet, or network interface.
+- You cannot enable Flow Logs for a peered VPC unless the peer VPC is in your account.
+- You cannot tag a Flow Log.
+- After creating a Flow Log, you cannot change its configuration. For example, you cannot associate a different IAM role with it.
+- Not all IP traffic is monitored; most internal AWS traffic is excluded.
 
 # Scripting
 
-How to programatically build a whole architecture. AWS provides two ways: (1) using CloudFormation and (2) using Elastic Beanstalk.
+We can build an entire architecture programmatically. AWS provides two options: (1) CloudFormation and (2) Elastic Beanstalk.
 
-With Elastic Beanstalk, you can quickly deploy and manage applications in the AWS Cloud without worrying about the infrastructure that runs those applications. You simply upload your application, and Elastic Beanstalk automatically handles the details of capacity provisioning, load balancing, scaling and application health monitoring. 
+Elastic Beanstalk lets you quickly deploy and manage applications in the AWS Cloud without managing the underlying infrastructure. Upload your application, and Elastic Beanstalk handles capacity provisioning, load balancing, scaling, and application health monitoring.
 
 # SQS: Distributed Queue System
 
-It's a web service that gives you access to a message queue that can be used to store messages while waiting for a computer to process them. Amazon SQS is a distributed queue system that enables web service applications to quickly and reliably queue messages that one component in the application generates to be consumed by another component. A queue is a temporary repository for messages that are awaiting processing. 
+Amazon SQS is a web service that provides a message queue for storing messages while they wait to be processed. It lets application components reliably queue messages produced by one component for consumption by another. A queue is a temporary repository for messages awaiting processing.
 
-Using Amazon SQS, you can decouple the components of an application so they run independendly, easing message management between components. Any component of a distributed application can store messages in a fail-safe queue. Messages can obtain up to **256 KB** of text in any format. Any component can later retrieve the messages programmatically using the Amazon SQS API. 
+SQS decouples application components so they can run independently and simplifies message management. Any component in a distributed application can store messages in a durable queue. Messages can contain up to **256 KB** of text in any format, and any component can retrieve them through the Amazon SQS API.
 
-The queue acts as a buffer between the component producing and saving data, and the component receiving the data for processing. This means the queue resolves issues that arise if the producer is producing work faster than the consumer can process it, or if the producer or consumer are only intermittently connected to the network.
+The queue acts as a buffer between the component producing data and the component processing it. This helps when a producer generates work faster than a consumer can process it, or when either component is only intermittently connected to the network.
 
 Types of queues:
-- Standard (default): nearly-unlimited number of ttransactions per second. Guarantee that a message is delivered at least once (or more!). 
-- FIFO (first-in-first-out): delivery and exactly-once processing. The order in which messages are sent and received is stringly preserved. It supports message groups.
+- **Standard (default):** Supports a nearly unlimited number of transactions per second and guarantees that each message is delivered at least once.
+- **FIFO (first-in, first-out):** Preserves the order in which messages are sent and received and supports exactly-once processing. It also supports message groups.
 
-Messages can be kept in the queue from 1 min to 14 days, the default retention period is 4 days. If a consumer does not handle the message in a **Visiblity Time Out** window (the max value is 12 hours), the message will became available again to be available for another consumer.
+Messages can remain in a queue for one minute to 14 days; the default retention period is four days. If a consumer does not handle a message before the **visibility timeout** expires (up to 12 hours), the message becomes available to another consumer.
 
-SQS supports long polling as a way to retrieve messages when they are available rather than being short polling every some time. 
+SQS supports long polling, which retrieves messages when they are available instead of repeatedly using short polling.
 
 # SWF: Simple Work Flow Service
 
-SWF is a web service that makes it easy to coordinate work across distributed application components. SWF enables applications for a range of use cases, including media processing, web application back-ends, business process workflows, and analytics pipelines, to be designed as a coordination of tasks. A task is an invocation of various processing steps in an application which can be performed by executable code, web service calls, human actions, and scripts. 
+Amazon SWF is a web service for coordinating work across distributed application components. It supports use cases such as media processing, web application back ends, business workflows, and analytics pipelines. A workflow consists of tasks, which can be performed by executable code, web service calls, human actions, or scripts.
 
-- The retention period can last up to 1 year. 
-- SWF ensures that a task is assigned only once and is never duplicated. (SQS can end up with duplicated messages)
-- SWF keeps track of all the tasks and events in an application (this is not supported by SQS).
+- The retention period can be up to one year.
+- SWF ensures that a task is assigned only once and is not duplicated (SQS can deliver duplicate messages).
+- SWF tracks all tasks and events in an application; SQS does not.
 
-The main concepts:
-- Workflow Starters (triggers)
-- Deciders: control the flow of activity tasks in a workflow execution. If something has finished (or failed) in a workflow, a Decider decides what to do next.
-- Activity Workers: carry out the activity tasks.
-- Domain: collection of related workflows.
+The main concepts are:
+- **Workflow starters:** Triggers that initiate a workflow.
+- **Deciders:** Control the flow of activity tasks. When a task completes or fails, a decider determines what happens next.
+- **Activity workers:** Carry out activity tasks.
+- **Domain:** A collection of related workflows.
 
 # SNS: Simple Notification Service
 
-SNS is a web service that makes it easy to set up, operate, and send notifications from the cloud. It provides developers with a highly scalable, flexible, and cost-effective capability to publish messages from an application and immediately deliver them to subscribers or other applications. 
+Amazon SNS is a web service for sending notifications from the cloud. It provides a scalable, flexible, and cost-effective way to publish messages from an application and deliver them to subscribers or other applications.
 
-- Push notifications: for devices like Android, Apple, Windows, Fire OS, ...
-- It also supports notifications by SMS or email or SQS queue or any HTTP endpoint.
-- It prevents losing messages by storing all the messages across multiple availability zones. 
-- Inexpensive, pay-as-you-go model with no up-front costs.
+- **Push notifications:** For devices running Android, Apple, Windows, Fire OS, and other platforms.
+- Notifications can also be delivered by SMS, email, SQS queues, or HTTP endpoints.
+- Messages are stored across multiple Availability Zones to help prevent loss.
+- Uses an inexpensive, pay-as-you-go model with no upfront costs.
 
-SNS allows you to group multiple recipients using topics. A topic is an "access point" for allowing recipients to dynamically subscribe for identical copies of the same notification. One topic can support deliveries to multiple endpoints types: grouping the IOS messages, the Android, the SMS... When you publish once to a topic, SNS delivers appropriately formatted copies of your message to each subscriber. 
+SNS lets you group recipients using topics. A topic is an access point where recipients can subscribe to copies of the same notification. One topic can deliver messages to multiple endpoint types, such as iOS devices, Android devices, and SMS. When we publish to a topic, SNS sends an appropriately formatted copy to each subscriber.
 
 # Elastic Transcoder
 
-Media transcoder in the cloud: convert media files from their original source format in to different formats that will play on smartphones, tablets, PCs, etc. It provides transcoding presets for popular output formats, which means that you don't need to guess about which settings work best on particular devices. 
+Elastic Transcoder is a cloud-based media transcoding service. It converts media files from their original format into formats that play on smartphones, tablets, PCs, and other devices. It provides presets for popular output formats, so we don't have to guess which settings work best for each device.
 
-- Pay based on the minutes that you transcode and the resolution at which you transcode. 
-- How to use it: store media files in S3 -> trigger an action in lambda -> run elastic transcoder -> destination of output in s3.
+- Pay based on the number of minutes transcoded and the output resolution.
+- To use it, store media files in S3, trigger an action in Lambda, run Elastic Transcoder, and store the output in S3.
 
 # API Gateway
 
-API Gateway is a fully managed service that makes it easy for developers to publish, maintain, monitor and secure APIs at any scale. 
+API Gateway is a fully managed service for publishing, maintaining, monitoring, and securing APIs at any scale.
 
-- Expose HTTPS endpoints to define a RESTful API
-- Serverless-ly connect to services like Lambda & DynamoDB
-- Send each API endpoint to a different target
-- Run efficiently with low cost
-- Scale effortlessly: scale automatically along with your traffic
-- Track and control usage by API key
-- Throttle requests to prevent attacks
-- Connect to CloudWatch to log all requests for monitoring
-- Maintain multiple versions of your API
+- Expose HTTPS endpoints for a RESTful API.
+- Connect serverlessly to services such as Lambda and DynamoDB.
+- Route each API endpoint to a different target.
+- Operate efficiently at low cost.
+- Scale automatically with traffic.
+- Track and control usage with API keys.
+- Throttle requests to help prevent attacks.
+- Connect to CloudWatch to log requests for monitoring.
+- Maintain multiple API versions.
 
-We can enable API caching to cache your endpoint's response. With caching, we can reduce the number of calls made to your endpoint and also improve the latency of the requests to your API. When you enable caching for a stage, API Gateway caches from your endpoint for a specified time-to-live (TTL) period, in seconds. API Gateway then responds to the request by looking up the endpoint response from the cache instead of making a request to your endpoint. 
+We can enable API caching to reduce the number of calls to an endpoint and improve request latency. When caching is enabled for a stage, API Gateway caches endpoint responses for a specified time to live (TTL), in seconds. It then responds from the cache instead of calling the endpoint.
 
 ## Security
 
-- Cross Site Scripting
-In computing, the same-origin policy is an important concept in the web application security model. Under the policy, a web browser permits scripts contained in a first web page to access data in a second web page, but only if both web pages have the same origin. This will prevent cross-site scripting (XSS) attacks.
+- **Cross-site scripting (XSS):** The same-origin policy is an important part of the web application security model. It lets a browser's scripts access data from another page only when both pages have the same origin, helping prevent XSS attacks.
 
-- CORS
-CORS is one way the server at the other end (not the client code in the browser) can relax the same origin policy. Cross-origin resource sharing (CORS) is a mechanism that allows restricted resources (e.g. fonts) on a web page to be requested from another domain outside the domain from which the first resource was served. 
+- **CORS:** Cross-origin resource sharing lets a server relax the same-origin policy. It allows a web page to request restricted resources, such as fonts, from a domain other than the one that served the page.
 
 # Kinesis 101
 
-Amazon Kinesis is a platform on AWS to send your streaming data to. Kinesis makes it easy to load and analyze streaming data, and also providing the ability for you to build your own custom applications for your business needs. 
+Amazon Kinesis is an AWS platform for streaming data. It makes it easy to ingest and analyze streams and to build custom applications for business needs.
 
 There are three types:
 
 - Kinesis Streams:
 
-Producers (devices) sent the data into Kinesis streams where the data will be from 24 hours to 7 days. The data will store the data in shards. A shard is able to process 5 transactions per second for reads, up to a max total data read rate of 2MB per second and up to 1000 records per second for writes, up to a max total data write rate of 1MB per second (including partition keys). Then consumers (EC2) will analyse this data and produce the analysis in DynamoDB or S3 or EMR or Redshift. The capacity of your stream is the sum of the capacities of its shards. 
+Producers (such as devices) send data to Kinesis Streams, where it is retained for 24 hours to seven days. Data is stored in shards. A shard can process five read transactions per second, with a maximum read rate of 2 MB per second, and up to 1,000 write records per second, with a maximum write rate of 1 MB per second (including partition keys). Consumers (such as EC2 instances) analyze the data and can write results to DynamoDB, S3, EMR, or Redshift. A stream's capacity is the sum of the capacities of its shards.
 
 - Kinesis Firehose:
 
-Producers (devices) sent the data into Kinesis Firehose which will analyse the data directly using lambda to be stored in S3 or any other storage. Here, there is no data persistence.
+Producers (such as devices) send data to Kinesis Firehose, which can process it with Lambda and store it in S3 or another destination. Firehose does not provide data persistence.
 
 - Kinesis Analytics:
 
-This is a combination of Streams with Firehose. 
+This combines Streams with Firehose.
 
 # Cognito: Web Identity Federation
 
-Web Identity Federation lets you give your users access to AWS resources after they have successfully authenticated with a web-based identity provider like Amazon, Facebook, or Google. 
+Web Identity Federation lets users access AWS resources after they authenticate with a web-based identity provider such as Amazon, Facebook, or Google.
 
-- Sign-up and sign-in to your apps
-- Access for guest users
-- Acts as an Identity Broker between your application and Web ID providers, so you don't need to write any additional code
-- Syncrhonizes user data for multiple devices
-- Recommended for all mobile applications AWS services
+- Supports sign-up and sign-in for your applications.
+- Supports access for guest users.
+- Acts as an identity broker between your application and web identity providers, so you don't need to write additional code.
+- Synchronizes user data across multiple devices.
+- Recommended for mobile applications that use AWS services.
 
-Cognito brokers between the app and Facebook or Google to provide temporary credentials which map to an IAM role allowing access to the required resources. No need for the application to embed or store AWS crendentials locally on the device and it gives users a seamless experience across all mobile devices. 
+Cognito brokers authentication between the application and Facebook or Google, then provides temporary credentials mapped to an IAM role. The application does not need to embed or store AWS credentials on the device, and users get a seamless experience across their mobile devices.
 
-**User Pools** are user directories used to manage sign-up and sign-in functionality for mobile and web applications. Users can sign-in directly to the User Pool, or using Facebook, Amazon, or Google. Cognito acts as an Identity Broker between the identity provider and AWS. Successful authentication generates a JSON Web Token. 
+**User Pools** are directories that manage sign-up and sign-in for mobile and web applications. Users can sign in directly or through Facebook, Amazon, or Google. Cognito acts as an identity broker between the identity provider and AWS. Successful authentication generates a JSON Web Token.
 
-**Identity Pools** provides temprary AWS credentials to access AWS services like S3 or DynamoDB.
+**Identity Pools** provide temporary AWS credentials for accessing services such as S3 or DynamoDB.
 
 ## Synchronisation
 
-Cognito tracks the association between user identity and the various different devices they sign-in from. In order to provide a seamless user experience for your application, Cognito uses Push Synchronization to push updates and synchronize user data across multiple devices. Cognito uses SNS is to send a notification to all the devices associated with a given user identity whenever data stored in the cloud changes.
+Cognito tracks the association between a user identity and the devices they sign in from. To provide a seamless user experience, it uses Push Synchronization to update and synchronize user data across devices. Cognito uses SNS to notify all devices associated with a user identity whenever cloud data changes.
 
 # Lambda
 
-AWS Lambda is a compute service where you can upload your code and create a Lambda function. AWS Lambda takes care of provisioning and managing the servers that you use to run the code. You don't have tow orry about operting systems, patching, scaling, etc. Lambda scales **out** automatically. Supported languages: Node.js, Java, Python, C#, Go and Powershell. The AWS X-Ray service is used to troubleshot issues with lambda functions.
+AWS Lambda is a compute service where you upload code and create a Lambda function. Lambda provisions and manages the servers that run your code, so you don't have to worry about operating systems, patching, or scaling. Lambda scales **out** automatically. Supported languages include Node.js, Java, Python, C#, Go, and PowerShell. AWS X-Ray can help troubleshoot Lambda functions.
 
-The exact ratio of cores to memory has varied over time for Lambda instances, however Lambda like EC2 and ECS supports hyper-threading on one or more virtual CPUs (if your code supports hyper-threading).
+The ratio of cores to memory has changed over time for Lambda instances. Like EC2 and ECS, Lambda supports hyper-threading on one or more virtual CPUs when your code can use it.
 
-How lambda is triggered:
-- As an event-driven in responde to events. These events could be changes to data in S3 bucket or an Amazon DynamoDB table.
-- As a compute service to run your code in response to HTTP requests using Amazon API gateway or API calls made using AWS SDKs. 
+Lambda can be triggered in two ways:
+- **Event-driven:** In response to events, such as changes to data in an S3 bucket or a DynamoDB table.
+- **On demand:** In response to HTTP requests through API Gateway or API calls made with AWS SDKs.
 
-One lambda function can trigger other lambda functions.
+One Lambda function can trigger other Lambda functions.
 
 ## Pricing
 
-By number of requests: first 1 million requests are free. Then $0.20 per 1 million requests thereafter.
-By duration which is calculated from the time your code begins executing until it returns or otherwise terminates, rounded up to the nearest 100ms. The price depends on the amount of memory you allocate to your function. You are charged $0.00001667 for every GB-second used.
+**By number of requests:** The first one million requests are free. After that, the cost is $0.20 per one million requests.
+
+**By duration:** Calculated from when your code starts executing until it returns or otherwise terminates, rounded up to the nearest 100 ms. The price depends on the memory allocated to your function. You are charged $0.00001667 for each GB-second used.

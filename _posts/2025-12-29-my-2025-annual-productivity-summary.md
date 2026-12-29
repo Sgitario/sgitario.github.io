@@ -5,7 +5,7 @@ date: 2025-12-29
 tags: [ Productivity, AI, Running, Personal ]
 ---
 
-It's almost end of year, so perfect time to take a moment to reflect on the year's achievements across three dimensions that I believe are deeply interconnected: my professional work, my sport milestones, and a little of my personal life. This year has been transformative in many ways, and I'm excited to share what I've learned and accomplished.
+It's almost the end of the year, so it's a perfect time to reflect on my achievements across three interconnected areas: my professional work, athletic milestones, and personal life. This year has been transformative in many ways, and I'm excited to share what I've learned and accomplished.
 
 # Professional Highlights
 
@@ -15,7 +15,7 @@ In 2025, I made 1,383 contributions across 34 public repositories, including sig
 
 What I'm particularly proud of is my leadership within the team. In 2025, I doubled the contribution count of the second-highest contributor on my team, and I also led in code reviews, helping to maintain our codebase's quality and mentoring teammates through thoughtful feedback.
 
-Looking at the evolution from 2023 to 2025, I've transitioned from being a heavy contributor to large open-source projects like Quarkus to focusing more on specialized tools and internal systems that have multiplied the productivity of our entire team.
+Looking at my progress from 2023 to 2025, I've shifted from contributing heavily to large open-source projects like Quarkus to focusing on specialized tools and internal systems that have multiplied our team's productivity.
 
 ## Key Focus Areas
 
@@ -26,7 +26,7 @@ This year, I've deeply explored how AI can enhance developer productivity. I pri
 - **Smart Search**: Finding solutions, documentation, and code patterns faster than traditional search methods
 - **Repetitive Tasks**: Automating boilerplate code generation and routine modifications
 
-However, I've developed a nuanced perspective on AI-assisted coding. While AI code generation is an excellent tool/service, I also wanted to note and warn about a critical limitation: when the optimal solution requires creativity or novel thinking, AI agents fall short unless you explicitly provide the creative direction. The AI excels at execution but struggles with innovation.
+However, I've developed a nuanced perspective on AI-assisted coding. AI code generation is an excellent tool, but it has a critical limitation: when the optimal solution requires creativity or novel thinking, AI agents fall short unless you provide the creative direction. AI excels at execution but struggles with innovation.
 
 I'm also concerned about the impact on junior developers. In my view, relying too heavily on AI-generated code at the beginning of one's career is extremely dangerous. Junior developers won't learn productively if they don't struggle through problems, make mistakes, and understand the "why" behind solutions. 
 
@@ -52,7 +52,7 @@ The third pillar of my work has been modernizing our technology stack to leverag
 
 # Running and Athletic Achievements
 
-You might wonder why I'm including an athletic section in a productivity summary. The answer is simple: I do think this is deeply related to and directly impacts my professional performance. Some of my best technical insights and solutions have emerged during easy runs when my mind is relaxed and wandering freely. Running isn't just exercise—it's a form of active meditation that unlocks creative problem-solving.
+You might wonder why I'm including an athletic section in a productivity summary. The answer is simple: I believe it is deeply connected to—and directly affects—my professional performance. Some of my best technical insights have emerged during easy runs, when my mind is relaxed and free to wander. Running isn't just exercise; it's a form of active meditation that unlocks creative problem-solving.
 
 This year, I ran a ton! Here's my Garmin summary for 2025:
 
@@ -78,9 +78,9 @@ I set a new personal record at the Barcelona Half Marathon with a time of 1 hour
 
 ![Barcelona Half Marathon 2025]({{ site.url }}{{ site.baseurl }}/images/barcelona-half-marathon-2025.jpg)
 
-## Sub 20 min in a 5 km race
+## Sub-20 Minutes in a 5K Race
 
-I set a new personal record in a 5 km race with a time of 20 minutes. 
+I set a new personal record in a 5K race with a time of 20 minutes.
 
 ## Running in Dream Destinations
 
@@ -96,7 +96,7 @@ Tokyo:
 
 # Personal Milestones
 
-Beyond work and running, 2025 brought incredible personal experiences:
+Beyond work and running, 2025 brought some incredible personal experiences:
 
 ## Three Weeks in Japan
 
@@ -121,4 +121,3 @@ Looking back at 2025, I see a year of balanced growth across all dimensions of m
 The interconnection between these three areas—work, athletics, and personal life—isn't coincidental. They reinforce each other. Physical fitness gives me the energy and mental clarity for deep technical work. Personal experiences and family time provide motivation and perspective. Professional challenges teach discipline and problem-solving skills that apply everywhere else.
 
 Thank you for reading, and here's to making 2026 even better!
-

@@ -5,32 +5,32 @@ date: 2019-12-09
 tags: [ Spring, RSocket ]
 ---
 
-Recently, I found out [RSocket](http://rsocket.io/) messaging framework and what surprise me the most is that it was already being used by many many well known companies like Netflix, Facebook or Pivotal. Let's explore what is RSocket and what problem is addressing.
+Recently, I discovered the [RSocket](http://rsocket.io/) messaging framework. I was surprised that it was already being used by many well-known companies, including Netflix, Facebook, and Pivotal. Let's explore what RSocket is and what problem it addresses.
 
 ## Introduction
 
-RSocket is an high performance messaging framework that introduces a **binary** protocol to provide Reactive Streams among applications. It uses websockets over low level connections and send/receive binary data:
+RSocket is a high-performance messaging framework that uses a **binary** protocol to provide Reactive Streams between applications. It can run over transports such as TCP or WebSocket and sends and receives binary data:
 
 ![Layers of OSI Model]({{ site.url }}{{ site.baseurl }}/images/rsocket-network-layers-1.png)
 
-Looking at the above picture extracted from [here](https://www.geeksforgeeks.org/layers-of-osi-model/), RSocket works over the Transport Layer (TCP or UDP among others), not **HTTP** which works on the Application Layer. This is a huge difference that we need to take into account, but let's revisit this later on.
+As shown in the diagram from [this source](https://www.geeksforgeeks.org/layers-of-osi-model/), RSocket works over the transport layer, while **HTTP** works at the application layer. This is an important difference that we'll revisit later.
 
-What about the implementations? RSocket has many implementations for lot of languages like Java, JS or .NET.
+RSocket has implementations for many languages, including Java, JavaScript, and .NET.
 
 ### Interaction Models
 
-RSocket provides multiplex communication with 4 interaction models. This means that we'll have a single connection where we can make multiple requests with.
+RSocket supports multiplexed communication through four interaction models. This means we can make multiple requests over a single connection.
 
-- Request Response (IN <-> OUT): The typical communication pattern where we send a request and wait until receive the response.
-- Request Stream (IN <-> OUT,OUT,OUT, ...): We send a request and asynchronously receive responses one by one.
-- Request Channel (IN,IN,IN,... <-> OUT,OUT,OUT,...): Duplex connection which means that the server can send out messages to the requester. The requester can send out multiple requests as well.
-- Request and Forget: (IN -): Send a request and don't wait for the server to reply.
+- **Request-response** (`IN <-> OUT`): Send a request and wait for a response.
+- **Request-stream** (`IN <-> OUT, OUT, OUT, ...`): Send a request and receive a stream of responses asynchronously.
+- **Request-channel** (`IN, IN, IN, ... <-> OUT, OUT, OUT, ...`): Use a bidirectional connection where both the server and requester can send multiple messages.
+- **Fire-and-forget** (`IN ->`): Send a request without waiting for a response.
 
 ### More Features
 
 - Message format
 
-Basically, each request contains the frame (message type); data; and metadata (information about the reouing, security, tracing, etc). However, internally this is a lot of more complicated, so in order to get a better understanding about this, go to [its documentation](http://rsocket.io/docs/Protocol#data-and-metadata) which is very well documented.
+Each request contains a frame (the message type), data, and metadata (such as routing, security, and tracing information). The protocol is more complex internally; see the well-documented [specification](http://rsocket.io/docs/Protocol#data-and-metadata) for more details.
 
 - Session resumption
 
@@ -38,19 +38,19 @@ RSocket is able to resume a session after connection failures.
 
 - Backpressure per stream
 
-The requester can specify the amount of data that can handle and won't receive more until it notifies the server that is ready to process more.
+The requester can specify how much data it can handle. It will not receive more until it notifies the server that it is ready to process additional data.
 
 - Leasing
 
-This is similar to the backpressure but on the server side only. If the server detects that there is some queuing on the requester side, it will reduce the rate of the requests on it. The requester does not need to have any knowledge to this.
+This is similar to backpressure, but it is controlled by the server. If the server detects queuing on the requester side, it can reduce the request rate. The requester does not need to know about this mechanism.
 
 - [Fragmentation and reassembly](https://github.com/rsocket/rsocket/blob/master/Protocol.md#fragmentation-and-reassembly)
 
-We're missing out a few network layers, so what about sending large amound of data? The RSocket supports it as well by fragmenting the request in smaller objects. This is also transparent to us.
+Because RSocket operates below some network layers, what happens when we need to send a large amount of data? RSocket supports fragmentation, splitting a request into smaller pieces. This process is transparent to us.
 
 ## Using RSocket without Spring
 
-In order to understand how RSocket works is a good practice to see how to setup a server/client example from scratch. So, let's avoid using Spring for now and start from the basics. For this, I recommend to follow [this tutorial](https://www.baeldung.com/rsocket) from Baeldung. However, basically this is about to:
+To understand how RSocket works, it's useful to set up a server and client from scratch. Let's avoid Spring for now and start with the basics. I recommend following [this Baeldung tutorial](https://www.baeldung.com/rsocket). In brief, the steps are:
 
 ### Server
 
@@ -64,7 +64,7 @@ In order to understand how RSocket works is a good practice to see how to setup 
 </dependency>
 ```
 
-We'll be using Netty transport over TCP.
+We'll use the Netty transport over TCP.
 
 2.- Create the server application:
 
@@ -107,9 +107,9 @@ public class ServerApp {
 }
 ```
 
-As we can see in the *acceptor()* method, we're only implementing the request and response interaction model. If we are interested in implementing them all, have a look into the *AbstractRSocket* class.
+As shown in the *acceptor()* method, we're implementing only the request-response interaction model. To implement the others, see the *AbstractRSocket* class.
 
-After running our application, we're now accepting TCP connections using the 8091 port.
+After we run the application, it accepts TCP connections on port 8091.
 
 3.- Create the client application:
 
@@ -126,7 +126,7 @@ public class ClientApp {
 }
 ```
 
-When we run the client application, we should see that the server gets the message in the output:
+When we run the client application, the server should log the message:
 
 ```plain
 12:31:32.498 [reactor-tcp-nio-2] DEBUG io.rsocket.FrameLogger - sending -> 
@@ -141,13 +141,13 @@ Data:
 +--------+-------------------------------------------------+----------------+
 ```
 
-Great, so we have our first running application using the request-response interaction model.
+Great! We now have an application using the request-response interaction model.
 
 ## Using RSocket with Spring
 
-Spring supports [Reactive Streams](https://docs.spring.io/spring-framework/docs/5.0.0.M1/spring-framework-reference/html/web-reactive.html) from Spring Framework 5.0, therefore using RSocket is only about to configure our Spring application properly.
+Spring has supported [Reactive Streams](https://docs.spring.io/spring-framework/docs/5.0.0.M1/spring-framework-reference/html/web-reactive.html) since Spring Framework 5.0. To use RSocket, we just need to configure our Spring application properly.
 
-1.- Add the Spring Boot RSocket starter dependency in the *pom.xml*:
+1. Add the Spring Boot RSocket starter dependency to *pom.xml*:
 
 ```xml
 <dependency>
@@ -157,15 +157,15 @@ Spring supports [Reactive Streams](https://docs.spring.io/spring-framework/docs/
 </dependency>
 ```
 
-2.- Add the RSocket server configuration using the *application.properties*:
+2. Configure the RSocket server in *application.properties*:
 
 ```properties
 spring.rsocket.server.port=8091
 ```
 
-Spring will autoconfigure the server for us. See the full list of parameters [here](https://docs.spring.io/spring-boot/docs/2.2.0.M2/reference/html/appendix.html#rsocket-properties).
+Spring will auto-configure the server for us. See the full list of properties [here](https://docs.spring.io/spring-boot/docs/2.2.0.M2/reference/html/appendix.html#rsocket-properties).
 
-3.- Add the controller:
+3. Add the controller:
 
 ```java
 @Controller
@@ -185,13 +185,13 @@ public class ServerApp {
 }
 ```
 
-This is purely Spring and implement a request and response message pattern. Note the annotation *@MessageMapping* which allows to write reactive controllers in Spring. 
+This is a Spring controller that implements the request-response messaging pattern. The *@MessageMapping* annotation lets us write reactive controllers in Spring.
 
-After running the server application, our RSocket server will start up accordingly.
+After we run the server application, the RSocket server starts.
 
-4.- Let's configure the client to use our Spring RSocket server:
+4. Configure the client to use our Spring RSocket server:
 
-For doing this, we'll create a REST application that internally uses a RSocket client:
+To do this, we'll create a REST application that uses an RSocket client internally:
 
 ```java
 @RestController
@@ -206,7 +206,7 @@ public class RestEchoController {
 }
 ```
 
-Where the *RSocketRequester.java* is configured as:
+Configure *RSocketRequester.java* as follows:
 
 ```java
 @Configuration
@@ -227,9 +227,9 @@ public class ClientConfiguration {
 }
 ```
 
-And that's all! We have a RSocket server using Spring Webflux and a REST application that internally calls to our RSocket server.
+And that's all! We have an RSocket server using Spring WebFlux and a REST application that calls it internally.
 
-Our application is using the request and response message pattern, let's see how to implement the rest:
+Our application uses the request-response messaging pattern. Let's implement the others:
 
 - Fire And Forget:
 
@@ -290,10 +290,10 @@ public class RestEchoController {
 
 ## Conclusions
 
-We have introduced a bit of RSocket main features and also how easy is to implement the message patterns using Spring.
+We've introduced some of RSocket's main features and shown how easy it is to implement its messaging patterns with Spring.
 
-While writing the post, I asked myself what is different between RSocket and [gRPC](https://sgitario.github.io/grpc-getting-started-for-java-developers/) since both are appearently trying to solve the same problem: allowing duplex connections in and out. However, internally the way of solving this problem is radically different. gRPC is using the new features from HTTP/2 (Application Network) using a Protobuf contract to connect applications whereas RSocket is using the Transport Network. It might sound arbitrary but the implication to use one or another is huge and everything must be taken into account.
+While writing this post, I asked myself how RSocket differs from [gRPC](https://sgitario.github.io/grpc-getting-started-for-java-developers/), since both appear to solve the same problem: enabling bidirectional communication. However, they solve it in very different ways. gRPC uses HTTP/2 and a Protocol Buffers contract to connect applications, while RSocket can operate over transports such as TCP or WebSocket. This distinction has significant implications, so we need to consider our requirements carefully.
 
-Morever, what about Integration Testing and Security? Please, watch out [this video](https://www.youtube.com/watch?v=iSSrZoGtoSE) from Spring to address this issue. At the moment, testing and security need to improve yet but Spring and the rest of community are progressing on it.
+What about integration testing and security? See [this video](https://www.youtube.com/watch?v=iSSrZoGtoSE) from Spring for more information. Testing and security still need improvement, but Spring and the wider community are making progress.
 
-Please, checkout the source code from [my Github account](https://github.com/Sgitario/rsocket_tutorial). However, I rather recommend [the Spring Flights RSocket source code](https://github.com/bclozel/spring-flights) which contains integration tests and security.
+Check out the source code in [my GitHub repository](https://github.com/Sgitario/rsocket_tutorial). I also recommend [the Spring Flights RSocket project](https://github.com/bclozel/spring-flights), which includes integration tests and security.

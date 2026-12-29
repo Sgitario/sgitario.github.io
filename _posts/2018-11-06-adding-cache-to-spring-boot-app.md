@@ -5,15 +5,15 @@ date: 2018-11-06
 tags: [ Spring ]
 ---
 
-There are lot of tutorials about how to enable Cache in your Spring Boot application. These a couple of examples:
+There are many tutorials about enabling caching in a Spring Boot application. Here are a couple of examples:
 - [Spring Docs](https://docs.spring.io/spring/docs/current/spring-framework-reference/integration.html#cache)
 - [Baeldung](https://www.baeldung.com/spring-cache-tutorial)
 
-However, I wanted to bring here all the information that was useful to me and also adding an approach to enable/disable the cache by configuration. 
+I wanted to collect the information that was useful to me and show how to enable or disable caching through configuration.
 
 # Dependencies
 
-Add [the Spring Boot Cache dependency](https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-cache) in the pom.xml:
+Add the [Spring Boot Cache dependency](https://mvnrepository.com/artifact/org.springframework.boot/spring-boot-starter-cache) to `pom.xml`:
 ```xml
 <dependency>
    <groupId>org.springframework.boot</groupId>
@@ -24,7 +24,7 @@ Add [the Spring Boot Cache dependency](https://mvnrepository.com/artifact/org.sp
 
 # Configuration
 
-Let's configure now the cache configuration as:
+Now let's configure the cache:
 
 ```java
 @Configuration
@@ -52,30 +52,30 @@ public class CacheConfiguration {
     }
 }
 ```
-Note the *@EnableCaching* annotation will make our Spring application listen the *@Cacheable* annotations. 
-Also, see we're using the very simple cache ConcurrentMapCacheManager as Cache Manager. In case we want to use EhCache or Hazelcast, we would only need to change the CacheManager implementation bean here.
+The *@EnableCaching* annotation enables Spring's caching support, including *@Cacheable*.
+We use a simple `ConcurrentMapCacheManager`. To use Ehcache or Hazelcast, we only need to replace the `CacheManager` bean.
 
-This configuration provides the next benefits:
+This configuration provides the following benefits:
 - Enable/Disable Cache by Configuration
 
-This configuration will make the cache be enabled if and only if a property "spring.cache.names" exists in the app configuration. Something like:
+The cache is enabled only when the `spring.cache.names` property is present in the application configuration, for example:
 
-```
+``` properties
 spring.cache.names=cache1,cache2,cache3
 ```
 
-This is equivalent to use the Spring native as:
-```
+We can achieve the same result with Spring's built-in configuration:
+``` properties
 spring.cache.type=none
 ```
 
-- Evict All Cache every X seconds
+- Evict All Cache Entries Every X Seconds
 
-Some cache vendors bring this feature by nature. However, this is a general approach for any cache vendor.
+Some cache providers offer this feature out of the box. However, this approach works with any cache provider.
 
-We'll register a scheduled action to evict all the cache entries by setting the property "spring.cache.autoexpiry" to true. By default, the evict of all the cache is run every 500 seconds. We can customize another value using the field "spring.cache.expire.delay":
+We'll schedule cache eviction when the `spring.cache.autoexpiry` property is set to `true`. By default, all entries are evicted every 500 seconds. We can change the interval with the `spring.cache.expire.delay` property:
 
-```
+``` properties
 spring.cache.expire.delay=750000
 spring.cache.autoexpiry=true
 ```
@@ -95,14 +95,14 @@ public class MyServiceImpl implements MyService {
 }
 ```
 
-Note the key cache is how the cache needs to be structured in a better efficient way.
+The `key` attribute defines how cache entries are keyed for efficient lookup.
 
-**If we're using Jersey, we cannot use the @Cacheable annotation in the Controllers since these are not managed within the bean context.**
+**When using Jersey, we cannot use the *@Cacheable* annotation on controllers because Jersey does not manage them in Spring's bean context.**
 
-So this annotation can be only used in beans annotated with *@Service*, *@Component*, etc.
+This annotation can be used only on beans annotated with *@Service*, *@Component*, and similar annotations.
 
-Configuration the application as:
-```
+Configure the application as follows:
+``` properties
 spring.cache.expire.delay=500000
 spring.cache.autoexpiry=true
 spring.cache.names=languages
@@ -110,7 +110,7 @@ spring.cache.names=languages
 **And that's it!**
 
 # Metrics
-We can see the cache sizes via the metrics actuator. For example: "http://myapp/metrics" returns:
+We can view cache sizes through the metrics actuator. For example, `http://myapp/metrics` returns:
 
 ```json
 {

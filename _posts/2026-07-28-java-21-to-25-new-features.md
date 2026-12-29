@@ -5,13 +5,13 @@ date: 2026-07-28
 tags: [ Java ]
 ---
 
-After looking into [the jump from Java 16 to 21](https://sgitario.github.io/java-16-to-21-new-features/), let's continue with the next LTS: [Java 25](https://openjdk.org/projects/jdk/25/). Same idea as the previous post — big features you get when moving from Java 21 to Java 25, with a bit of runtime context too.
+After reviewing [the jump from Java 16 to 21](https://sgitario.github.io/java-16-to-21-new-features/), let's continue with the next LTS release: [Java 25](https://openjdk.org/projects/jdk/25/). As in the previous post, we'll cover the major features introduced between Java 21 and Java 25, along with some runtime context.
 
 ## [JEP 456: Unnamed Variables & Patterns](https://openjdk.org/jeps/456)
 
-This is a small change that improves readability a lot. When a variable must be declared but is never used, we can now name it `_`.
+This small change can improve readability. When a variable must be declared but is never used, we can name it `_`.
 
-Before, unused variables were noisy:
+Previously, unused variables could make the code noisy:
 
 ```java
 int count = 0;
@@ -30,7 +30,7 @@ if (obj instanceof Point p) {
 }
 ```
 
-Now, we can simply write:
+Now we can write:
 
 ```java
 int count = 0;
@@ -49,7 +49,7 @@ if (obj instanceof Point(_)) {
 }
 ```
 
-It also works nicely with record patterns when you only care about some components:
+This also works well with record patterns when we care about only some components:
 
 ```java
 if (obj instanceof Point(_, int y)) {
@@ -59,9 +59,9 @@ if (obj instanceof Point(_, int y)) {
 
 ## [JEP 454: Foreign Function & Memory API](https://openjdk.org/jeps/454)
 
-The Foreign Function & Memory API is finally out of preview/incubator territory (finalized in Java 22).
+The Foreign Function & Memory API is now out of preview and incubator status; it was finalized in Java 22.
 
-Before, interoperating with native code usually meant JNI boilerplate, or unsafe off-heap tricks. Now we can allocate off-heap memory and call native functions with a much safer Java API.
+Previously, interoperating with native code usually meant JNI boilerplate or unsafe off-heap techniques. Now we can allocate off-heap memory and call native functions through a safer Java API.
 
 Example allocating and writing off-heap memory:
 
@@ -91,15 +91,15 @@ try (Arena arena = Arena.ofConfined()) {
 }
 ```
 
-This is one of those features that frameworks will use heavily, but it is also useful when you need precise native interop without drowning in JNI.
+Frameworks will likely use this feature extensively, but it is also useful when you need precise native interop without writing extensive JNI code.
 
 ## [JEP 485: Stream Gatherers](https://openjdk.org/jeps/485)
 
-Collectors were always the extensible *terminal* operation. Gatherers bring the same idea to *intermediate* operations.
+Collectors provide extensible *terminal* operations. Gatherers bring the same idea to *intermediate* operations.
 
-Before, some transformations were awkward with the fixed Stream API. For example, grouping elements into fixed-size windows meant manual loops or custom collectors that felt unnatural as intermediate steps.
+Previously, some transformations were awkward with the fixed Stream API. For example, grouping elements into fixed-size windows required manual loops or custom collectors that felt unnatural as intermediate operations.
 
-Now, we can do simply:
+Now we can write:
 
 ```java
 List<List<Integer>> windows =
@@ -109,7 +109,7 @@ List<List<Integer>> windows =
 // [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
 ```
 
-Sliding windows:
+For sliding windows:
 
 ```java
 List<List<Integer>> sliding =
@@ -119,13 +119,13 @@ List<List<Integer>> sliding =
 // [[1, 2], [2, 3], [3, 4], [4, 5]]
 ```
 
-There are built-in gatherers like `fold`, `scan`, `windowFixed`, and `windowSliding`, and you can also implement custom ones when needed.
+Built-in gatherers include `fold`, `scan`, `windowFixed`, and `windowSliding`. We can also implement custom gatherers.
 
 ## [JEP 513: Flexible Constructor Bodies](https://openjdk.org/jeps/513)
 
-For years, the first statement in a constructor had to be `super(...)` or `this(...)`. That often forced awkward validation after expensive superclass construction.
+For years, the first statement in a constructor had to be `super(...)` or `this(...)`. This often forced us to perform validation after an expensive superclass constructor.
 
-Before:
+Previously:
 
 ```java
 class Employee extends Person {
@@ -141,7 +141,7 @@ class Employee extends Person {
 }
 ```
 
-Now, we can validate (and even initialize fields) before calling `super`:
+Now we can validate and even initialize fields before calling `super`:
 
 ```java
 class Employee extends Person {
@@ -157,13 +157,13 @@ class Employee extends Person {
 }
 ```
 
-I really like this one — constructors finally read in the order we usually think about them.
+I really like this feature: constructors can now read in the order we naturally think about them.
 
 ## [JEP 511: Module Import Declarations](https://openjdk.org/jeps/511)
 
-Tired of importing half of `java.util` and friends at the top of every file?
+Tired of importing many `java.util` classes at the top of every file?
 
-Before:
+Previously:
 
 ```java
 import java.util.Map;
@@ -178,7 +178,7 @@ Map<String, String> m =
                   Function.identity()));
 ```
 
-Now, we can import a whole module:
+Now we can import an entire module:
 
 ```java
 import module java.base;
@@ -190,13 +190,13 @@ Map<String, String> m =
                   Function.identity()));
 ```
 
-`import module java.base;` pulls in the exported packages from that module on demand. If names collide (`Date`, `List`, ...), resolve them with a regular single-type import as usual.
+`import module java.base;` makes the module's exported packages available on demand. If names conflict (such as `Date` or `List`), resolve them with a regular single-type import.
 
 ## [JEP 512: Compact Source Files and Instance Main Methods](https://openjdk.org/jeps/512)
 
-Java gets a much nicer on-ramp for small programs.
+Java now offers a simpler starting point for small programs.
 
-Before, even Hello World needed ceremony:
+Previously, even a Hello World program required some boilerplate:
 
 ```java
 public class HelloWorld {
@@ -206,7 +206,7 @@ public class HelloWorld {
 }
 ```
 
-Now, we can simply write:
+Now we can simply write:
 
 ```java
 void main() {
@@ -214,7 +214,7 @@ void main() {
 }
 ```
 
-Or keep an explicit class with a simpler `main`:
+Or keep an explicit class with a simpler `main` method:
 
 ```java
 class HelloWorld {
@@ -224,13 +224,13 @@ class HelloWorld {
 }
 ```
 
-Compact source files also auto-import useful APIs from `java.base`, which makes prototyping feel much lighter.
+Compact source files also automatically import useful APIs from `java.base`, making prototyping simpler.
 
 ## [JEP 506: Scoped Values](https://openjdk.org/jeps/506)
 
-Scoped values are the modern alternative to many `ThreadLocal` use cases, especially with virtual threads.
+Scoped values are a modern alternative to many `ThreadLocal` use cases, especially when using virtual threads.
 
-Before, sharing immutable-ish context per request often looked like:
+Previously, sharing mostly immutable context per request often looked like this:
 
 ```java
 static final ThreadLocal<String> USER = new ThreadLocal<>();
@@ -249,7 +249,7 @@ static void process() {
 }
 ```
 
-Now, with scoped values:
+With scoped values:
 
 ```java
 static final ScopedValue<String> USER = ScopedValue.newInstance();
@@ -263,15 +263,15 @@ static void process() {
 }
 ```
 
-The binding is immutable for the dynamic scope of the call, cleaned up automatically, and works well together with structured concurrency and virtual threads.
+The binding is immutable for the call's dynamic scope and is cleaned up automatically. Scoped values also work well with structured concurrency and virtual threads.
 
 ## [JEP 505: Structured Concurrency (Fifth Preview)](https://openjdk.org/jeps/505)
 
-| This is on preview, so to use it, you need to supply the `--enable-preview` when running Java.
+> This is a preview feature. To use it, pass `--enable-preview` when running Java.
 
-Structured concurrency is still evolving, but the idea is important: treat related concurrent tasks as a single unit of work.
+Structured concurrency is still evolving, but the core idea is useful: treat related concurrent tasks as a single unit of work.
 
-Before, fan-out / fan-in with executors was easy to get wrong around cancellation and error handling:
+Previously, it was easy to mishandle cancellation and errors when using executors for fan-out/fan-in:
 
 ```java
 Future<String> user = executor.submit(() -> findUser());
@@ -279,7 +279,7 @@ Future<Integer> order = executor.submit(() -> fetchOrder());
 String result = user.get() + ":" + order.get();
 ```
 
-With structured concurrency, child tasks live inside a clear scope:
+With structured concurrency, child tasks run within a clearly defined scope:
 
 ```java
 try (var scope = StructuredTaskScope.open()) {
@@ -292,26 +292,26 @@ try (var scope = StructuredTaskScope.open()) {
 }
 ```
 
-API details may still move while it remains in preview, but the programming model is the one to watch next to virtual threads and scoped values.
+The API may change while it remains in preview, but this programming model is worth watching alongside virtual threads and scoped values.
 
 ## Runtime and JVM highlights
 
 ### [JEP 491: Synchronize Virtual Threads without Pinning](https://openjdk.org/jeps/491)
 
-In Java 24, virtual threads that block inside `synchronized` no longer pin their carrier platform thread in the common case. That removes one of the biggest practical footguns when adopting virtual threads in existing codebases that still use intrinsic locks.
+In Java 24, virtual threads blocked inside `synchronized` no longer pin their carrier platform thread in most cases. This removes one of the biggest practical pitfalls when adopting virtual threads in codebases that still use intrinsic locks.
 
 ### [JEP 519: Compact Object Headers](https://openjdk.org/jeps/519)
 
-Object headers get smaller, which can reduce heap usage noticeably (often in the 10–20% range depending on the workload) and ease GC pressure. Enable it when available on your build/platform:
+Object headers become smaller, which can noticeably reduce heap usage (often by 10–20%, depending on the workload) and reduce GC pressure. Enable this feature when it's available for your build and platform:
 
-```
+``` plain
 -XX:+UseCompactObjectHeaders
 ```
 
 ### [JEP 521: Generational Shenandoah](https://openjdk.org/jeps/521)
 
-Shenandoah also gets a generational mode as a final feature in Java 25, improving throughput for many allocation-heavy workloads while keeping short pauses.
+Shenandoah also gains a generational mode as a final feature in Java 25. It improves throughput for many allocation-heavy workloads while maintaining short pauses.
 
-```
+``` plain
 -XX:+UseShenandoahGC -XX:ShenandoahGCMode=generational
 ```

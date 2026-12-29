@@ -5,19 +5,16 @@ date: 2019-03-20
 tags: [ Netflix, Machine Learning ]
 ---
 
-When building machine learning models to work over different areas, data scientists usually need to deal with these two situations: 
-- How can I deploy my model and see results? 
-- Will my model affect the rest somehow?
+When building machine-learning models for different domains, data scientists usually face two questions:
+- How can I deploy my model and see the results?
+- Will my model affect the rest of the system?
 
-Mainly, these two questions are about infrastracture and collaboration, which requires devops engineers to efficiently solve it. So, we have now two roles here where a data scientist should focus on:
-1.- Write a model for a paradigm
-2.- Deploy it and see the results
+These questions are mainly about infrastructure and collaboration, which require DevOps support. We can think of two roles:
 
-And a devops engineer should focus on:
-1.- Run multiple models independently in a cluster infrastructure
-2.- Build a data warehouse system to store/trigger the results
+1. **Data scientist:** Write a model for a given problem, then deploy it and inspect the results.
+2. **DevOps engineer:** Run multiple models independently in a cluster and build a data warehouse to store and trigger results.
 
-We'll quickly introduce the Netflix Machine Learning insfrastructure whereby [Metaflow](https://blog.metaflow.fr/) is used as an interface among the data scientist and devops worlds. 
+We'll briefly introduce the Netflix machine-learning infrastructure, where [Metaflow](https://blog.metaflow.fr/) provides an interface between data scientists and DevOps.
 
 # A Machine Learning Stack
 
@@ -31,11 +28,11 @@ We'll quickly introduce the Netflix Machine Learning insfrastructure whereby [Me
 
 ## Data Scientist viewpoint
 
-A data scientists will focus on writing models using any **ML Library** and will deploy its models with some **Model Deployment** tool. 
+A data scientist focuses on writing models with an **ML Library** and deploying them with a **Model Deployment** tool.
 
 ## DevOps viewpoint
 
-A devops will rule multiple **versioned** models using a **Job scheduler** over a **compute resources** composed by a cluster infrastructure and a **data warehouse**.
+A DevOps engineer manages multiple **versioned** models with a **Job Scheduler** running on **Compute Resources** backed by a cluster and a **Data Warehouse**.
 
 # The Netflix Machine Learning Stack
 
@@ -63,13 +60,13 @@ Titus is a container management platform that natively works with AWS. It manage
 
 ## NTeract
 
-Why do we need a new tool if we already have GIT as a source repository? Well, NTeract is more that a source repository. Data scientists also need a way to collaborate in live when writting common models or any kind of notebooks. NTeract is a desktop application and allows parallel editing among different users. Personally, I didn't know this tool before and I can say it's really cool
+Why do we need a new tool if we already have Git as a source repository? Nteract is more than a source repository: data scientists also need to collaborate in real time while working on shared models or notebooks. Nteract is a desktop application that supports simultaneous editing by multiple users. I hadn't used it before, and I think it's really cool.
 
 ## Metaflow
 
-This tool allows data scientists to wrap the above layers of the architecture in a single place and tool. Metaflow can be used for python or [R](https://cran.r-project.org/) languages. 
+Metaflow lets data scientists work with the layers described above in one place. It supports Python and [R](https://cran.r-project.org/).
 
-Let's introduce the next example taken from [here](https://www.youtube.com/watch?v=XV5VGddmP24): 
+Let's look at the following example from [this presentation](https://www.youtube.com/watch?v=XV5VGddmP24):
 ```python
 from metaflow import FlowSpec, step
 
@@ -98,25 +95,25 @@ class MyFlow(FlowSpec):
 MyFlow()
 ```
 
-This is how to run it:
+Run it like this:
 ```bash
 > python myscript.py run
 ```
 
-Now, these are the features:
+Here are some of its features:
 
-- Resume with steps: Each Step has a persistent state
+- **Resume from a step:** Each step has a persistent state.
 
-The fields like **self.x** is persisted after each method annotated with **@step**. Therefore, we can resume our model in a concrete step: 
+Fields such as **self.x** are persisted after each method annotated with **@step**. Therefore, we can resume a model from a specific step:
 ```bash
 > python myscript.py resume B
 ```
 
-This is really helpful for troubleshooting purposes. 
+This is helpful when troubleshooting.
 
-- Scalability: can use titus annotations in each step
+- **Scalability:** We can use Titus annotations on each step.
 
-Each method annotated with **@step** is independently scheduled on **the Job Scheduler**. Moreover, we can define the [Titus](https://netflix.github.io/titus/) compute resources declarativelly with the **@titus** annotation:
+Each method annotated with **@step** is scheduled independently by the **Job Scheduler**. We can also declare [Titus](https://netflix.github.io/titus/) compute resources with the **@titus** annotation:
 ```python
 // ...
 
@@ -135,9 +132,9 @@ Each method annotated with **@step** is independently scheduled on **the Job Sch
 // ...
 ```
 
-- Data Load from S3 using Table
+- **Load data from S3 using Table**
 
-Well, all about this is to load large data, big data, and analyse it. So, how can we load efficiently large data with Metaflow? 
+The goal is to load and analyze large datasets. How can we do that efficiently with Metaflow?
 ```python
 from metaflow import Table
 // ...
@@ -150,7 +147,7 @@ from metaflow import Table
 // ...
 ```
 
-- Versioning with namespaces
+- **Versioning with namespaces**
 
 ```bash
 # Access coworker 1's runs
@@ -170,15 +167,15 @@ namespace(None)
 run = Flow('MyFlow').latest_run
 print(run.id)
 ```
-- Using a simple [Meson](https://medium.com/netflix-techblog/meson-workflow-orchestration-for-netflix-recommendations-fc932625c1d9) create command to deploy
+- **Deploy with a simple [Meson](https://medium.com/netflix-techblog/meson-workflow-orchestration-for-netflix-recommendations-fc932625c1d9) create command**
 
 ```bash
 python myscript.py meson create
 ```
 
-- See the metrics of models via Notebooks and Metaflow hosting
+- **View model metrics in notebooks and through Metaflow hosting**
 
-Data Scientits are allowed to expose the job results via endpoints:
+Data scientists can expose job results through endpoints:
 ```python
 from metaflow import WebServiceSpec
 from metaflow import endpoint
@@ -198,4 +195,4 @@ curl http://host/show_data
 
 # Conclusions
 
-This article is based on a [InfoQ conference](https://www.youtube.com/watch?v=XV5VGddmP24) by [Ville Tuulos](https://twitter.com/vtuulos) from Netflix. 
+This article is based on an [InfoQ presentation](https://www.youtube.com/watch?v=XV5VGddmP24) by [Ville Tuulos](https://twitter.com/vtuulos) from Netflix.

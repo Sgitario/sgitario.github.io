@@ -5,19 +5,19 @@ date: 2018-10-08
 tags: [ Kubernetes, Istio ]
 ---
 
-This is a very simple introduction for Istio Service Mesh. 
+This is a brief introduction to the Istio service mesh.
 
 # Introduction
 
-What is Istio? What is different from Kubernetes? Istio is the second evolution to microservices architectures. So far, all the solutions need to solve by its own the exactly same paradigms for service discovery, logging, configuration and a long etc. Istio is a service mesh that provides all these services for all your microservices. How to upgrade microservices, listen for the traces, routing, etc... All of this is now delegated to the Service Mesh. Istio uses kubernetes to deploy all its services.
+What is Istio, and how does it differ from Kubernetes? Istio is an evolution of microservice architecture. Until now, each service had to solve the same problems on its own, such as service discovery, logging, and configuration. Istio provides these capabilities across your microservices through a service mesh. Tasks such as upgrading services, collecting traces, and routing traffic are delegated to the mesh. Istio uses Kubernetes to deploy its components.
 
 ## Some Technical Context
 
-Istio has been developed by Google and other parties. For all your services, Istio adds a proxy [Envoy](https://www.envoyproxy.io/] inside the pod to sync with Istio
+Istio was developed by Google and other contributors. It adds an [Envoy](https://www.envoyproxy.io/) proxy to each service's Pod to communicate with Istio.
 
 # Installation
 
-We followed the instructions from [here](https://istio.io/docs/setup/kubernetes/quick-start/). This is:
+We followed the [installation instructions](https://istio.io/docs/setup/kubernetes/quick-start/):
 
 - Download and Install:
 
@@ -39,15 +39,15 @@ kubectl apply -f install/kubernetes/helm/istio/templates/crds.yaml
 kubectl apply -f install/kubernetes/istio-demo.yaml
 ```
 
-This script is to enable Istio without auth. There are more options. See the getting started page for more. 
+This script enables Istio without authentication. Other options are available in the getting-started guide.
 
 - Verify Installation:
 
-Go to Kubernetes dashboard (minikube dashboard) and select the Istio-System namespace. We should see all the Istio services in the Deployment section.
+Open the Kubernetes dashboard with `minikube dashboard` and select the `istio-system` namespace. The Deployments section should show all Istio services.
 
 # Let's Write Our First App in Istio!
 
-This is a hello world node.js app:
+Here's a simple Node.js "Hello, world" app:
 
 ```js
 var http = require('http');
@@ -61,18 +61,18 @@ var www = http.createServer(handleRequest);
 www.listen(8080);
 ```
 
-If you run this node app, we can try the app just typing "node server.js" and going to localhost:8080.
+Run the app with `node server.js`, then open `localhost:8080` in your browser.
 
 Then, we need to build the docker image:
 
-```
+``` docker
 FROM node:6.14.2
 EXPOSE 8080
 COPY server.js .
 CMD node server.js
 ```
 
-And install the image inside the kubernetes docker repository:
+Then install the image in the Kubernetes Docker repository:
 
 ```bash
 eval $(minikube docker-env)
@@ -116,20 +116,20 @@ spec:
         - containerPort: 8080
 ```
 
-And typing:
+Then run:
 
-```
+``` bash
 kubectl label namespace myappnamespace istio-injection=enabled
 kubectl create -n myappnamespace -f deployments.yaml
 ```
 
-The app should have started up now in localhost:8080.
+The app should now be available at `localhost:8080`.
 
 # What Can We do Now?
 
-- We can install plugins or addons to Istio like [Grafana](https://grafana.com/), [Zipkin](https://zipkin.io/), [Prometheus](https://prometheus.io/)... See more in [here](https://github.com/saturnism/istio-by-example-java/tree/master/spring-boot-example). All these components will see our apps by doing nothing. 
+- We can install Istio plugins or add-ons such as [Grafana](https://grafana.com/), [Zipkin](https://zipkin.io/), and [Prometheus](https://prometheus.io/). See more [here](https://github.com/saturnism/istio-by-example-java/tree/master/spring-boot-example). These components discover our apps automatically, without additional configuration.
 
-- We can define rules for routing or define test strategies for failures, just defining RouteRule in route-to-v2.yaml:
+- We can define routing rules and failure-testing strategies by creating a `RouteRule` in `route-to-v2.yaml`:
 
 ```yaml
 apiVersion: config.istio.io/v1alpha2
@@ -150,9 +150,9 @@ spec:
       version: "v2"
 ```
 
-This script will route all the requests made from Chrome for our hello world app to a new version "v2" for the same app. 
+This rule routes requests from Chrome to version `v2` of our Hello World app.
 
-- Or simulate HTTP failures:
+- We can also simulate HTTP failures:
 
 ```yaml
 apiVersion: config.istio.io/v1alpha2
@@ -172,4 +172,4 @@ spec:
       httpStatus: 503
 ```
 
-This script will make our application to return a 503 HTTP error the 100% times.
+This rule makes our application return an HTTP 503 error for every request.

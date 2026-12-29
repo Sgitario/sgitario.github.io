@@ -5,46 +5,46 @@ date: 2020-09-04
 tags: [ Keycloak, Kubernetes, Istio ]
 ---
 
-In this post, we're going to use Istio to enable security to our applications deployed in the cloud (using K8S or Openshift).
+In this post, we'll use Istio to secure applications deployed in the cloud on Kubernetes or OpenShift.
 
-The tools I'm using as part of this post are:
-- [Istio 1.6.7](https://istio.io/) to enable service mesh capabilities. The Istio 1.7+ does not work with the OIDC filter that we install in section 5.
-- [Minikube](https://kubernetes.io/docs/tasks/tools/install-minikube/) to have a local Kubernates environment
-- [Keycloak](https://www.keycloak.org/) as authentication server
-- [WebAssembly](https://istio.io/latest/blog/2020/wasm-announce/) to extend Istio capabilities
+The tools used in this post are:
+- [Istio 1.6.7](https://istio.io/) for service-mesh capabilities. Istio 1.7 and later do not work with the OIDC filter installed in section 5.
+- [Minikube](https://kubernetes.io/docs/tasks/tools/install-minikube/) for a local Kubernetes environment.
+- [Keycloak](https://www.keycloak.org/) as the authentication server.
+- [WebAssembly](https://istio.io/latest/blog/2020/wasm-announce/) to extend Istio.
 
-As you might already know, Istio enables some required service mesh capabilities to our architecture such as monitoring, traffic management and authorization. This is achieved thanks to the [sidecar proxy](https://docs.microsoft.com/en-us/azure/architecture/patterns/sidecar) pattern. Which means that Istio will inject an istio sidecar container in the pods of our application to manage/proxy it.
+Istio provides service-mesh capabilities such as monitoring, traffic management, and authorization. It uses the [sidecar proxy](https://docs.microsoft.com/en-us/azure/architecture/patterns/sidecar) pattern by injecting an Istio sidecar container into each application Pod to manage and proxy its traffic.
 
-## 0.- Configure Minikube
+## 0. Configure Minikube
 
-| Skip this step if you have already access to a cluster environment
+> Skip this step if you already have access to a cluster.
 
-As I said, I'm using minikube, so what I did was:
+I'm using Minikube, so I ran:
 
 ```sh
 > minikube start --addons ingress --addons dashboard
 ```
 
-## 1.- Install Istio
+## 1. Install Istio
 
-| Skip this step if you have already installed istio. 
+> Skip this step if Istio is already installed.
 
-Please, follow the instructions from [the official Istio documentation](https://istio.io/latest/docs/setup/install/).
+Follow the instructions in [the official Istio documentation](https://istio.io/latest/docs/setup/install/).
 
-What I did was to install the [istioctl](https://preliminary.istio.io/latest/docs/ops/diagnostic-tools/istioctl/) command line:
+I installed the [istioctl](https://preliminary.istio.io/latest/docs/ops/diagnostic-tools/istioctl/) command-line tool:
 
 ```sh
 > curl -sL https://istio.io/downloadIstioctl | sh -
 > export PATH=$PATH:$HOME/.istioctl/bin
 ```
 
-Then, install the Istio operator:
+Then install the Istio Operator:
 
 ```sh
 > istioctl operator init --tag 1.6.7
 ```
 
-And deploy our Istio instance:
+Finally, deploy the Istio instance:
 
 ```sh
 > kubectl create ns istio-system
@@ -59,19 +59,19 @@ spec:
 EOF
 ```
 
-## 2.- Install Keycloak
+## 2. Install Keycloak
 
-| Skip this step if you're have an up and running Keycloak instance or you prefer to install keycloak via the operators hub.
+> Skip this step if you already have a running Keycloak instance or prefer to install Keycloak through OperatorHub.
 
-Please, follow the instructions from [the official Keycloak documentation](https://www.keycloak.org/getting-started/getting-started-kube) to install keycloak.
+Follow the [official Keycloak documentation](https://www.keycloak.org/getting-started/getting-started-kube) to install Keycloak.
 
-What I did was to install the keycloak deployment and service doing:
+I installed the Keycloak Deployment and Service with:
 
 ```sh
 > kubectl create -f https://raw.githubusercontent.com/keycloak/keycloak-quickstarts/latest/kubernetes-examples/keycloak.yaml
 ```
 
-And exposing the keycloak service via ingress:
+Then I exposed the Keycloak service through an Ingress:
 
 ```sh
 > wget -q -O - https://raw.githubusercontent.com/keycloak/keycloak-quickstarts/latest/kubernetes-examples/keycloak-ingress.yaml | \
@@ -79,9 +79,9 @@ sed "s/KEYCLOAK_HOST/keycloak.$(minikube ip).nip.io/" | \
 kubectl create -f -
 ```
 
-And check the keycloak admin console in "https://keycloak.$(minikube ip).nip.io/auth".
+Then open the Keycloak admin console at `https://keycloak.$(minikube ip).nip.io/auth`.
 
-Let's now configure the client in Keycloak:
+Now let's configure the client in Keycloak:
 
 1. Get the Keycloak token for admin rights:
 
@@ -116,11 +116,11 @@ export CLIENT_SECRET=$(curl --insecure https://keycloak.$(minikube ip).nip.io/au
  -H "Content-Type: application/json" | jq -r '.value')
 ```
 
-**Copy the client secret as we'll need it in section 5.**
+**Copy the client secret; we'll need it in section 5.**
 
-## 3.- Deploy my application without security
+## 3. Deploy the Application Without Security
 
-I'm going to use one simple "Hello World" node.js application that I've published in my quay.io account: [quay.io/jcarvaja/node-hello-world](quay.io/jcarvaja/node-hello-world).
+I'll use a simple Node.js "Hello, world" application that I've published to Quay: [quay.io/jcarvaja/node-hello-world](quay.io/jcarvaja/node-hello-world).
 
 ```sh
 > kubectl create ns my-app
@@ -163,34 +163,34 @@ spec:
 EOF
 ```
 
-At the moment, our service is not exposed externally (via routes in Openshift or ingress in K8S). Let's see now how to access our service via the Istio gateway.
+At this point, our service is not exposed externally through an OpenShift Route or Kubernetes Ingress. Let's see how to access it through the Istio Gateway.
 
-## 4.- Enabling Security in our application
+## 4. Enable Security for the Application
 
-As you can see, our application returns the expected "Hello World!". Let's enable the security, so only authenticated users can see this message.
+As you can see, the application returns the expected "Hello, world!" message. Let's secure it so only authenticated users can see it.
 
-First, we need to instruct Istio to inspect my environment. See [the official Istio documentation](https://istio.io/latest/docs/setup/additional-setup/sidecar-injection/#automatic-sidecar-injection) for futher details.
+First, configure Istio to inject a sidecar into the application. See [the official Istio documentation](https://istio.io/latest/docs/setup/additional-setup/sidecar-injection/#automatic-sidecar-injection) for more details.
 
 ```sh
 > kubectl label namespace my-app istio-injection=enabled
 ```
 
-Now, we need to delete the pods of our app, so Istio can inject the new changes:
+Now delete the application's Pods so Istio can apply the changes:
 
 ```sh
 > kubectl delete pod -l app=hello-node -n my-app
 ```
 
-After some seconds, Kubernetes will recreate this pod and now we should see that there are now two containers inside it:
+After a few seconds, Kubernetes recreates the Pod. We should now see two containers in it:
 
 ```sh
 > kubectl describe pod -l app=hello-node -n my-app
 // we should see the "node-hello-world" and the "istio-proxy" containers now! :)
 ``` 
 
-| If you are interested in what happened, go to [the documentation](https://istio.io/latest/docs/setup/additional-setup/sidecar-injection/#understanding-what-happened) for further details... It's really interesting!
+> For details about what happened, see [the documentation](https://istio.io/latest/docs/setup/additional-setup/sidecar-injection/#understanding-what-happened). It's really interesting!
 
-Next, we need to configure the Istio gateway accordingly:
+Next, configure the Istio Gateway:
 
 ```sh
 > kubectl apply -f - <<EOF
@@ -237,15 +237,15 @@ spec:
 EOF
 ```
 
-Then, if we browse the istio gateway to connect to our app using port forwarding:
+Then forward a port to the Istio Gateway so we can connect to the application:
 
 ```sh
 > kubectl port-forward -n istio-system svc/istio-ingressgateway 8080:80
 ```
 
-We should now see the "Hello World!" message in [http://localhost:8080](http://localhost:8080).
+We should now see the "Hello, world!" message at [http://localhost:8080](http://localhost:8080).
 
-What now? We have not enabled security in our application so far, we just installed istio in our application, so let's enable the security to our app next:
+What have we done so far? We've added Istio to the application, but haven't enabled authentication yet. Let's secure the application:
 
 ```sh
 > kubectl apply -f - <<EOF
@@ -279,17 +279,17 @@ spec:
 EOF
 ```
 
-| More information about the RequestAuthentication in [Istio documentation](https://istio.io/latest/docs/reference/config/security/request_authentication/).
+> For more information about `RequestAuthentication`, see the [Istio documentation](https://istio.io/latest/docs/reference/config/security/request_authentication/).
 
-As you can see, all what we have done is to configure the Istio gateway to secure all the endpoints (including the "my-app" path). Therefore, when we browse again our app endpoint in [http://localhost:8080/my-app](http://localhost:8080/my-app), we should see now "RBAC: access denied".
+As you can see, we've configured the Istio Gateway to secure all endpoints, including the "my-app" path. When we revisit [http://localhost:8080/my-app](http://localhost:8080/my-app), we should now see "RBAC: access denied".
 
 ## 5.- Extend Istio to handle authorization
 
-In order to make the endpoint work, we have to send a token issued by our keycloak instance. But what about if we could make Istio to redirect the URLs to keycloak directly? There are a few ways to perform this such as [App Identity and Access Adapter from IBM](https://istio.io/latest/blog/2019/app-identity-and-access-adapter/), [the AuthService custom external implementation](https://github.com/istio-ecosystem/authservice) and [Envoy Ext_Authz plugin](https://medium.com/google-cloud/envoy-external-authorization-server-envoy-ext-authz-helloworld-82eedc7f8122).
+To access the endpoint, we need to send a token issued by Keycloak. What if Istio could redirect users to Keycloak directly? There are several ways to do this, including [IBM's App Identity and Access Adapter](https://istio.io/latest/blog/2019/app-identity-and-access-adapter/), the [AuthService custom external implementation](https://github.com/istio-ecosystem/authservice), and the [Envoy Ext_Authz plugin](https://medium.com/google-cloud/envoy-external-authorization-server-envoy-ext-authz-helloworld-82eedc7f8122).
 
-In this port, we need to extend Istio sidebar with a custom Envoy filter using [WebAssembly](https://istio.io/latest/blog/2020/wasm-announce/) framework. At the moment, we can implement this custom filter using C++, RUST or Golang. The good news is that [Daniel Grimm](https://github.com/dgn) already implemented this custom filter called [OIDC filter](https://github.com/dgn/oidc-filter).
+In this post, we'll extend the Istio sidecar with a custom Envoy filter using the [WebAssembly](https://istio.io/latest/blog/2020/wasm-announce/) framework. At the moment, we can implement this filter in C++, Rust, or Go. Fortunately, [Daniel Grimm](https://github.com/dgn) has already implemented an [OIDC filter](https://github.com/dgn/oidc-filter).
 
-| Note that this OIDC filter is for development purposes only and requires some effort to make it production ready. Feel free to contribute here.
+> **Note:** This OIDC filter is for development only and requires additional work before it is production-ready. Contributions are welcome.
 
 - Requirements
 
@@ -322,7 +322,7 @@ In this port, we need to extend Istio sidebar with a custom Envoy filter using [
 
 - Installation
 
-The goal is to copy the built oidc filter to be accessed by the istio-proxy container of all our pods. There are multiple approaches to follow here, we'll make use of the istio annotations "sidecar.istio.io/userMount" and "sidecar.istio.io/userVolume", and we'll create an empty folder and then copy the oidc filter to the container directly:
+The goal is to make the built OIDC filter available to the `istio-proxy` container in each Pod. There are several ways to do this; we'll use the `sidecar.istio.io/userMount` and `sidecar.istio.io/userVolume` annotations to create a folder and copy the filter directly into the container:
 
 ```sh
 > kubectl apply -f - <<EOF
@@ -353,20 +353,20 @@ spec:
 EOF
 ```
 
-Restart the pods, so the new folder is created in the istio-proxy container:
+Restart the Pods so the new folder is created in the `istio-proxy` container:
 
 ```sh
 > kubectl delete pod -l app=hello-node -n my-app
 ```
 
-Then, copy our oidc filter to the istio proxy container:
+Then copy the OIDC filter into the Istio proxy container:
 
 ```sh
 > PODS_TO_UPDATE=$(kubectl get pods -lapp=hello-node -n my-app -o jsonpath='{.items[0].metadata.name}')
 > kubectl cp ./oidc.wasm ${PODS_TO_UPDATE}:/var/local/lib/wasm-filters/oidc.wasm -n my-app --container istio-proxy
 ```
 
-And finally, we need to update the envoy filter to use the oidc filter using the Keycloak configuration we setup in section 2:
+Finally, update the Envoy filter to use the OIDC filter with the Keycloak configuration from section 2:
 
 ```sh
 > kubectl apply -f - <<EOF
@@ -418,11 +418,11 @@ spec:
 EOF
 ```
 
-| The client ID must be **test** as it's hardcoded in [the oidc filter source](https://github.com/dgn/oidc-filter/blob/master/src/lib.rs#L92). 
+> The client ID must be **test**, as it is hardcoded in [the OIDC filter source](https://github.com/dgn/oidc-filter/blob/master/src/lib.rs#L92).
 
-## Conclusions
+## Conclusion
 
-We have introduced how to secure our apps deployed in K8s using Istio. Also, we have configured the redirect mecanism in our apps with zero changes in our services. 
-Also, we have used Minikube to have a K8S local environment, however we could have used [Kind](https://kind.sigs.k8s.io/docs/user/quick-start/) too.
+We've seen how to secure applications running on Kubernetes with Istio. We also configured the redirect flow without changing our services.
+We used Minikube for the local Kubernetes environment, but [Kind](https://kind.sigs.k8s.io/docs/user/quick-start/) would also work.
 
-Credits to [this tech talk](https://developers.redhat.com/devnation/tech-talks/istio-webassembly) from RedHat.
+Thanks to [this Red Hat tech talk](https://developers.redhat.com/devnation/tech-talks/istio-webassembly).

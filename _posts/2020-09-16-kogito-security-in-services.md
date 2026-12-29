@@ -5,23 +5,23 @@ date: 2020-09-16
 tags: [ Kogito, Keycloak ]
 ---
 
-Security is an important topic when we want to have our business logic and services in the cloud. In this post, we'll see how to enable the security in every single component within [Kogito](https://sgitario.github.io/kogito-introduction/).
+Security is important when running business logic and services in the cloud. In this post, we'll see how to enable security for each component in [Kogito](https://sgitario.github.io/kogito-introduction/).
 
-Note that we are going to configure the components individually, however Kogito is a cloud-native solution and for cloud solutions, a possibly better solution would be to delegate the security routing and configuration into Istio. See more about this approach in [my previous post](https://sgitario.github.io/adding-security-using-istio/).
+We'll configure the components individually. However, because Kogito is cloud-native, a better approach may be to delegate security, routing, and configuration to Istio. See [my previous post](https://sgitario.github.io/adding-security-using-istio/) for more information.
 
 ## Requirements
 
-- [Previous Knowledge about Kogito](https://sgitario.github.io/kogito-introduction/)
+- [Basic knowledge of Kogito](https://sgitario.github.io/kogito-introduction/)
 - [Kogito CLI](https://sgitario.github.io/kogito-developer-guide/), step 6.
-- [Keycloak](https://www.keycloak.org/) instance, we'll be using the url "https://our-keycloak-instance", the realm "kogito" and the client "kogito-client".
+- A [Keycloak](https://www.keycloak.org/) instance. We'll use the URL `https://our-keycloak-instance`, the realm `kogito`, and the client `kogito-client`.
 
-We're going how to configure every Kogito component using the Kogito CLI and also directly using the custom resource.
+We'll configure each Kogito component using both the Kogito CLI and its custom resource.
 
 ## Data Index Service
 
 - Via Kogito CLI
 
-```
+``` plain
 kogito install data-index \
   --env quarkus.oidc.tenant-enabled=true \
   --env quarkus.oidc.auth-server-url=https://our-keycloak-instance \
@@ -62,7 +62,7 @@ spec:
 
 - Via Kogito CLI
 
-```
+``` plain
 kogito install mgmt-console \
   --env quarkus.oidc.tenant-enabled=true \
   --env quarkus.oidc.auth-server-url=https://our-keycloak-instance \
@@ -103,7 +103,7 @@ spec:
 
 - Via Kogito CLI
 
-```
+``` plain
 kogito install trusty \
   --env quarkus.oidc.tenant-enabled=true \
   --env quarkus.oidc.auth-server-url=https://our-keycloak-instance \
@@ -142,7 +142,7 @@ spec:
 
 ## Jobs Service
 
-```
+``` plain
 kogito install jobs-service \
   --env quarkus.oidc.tenant-enabled=true \
   --env quarkus.oidc.auth-server-url=https://our-keycloak-instance \
@@ -181,28 +181,28 @@ spec:
 
 ## Kogito Runtime
 
-Here, we have the option to implement our services using Quarkus or Spring Boot. We can see an example of each in the [Kogito examples](https://github.com/kiegroup/kogito-examples) repository.
+We can implement our services using Quarkus or Spring Boot. See examples of both in the [Kogito examples](https://github.com/kiegroup/kogito-examples) repository.
 
 ### Using Quarkus
 
-Example can be found [here](https://github.com/kiegroup/kogito-examples/tree/stable/process-usertasks-with-security-oidc-quarkus).
+An example is available [here](https://github.com/kiegroup/kogito-examples/tree/stable/process-usertasks-with-security-oidc-quarkus).
 
 ### Using Spring Boot
 
-Example can be found [here](https://github.com/kiegroup/kogito-examples/tree/stable/process-usertasks-with-security-oidc-springboot).
+An example is available [here](https://github.com/kiegroup/kogito-examples/tree/stable/process-usertasks-with-security-oidc-springboot).
 
 ## Appendix: Using a Keycloak instance with invalid SSL certificate
 
-Obviously, either using a Quarkus or Spring, we need that our Keycloak instance runs using a valid SSL certificate otherwise it fails. However, we can turn off this SSL validation. Note that this is a very bad practice only suitable for demo purposes. The only additional property we need to append is:
+Whether we use Quarkus or Spring, our Keycloak instance needs a valid SSL certificate. Otherwise, the connection fails. We can disable SSL validation, but this is a bad practice and should be used only for demos. Add the following property:
 
-- For Quarkus (it applies all the Kogito Services and Kogito Runtime using Quarkus):
+- For Quarkus (this applies to all Kogito services and runtimes using Quarkus):
 
-```
+``` properties
 quarkus.oidc.tls.verification=none
 ```
 
-- For Spring Boot (only for Kogito Runtime using Spring Boot):
+- For Spring Boot (this applies only to Kogito runtimes using Spring Boot):
 
-```
+``` properties
 keycloak.disable-trust-manager=true
 ```

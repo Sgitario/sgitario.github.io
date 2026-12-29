@@ -5,11 +5,11 @@ date: 2018-10-23
 tags: [ Axon, Spring, Design Patterns ]
 ---
 
-We already introduced [CQRS](https://martinfowler.com/bliki/CQRS.html) architectures a while ago [here](https://sgitario.github.io/applying-event-sourcing-and-qcrs-in/). The focus was to migrate a legacy monolith application into a CQRS architecture. However, we didn't go in deep by actually coding it. Let's do this using [Axon Framework](https://axoniq.io/) and Spring Boot. We'll create a library application from scratch.
+We introduced [CQRS](https://martinfowler.com/bliki/CQRS.html) architectures in an earlier post [here](https://sgitario.github.io/applying-event-sourcing-and-qcrs-in/), focusing on migrating a legacy monolith to a CQRS architecture. However, we didn't explore the implementation in code. Let's do that with [Axon Framework](https://axoniq.io/) and Spring Boot by building a library application from scratch.
 
 # Some Concepts First
 
-[Axon](https://axoniq.io/) is not just a framework, but an infrastructure that also involves an Axon server. The Axon server manages a bus event and all the mecanisms to manage the commands and queries:
+[Axon](https://axoniq.io/) is more than a framework: its infrastructure also includes Axon Server. The server manages the event bus and the mechanisms used to handle commands and queries:
 
 ![Axon Architecture]({{ site.url }}{{ site.baseurl }}/images/axon-architecture-1.png)
 
@@ -17,33 +17,33 @@ This image is taken from [the official Axon documentation](https://docs.axoniq.i
 
 ## Event Store
 
-Where all our events will be stored? In the Event Store running under the Axon Server (see *AxonServerEventStore.java* for more information). If we want to use an embedded event store in, let's say, a RDBMS instance or in Mongo, Axon provides custom implementations for this. More in [here](https://docs.axoniq.io/reference-guide/1.3-infrastructure-components/repository-and-event-store#jdbceventstorageengine). This is something we'll like to explore further in the future.
+Where will our events be stored? In the event store running on Axon Server (see *AxonServerEventStore.java* for more information). If we want to use an embedded event store in an RDBMS or MongoDB, Axon provides custom implementations. See [the documentation](https://docs.axoniq.io/reference-guide/1.3-infrastructure-components/repository-and-event-store#jdbceventstorageengine) for more information. We'd like to explore this further in the future.
 
 ## Aggregates
 
-Aggregates are the domain objects in Axon. We can configure our configuration to match the aggregate to an entity in our database. 
+Aggregates are the domain objects in Axon. We can configure the application to map an aggregate to an entity in our database.
 
-When we connect our application, Events will be read on-demand when an existing aggregate is targeted by a command. To enhance efficiency when processing multiple commands to the same aggregate, Axon supports caching repositories that would keep the aggregate in memory to avoid another read of the same events. Once aggregates are totally synchronized, it will be ready to be used. See [*AggregateLifecycle.java*](https://axoniq.io/apidocs/3.1/org/axonframework/commandhandling/model/AggregateLifecycle.html).
+When the application connects, events are read on demand whenever a command targets an existing aggregate. To improve efficiency when processing multiple commands for the same aggregate, Axon supports caching repositories that keep aggregates in memory and avoid rereading the same events. Once an aggregate is synchronized, it is ready to use. See [*AggregateLifecycle.java*](https://axoniq.io/apidocs/3.1/org/axonframework/commandhandling/model/AggregateLifecycle.html).
 
 # Getting Started
 
 ## Run Axon Server
 
-We'll use [the official docker image](https://hub.docker.com/r/axoniq/axonserver/) to startup an Axon server instance:
+We'll use [the official Docker image](https://hub.docker.com/r/axoniq/axonserver/) to start an Axon Server instance:
 
-```
+``` bash
 docker run -d --name axonserver -p 8024:8024 -p 8124:8124 axoniq/axonserver
 ```
 
-Feel free to startup a server instance yourself by downloading the binaries from [here](http://www.axonframework.org/download). 
+You can also start a server instance yourself by downloading the binaries [here](http://www.axonframework.org/download).
 
-In order to check the installation was succeded, browse to "http://localhost:8024/" and we should see the Axon dashboard:
+To verify that the installation succeeded, open `http://localhost:8024/` and check that the Axon dashboard appears:
 
 ![Axon Dashboard]({{ site.url }}{{ site.baseurl }}/images/axon-installation-1.png)
 
 ## Axon Framework: Maven Dependencies
 
-We'll use [the Axon Spring Boot Starter maven dependency](https://mvnrepository.com/artifact/org.axonframework/axon-core/4.0-M2) in the *pom.xml* for all our projects:
+We'll add the [Axon Spring Boot Starter Maven dependency](https://mvnrepository.com/artifact/org.axonframework/axon-core/4.0-M2) to the *pom.xml* file in each project:
 
 ```xml
 <dependency>
@@ -59,31 +59,31 @@ We'll use [the Axon Spring Boot Starter maven dependency](https://mvnrepository.
 </dependency>
 ```
 
-This is the easiest way to get warm with Axon. Spring Boot eases the configuration using default components in Axon. For more information, go to [here](https://docs.axoniq.io/reference-guide/1.3-infrastructure-components/spring-boot-autoconfiguration).
+This is the easiest way to get started with Axon. Spring Boot simplifies configuration by using Axon's default components. For more information, see [the documentation](https://docs.axoniq.io/reference-guide/1.3-infrastructure-components/spring-boot-autoconfiguration).
 
-Also, Axon provides a very good tutorial or [recipe with Spring Boot](https://docs.axoniq.io/axon-cookbook/basic-recipes/simple-application-using-axon-framework-and-spring-boot).
+Axon also provides a useful [Spring Boot tutorial](https://docs.axoniq.io/axon-cookbook/basic-recipes/simple-application-using-axon-framework-and-spring-boot).
 
 # The Library Application
 
-Let's start coding! We'll write a library application where we can organize books into different libraries. 
+Let's start coding! We'll build a library application that organizes books into different libraries.
 
 ![Diagram]({{ site.url }}{{ site.baseurl }}/images/axon-bookstore-diagram.jpg)
 
-We need to start thinking on events. What is a library? In object oriented programming, a library is just a set of books. In event oriented programming, a library is: 
+Let's think in terms of events. What is a library? In object-oriented programming, a library is a set of books. In event-driven programming, we can describe it as a series of events:
 
-- event 1: library named "My Library"
-- event 2: Added book "x" to "My Library"
-- event 3: Added book "y" to "My Library"
+- Event 1: A library named "My Library" is created.
+- Event 2: Book "x" is added to "My Library."
+- Event 3: Book "y" is added to "My Library."
 
-Note, we can redefine the concept of libraries anytime by adding a new event. And the most important, we have a time-scale of our library thanks to events.
+We can change how we define a library at any time by adding a new event. More importantly, events give us a history of the library over time.
 
-On the other hand, we have the commands. A command is an use case in our application and it can derivate in a set of events that will define the current state. 
+Commands represent use cases in our application and can result in a set of events that define the current state.
 
-Therefore, let's continue coding our application.
+With that in mind, let's continue building the application.
 
 ## Application: Spring Boot
 
-We'll use Spring Boot which is the easiest way to startup our application:
+We'll use Spring Boot, which is an easy way to start our application:
 
 ```java
 @SpringBootApplication
@@ -95,15 +95,15 @@ public class Application {
 }
 ```
 
-**This is only for testing purposes.** For production, we'd need to provide a persistence state of the event store and use a distributed queue. We'll write about these refinements in a future post.
+**This is for testing only.** In production, we'd need a persistent event store and a distributed queue. We'll cover these refinements in a future post.
 
 ## Commands: Use Cases
 
-The commands are the use cases of our application and needs to verify the data is correct before adding an event. Therefore, we don't need to validate the events afterwards. 
+Commands represent use cases in our application and must verify that the data is correct before adding an event. Therefore, we don't need to validate the events afterward.
 
 **- Register a Library**
 
-Let's define the command to register a new library:
+Let's define a command for registering a new library:
 
 ```java
 public class RegisterLibraryCommand {
@@ -116,9 +116,9 @@ public class RegisterLibraryCommand {
 }
 ```
 
-We'll identify our libraries by an integer and a name. 
+We'll identify each library by an integer ID and a name.
 
-Let's start writing the Library aggregate:
+Let's create the `Library` aggregate:
 
 ```java
 @Aggregate
@@ -145,17 +145,17 @@ public class Library {
 }
 ```
 
-Axon Spring Boot starter will scan for classes annotated with *@Aggregate* and register it into the Axon application. The same for methods annotated with *@CommandHandler* where the Axon framework will invoke them after trigger a command of the matching type. 
+The Axon Spring Boot starter scans for classes annotated with *@Aggregate* and registers them with the Axon application. It also finds methods annotated with *@CommandHandler* and invokes them when a command of the matching type is dispatched.
 
-The constructor with the *RegisterLibraryCommand* command states the aggregate will be created using this command. This can be also achieved via:
+The constructor that takes a *RegisterLibraryCommand* indicates that this command creates the aggregate. We can also do this with:
 
 ```java
 AggregateLifecycle.createNew(Library.class, Library::new);
 ```
 
-The other protected constructor is used by Axon to instantiate existing aggregates from events. 
+Axon uses the other protected constructor to instantiate existing aggregates from events.
 
-And as we already said, the events define the state of the aggregates, so we need to register this creation with a new event:
+As mentioned earlier, events define the state of aggregates, so we need to record this creation as a new event:
 
 ```java
 public class BookCreatedEvent {
@@ -168,7 +168,7 @@ public class BookCreatedEvent {
 }
 ```
 
-Hold on... Something is missing... where are we setting the library data? Not in the command handler: we need to validate the data in the commands, but we should not set the data here. Why? As we already said, after our application started and joined to the Axon server, it will synchronize the events in the server and create the required aggregates. Therefore, we need to set the data when handling the events:
+Hold on—where do we set the library data? Not in the command handler: it validates the command data, but it should not update the aggregate state directly. When the application connects to Axon Server, it synchronizes the events and recreates the required aggregates. Therefore, we update the state while handling events:
 
 ```java
 @Aggregate
@@ -203,11 +203,11 @@ public class Library {
 }
 ```
 
-We annotate the methods with *@EventSourcingHandler* to listen events of a concrete type and that manipulate the aggregates. **Don't confuse with the annotation *@EventHandler* which is used outside of an aggregate class. We'll see an example later.**
+We annotate methods with *@EventSourcingHandler* to handle events of a specific type and update the aggregate. **Don't confuse this with *@EventHandler*, which is used outside an aggregate class. We'll see an example later.**
 
 **- Register a Book**
 
-"I want to add a new book to my library". Let's write this command:
+"I want to add a new book to my library." Let's write this command:
 
 ```java
 public class RegisterBookCommand {
@@ -220,7 +220,7 @@ public class RegisterBookCommand {
 }
 ```
 
-And let's update our aggregate:
+Now let's update our aggregate:
 
 ```java
 @Aggregate
@@ -253,7 +253,7 @@ public class Library {
 }
 ```
 
-Where *BookCreatedEvent* class is:
+Here's the *BookCreatedEvent* class:
 
 ```java
 public class BookCreatedEvent {
@@ -266,9 +266,9 @@ public class BookCreatedEvent {
 }
 ```
 
-Nothing new so far, but wait a second: we're only using the ISBN book identifier in the aggregate, so we're losing the title! Kind of. This is because we wanted to use another repository to store the book data by listening to the *BookCreatedEvent* event outside of the aggregate.
+Nothing new so far—but wait a second: we're using only the book's ISBN in the aggregate, so are we losing the title? Not exactly. We store the book data in another repository by listening for the *BookCreatedEvent* outside the aggregate.
 
-We'll use a JPA repository and H2 as an in-memory database. The only thing we need to add is to add these two maven dependencies:
+We'll use a JPA repository and H2 as an in-memory database. We only need to add these two Maven dependencies:
 
 ```xml
 <dependency>
@@ -284,7 +284,7 @@ We'll use a JPA repository and H2 as an in-memory database. The only thing we ne
 </dependency>
 ```
 
-Then, create the repository using Spring Data:
+Then create the repository with Spring Data:
 
 ```java
 @Repository
@@ -293,7 +293,7 @@ public interface BookRepository extends CrudRepository<BookEntity, String> {
 }
 ```
 
-And finally, add a service to listen events using the *@EventHandler* annotation:
+Finally, add a service that listens for events using the *@EventHandler* annotation:
 
 ```java
 @Service
@@ -316,17 +316,17 @@ public class BookRepositoryProjector {
 }
 ```
 
-And that's all! 
+And that's all!
 
 ## Queries
 
-We are done with the use cases and commands. We'll work now about how to expose our data outside using the *@QueryHandler* annotation. 
+We've implemented the use cases and commands. Now let's expose the data using the *@QueryHandler* annotation.
 
 **Important: *@QueryHandler* annotations do not work on aggregate classes.**
 
 **- Query List of Books**
 
-If we own the repository where our data is stored, we could only read the data from the repository provided by Spring Data:
+If we own the repository where our data is stored, we can read directly from the Spring Data repository:
 
 ```java
 @Service
@@ -351,7 +351,7 @@ public class BookRepositoryProjector {
 }
 ```
 
-Where the *GetBooksQuery* class is:
+Here's the *GetBooksQuery* class:
 
 ```java
 public class GetBooksQuery {
@@ -363,7 +363,7 @@ public class GetBooksQuery {
 
 **- Get Library aggregate**
 
-However, most of the times we will want the current state of an aggregate since this would be the view of our business. We need to instantiate the *Repository* of the Event Store: where the aggregates are. Thanks to Spring, the correct implementation is already in the application context and all we need is:
+However, most of the time we'll want the current state of an aggregate because it represents our business view. We need to access the event store's *Repository*, where the aggregates are stored. Spring already provides the correct implementation in the application context; we only need to:
 
 ```java
 @Service
@@ -384,7 +384,7 @@ public class LibraryProjector {
 }
 ```
 
-Where the *GetLibraryQuery* class is:
+Here's the *GetLibraryQuery* class:
 
 ```java
 public class GetLibraryQuery {
@@ -394,26 +394,26 @@ public class GetLibraryQuery {
 }
 ```
 
-Something odd is that the *load* method only accepts String for the aggregate identifiers and we use an integer. That's why we needed to cast it to String. 
+One oddity is that the *load* method accepts only strings as aggregate identifiers, while we use an integer. That's why we need to cast it to a string.
 
 ## REST layer
 
-Right, we now know how to deal with command and queries, but how can we invoke or send these commands or events? 
+We now know how to handle commands and queries, but how do we invoke them?
 
-Axon provides a *CommandGateway* interface to trigger commands:
+Axon provides a *CommandGateway* interface for dispatching commands:
 
 ```java
 commandGateway.send(new MyCommand(...));
 ```
 
-And it also provides a *QueryGateway* interface to trigger queries:
+It also provides a *QueryGateway* interface for dispatching queries:
 
 ```java
 CompletableFuture<Library> future = queryGateway.query(new MyQuery(...), Library.class);
 return future.get();
 ```
 
-Therefore, this is how would look like our REST API:
+Here's what our REST API looks like:
 
 ```java
 @RestController
@@ -456,9 +456,9 @@ public class LibraryRestController {
 
 ## Run
 
-We can run our application as an usual Spring Boot application. If you see the following in the output:
+We can run the application like any Spring Boot application. If the output includes the following:
 
-```
+``` plain
 **********************************************
 *                                            *
 *  !!! UNABLE TO CONNECT TO AXON SERVER !!!  *
@@ -470,11 +470,11 @@ We can run our application as an usual Spring Boot application. If you see the f
 **********************************************
 ```
 
-This message means we cannot connect with the Axon server. Double check the Axon server is up and running and/or go to the Axon dashboard in the browser. 
+This message means that the application cannot connect to Axon Server. Check that Axon Server is running, and then inspect the Axon dashboard in your browser.
 
 - Add a library:
 
-```
+``` json
 POST: http://localhost:8080/api/library
 BODY:
 {
@@ -485,7 +485,7 @@ BODY:
 
 - Add a book:
 
-```
+``` json
 POST: http://localhost:8080/api/library/1/book
 BODY:
 {
@@ -497,20 +497,20 @@ BODY:
 
 - Get books in a library:
 
-```
+``` plain
 GET: http://localhost:8080/api/library/1/book
 ```
 
 - Get Library:
 
-```
+``` plain
 GET: http://localhost:8080/api/library/1
 ```
 
 # Conclusion
 
-We have introduced some of the most important features in Axon and how Axon works. Axon Framework makes extremely easy to implement a CQRS architecture and is very well integrated to Spring and Spring Cloud (for doing the services discoverable). Also, Axon is **VERY** customisable. We can refine until the most tiny component in your architecture which demostrates what a well designed the framework is. 
+We've introduced some of Axon's key features and how the framework works. Axon Framework makes it easy to implement a CQRS architecture and integrates well with Spring and Spring Cloud, including for service discovery. Axon is also highly customizable: we can refine even the smallest components of our architecture, which demonstrates how well designed the framework is.
 
-On the other side, even when the documentation is quite extensive and good, I would have appreciated working examples for version 4 of basic functionality. It does not help either when the Axon documentation redirects to the first chapter when you search something in google. 
+On the other hand, although the documentation is extensive and useful, I would have appreciated more working examples of basic functionality for version 4. It also doesn't help when a Google search for a topic redirects to the first chapter of the Axon documentation.
 
-See [my Github repository](https://github.com/Sgitario/axon-getting-started) for a full example.
+See [my GitHub repository](https://github.com/Sgitario/axon-getting-started) for a complete example.

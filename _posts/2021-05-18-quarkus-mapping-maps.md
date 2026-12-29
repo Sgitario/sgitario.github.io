@@ -5,16 +5,16 @@ date: 2021-05-18
 tags: [ Quarkus ]
 ---
 
-As Spring developer, binding some properties into a Map in Java is something that I have eventually needed when coding. Basically, having these properties:
+As a Spring developer, I've occasionally needed to bind properties to a Java `Map`. For example, given these properties:
 
-```
+``` properties
 custom.map.A=Value 1
 custom.map.B=Value 2
 ```
 
-I would like to map the values with prefix `custom.map` into a Map with values `A=Value 1` and `B=Value 2`. 
+I want to map the values with the `custom.map` prefix into a map containing `A=Value 1` and `B=Value 2`.
 
-In Spring, binding the above properties is fairly simple:
+In Spring, binding these properties is straightforward:
 
 ```java
 @Configuration
@@ -28,15 +28,15 @@ public class Config {
 }
 ```
 
-But what about Quarkus? 
+But how do we do this in Quarkus?
 
-First of all, [Quarkus Config](https://quarkus.io/guides/config) is based on [Smallrye Config](https://smallrye.io/docs/smallrye-config/index.html) which is a framework also based on [Microprofile Config](https://github.com/eclipse/microprofile-config). Surprisingly, I could not find any information or example about how to achieve this use case neither in Quarkus site nor Smallrye nor Microprofile. But as you can imagine, there is a way! And due to the lack of examples, I wanted to write this post.
+First, [Quarkus Config](https://quarkus.io/guides/config) is based on [SmallRye Config](https://smallrye.io/docs/smallrye-config/index.html), which in turn is based on [MicroProfile Config](https://github.com/eclipse/microprofile-config). I couldn't find an example of this use case in the Quarkus, SmallRye, or MicroProfile documentation. But there is a way, and I wanted to document it.
 
-## The `@ConfigMapping` annotation
+## The `@ConfigMapping` Annotation
 
-In Quarkus, the config values are injected via the `@ConfigProperty` annotation. But there is another annotation called `@ConfigMapping` to map more complex relations like binding maps.
+In Quarkus, we can inject configuration values with `@ConfigProperty`. Another annotation, `@ConfigMapping`, supports more complex structures such as maps.
 
-Therefore, for binding Maps, we need to create an interface:
+To bind maps, we create an interface:
 
 ```java
 import java.util.Map;
@@ -49,7 +49,7 @@ public interface ConfigMapInterface {
 }
 ```
 
-And then we can inject it in our bean:
+Then we can inject it into a bean:
 
 ```java
 @Path("/config-mapping")
@@ -65,7 +65,7 @@ public class ConfigMappingResource {
 }
 ```
 
-Moreover, we can override the prefix by annotating the field using the `@ConfigMapping` annotation again:
+We can also override the prefix by annotating a field with `@ConfigMapping`:
 
 ```java
 @Path("/config-mapping")
@@ -84,13 +84,13 @@ public class ConfigMappingResource {
 
 ## Conclusion
 
-Quarkus is going on the right path and trying to cope with a lot of use cases and, at the same time, giving a really good developer experience. Being said this, Quarkus has a few of things to improve and I think this is an example of one. The good side is that Quarkus is a open-source framework and in some sense, we can owe it and help to became a better framework. This's why we need to raise issues everytime we see something that needs improvising. About binding maps in Quarkus, I raised this feature request: [https://github.com/quarkusio/quarkus/issues/17269](https://github.com/quarkusio/quarkus/issues/17269).
+Quarkus is moving in the right direction, supporting many use cases while providing a good developer experience. There are still areas to improve, and this is one example. Because Quarkus is open source, we can contribute and help make it better. We should report issues whenever we find something that needs improvement. For binding maps in Quarkus, I opened [this feature request](https://github.com/quarkusio/quarkus/issues/17269).
 
-My suggestion is to ease the binding by simply doing:
+My suggestion is to make binding easier by allowing:
 
 ```java
 @ConfigProperty("custom.map")
 Map<String, String> myMap;
 ```
 
-I see this is more than doable in Quarkus and it will provide a much better experience for users.
+This should be feasible in Quarkus and would provide a better user experience.

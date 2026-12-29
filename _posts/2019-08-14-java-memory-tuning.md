@@ -5,57 +5,55 @@ date: 2019-08-14
 tags: [ Java ]
 ---
 
-Performance considerations:
+Performance considerations include:
 - Memory constraints
 - Application speed
 
-XX means advance configuration
-: + or - enable or disable
-feature in capital letters
+`-XX` denotes an advanced option. A `+` enables a feature, and a `-` disables it. Feature names are capitalized.
 
--XX:+PrintCompilation: See compilation details.
+-XX:+PrintCompilation: Shows compilation details.
 
-The higher lever of compilation, the most optimised will be your code.
+The higher the compilation level, the more optimized the code will be.
 
--XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation: See compilation details in file with more details.
+-XX:+UnlockDiagnosticVMOptions -XX:+LogCompilation: Writes detailed compilation information to a file.
 
--XX:+PrintCodeCache: See the size of the code cache.
-	Change the code cache:
+-XX:+PrintCodeCache: Shows the size of the code cache.
+To configure the code cache, use:
 	-XX:InitialCodeCacheSize
 	-XX:ReservedCodeCacheSize
 	-XX:CodeCacheExpansionSize
 
--XX:CompileThreshold: num of threads to use for native compilation
--XX:CompileThreshold: num of times that a method needs to be invoked before the code is cached.
+-XX:CompileThreshold: Number of times a method must be invoked before it is compiled.
+-XX:CICompilerCount: Number of threads used for native compilation.
 
 ## 32 bit vs 64 bit
 
-If app needs more than 4GB and using many long or double types, use 64 bit.
+If an application needs more than 4 GB of memory or uses many `long` or `double` values, use a 64-bit JVM.
 
-What is the -client flag? More flags: -server or -d64
+What does the `-client` flag do? Other flags include `-server` and `-d64`.
 
 ## Useful commands
 
 - jps
 
-get all running java comands and [ID]s.
+Lists running Java commands and their process IDs.
 
 - jinfo -flag [A FLAG] [ID]
 
-get the flag value of a running java process.
+Shows the value of a flag for a running Java process.
 
 # Memory
 
-There are three sections:
-- Stack (many of them): efficient data structure First-In-Last-Out managed by JVM. This is for local primitives.
-- Heap for complex data types. 
-- Method spaces
+The JVM uses three main memory areas:
+- **Stacks:** Each thread has a stack, an efficient last-in, first-out data structure managed by the JVM. Stacks hold local primitive values and references.
+- **Heap:** Stores objects and other complex data types.
+- **Method area:** Stores class-level data.
 
 ## Memory Leaks
 
-The standard definition of a memory leak is a scenario that occurs when objects are no longer being used by the application, but the Garbage Collector is unable to remove them from working memory – because they’re still being referenced. As a result, the application consumes more and more resources – which eventually leads to a fatal OutOfMemoryError.
+A memory leak occurs when an application no longer uses an object, but the garbage collector cannot remove it because it is still referenced. As a result, the application consumes more and more resources, which can eventually lead to an `OutOfMemoryError`.
 
-- Soft leaks: when an object remains referenced when no longer needed.
+- **Soft leaks:** Objects remain referenced after they are no longer needed.
 
 ## Generate Heap Dump
 
@@ -71,5 +69,5 @@ The standard definition of a memory leak is a scenario that occurs when objects 
 
 # Garbage Collection
 
-- Mark and Sweep algorithm: Stop the world!
-- Generational Garbage Collection: Most objects don't live for long, if an object survives, it's likely to live forever. Young and old generation. 
+- **Mark-and-sweep algorithm:** Stops the world while it collects garbage.
+- **Generational garbage collection:** Most objects are short-lived; objects that survive are more likely to live longer. The heap is divided into young and old generations.

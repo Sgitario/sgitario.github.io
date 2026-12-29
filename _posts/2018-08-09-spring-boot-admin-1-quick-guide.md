@@ -4,25 +4,25 @@ title: Spring Boot Admin 1.X Quick Guide
 date: 2018-08-09
 tags: [ Spring, Java Melody ]
 ---
-This post introduces how to setup Spring Boot Admin 1.X according to my experience within a dockerized environment. 
+This post explains how to set up Spring Boot Admin 1.x, based on my experience running it in a Dockerized environment.
 
 # Context
-We are using some Spring Boot containers for different purposes. Each Spring Boot application uses third party systems to connect with. We also use [JavaMelody](https://github.com/javamelody/javamelody/wiki) to expose metrics for each service. 
+We use several Spring Boot containers for different purposes. Each Spring Boot application connects to third-party systems. We also use [JavaMelody](https://github.com/javamelody/javamelody/wiki) to expose metrics for each service.
 
-In testing and production environments, we need to manually check each of these Spring Boot applications and Support is also challenging when we need to troubleshot issues. 
+In test and production environments, we need to check each of these Spring Boot applications manually, and it is challenging for the support team to troubleshoot issues.
 
 # Spring Boot Admin
 
-Why Spring Boot Admin? We can monitor all our Spring Boot applications in all our nodes in one go. 
-What can we monitor? LOT of things like system and app metrics. In this article, we'll focus on *logs*, *health checks* and *java melody information*.
+Why Spring Boot Admin? It lets us monitor all our Spring Boot applications across all nodes in one place.
+What can we monitor? A lot, including system and application metrics. In this article, we'll focus on *logs*, *health checks*, and *JavaMelody information*.
 
-Let's see first how to setup it. At the moment, even when Spring Boot Admin 2.X is available, we're still using Spring Boot 1.5.7, so we need to use Spring Boot Admin 1.X artifacts. 
+Let's first see how to set it up. Although Spring Boot Admin 2.x is available, we're still using Spring Boot 1.5.7, so we'll use Spring Boot Admin 1.x artifacts.
 
-Moreover, we'll assume all the Spring Boot applications are configured with the actuator. More in [here](https://docs.spring.io/spring-boot/docs/current/reference/html/production-ready-endpoints.html). 
+We'll also assume that all the Spring Boot applications are configured with Actuator. See the [Actuator documentation](https://docs.spring.io/spring-boot/docs/current/reference/html/production-ready-endpoints.html) for more information.
 
 ## How to Setup Spring Boot Admin Server
 
-Let's create a new Spring Boot application using [Spring Initializr](https://start.spring.io/). Select Spring Boot 1.5.15 and the dependency of Spring Boot Admin (Server). The *pom.xml* maven file would look like as:
+Let's create a new Spring Boot application using [Spring Initializr](https://start.spring.io/). Select Spring Boot 1.5.15 and the Spring Boot Admin Server dependency. The *pom.xml* file would look like this:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -73,7 +73,7 @@ Let's create a new Spring Boot application using [Spring Initializr](https://sta
 </project>
 ```
 
-And enable the admin service adding the @EnableAdminServer annotation in your Main application java class:
+Enable the admin service by adding the `@EnableAdminServer` annotation to your main Java class:
 
 ```java
 package com.example.demo;
@@ -93,15 +93,15 @@ public class DemoApplication {
 }
 ```
 
-We also specify a concrete port via application.properties:
+We can also specify a port in `application.properties`:
 
-```
+``` properties
 server.port=8181
 ```
 
 ## How to Setup Spring Boot Admin Client
 
-In your existing Spring Boot application, you only need to add the Spring Boot Admin client dependency:
+In your existing Spring Boot application, add the Spring Boot Admin Client dependency:
 
 ```xml
 <dependency>
@@ -111,20 +111,20 @@ In your existing Spring Boot application, you only need to add the Spring Boot A
 </dependency>
 ```
 
-And also specify the Spring Boot Admin Server url in the application properties:
+Also specify the Spring Boot Admin Server URL in the application properties:
 
-```
+``` properties
 spring.application.name=hive-gw
 spring.boot.admin.url=http://localhost:8181
 ```
 
 Spring Boot Admin will group all the Spring Boot applications with the same *spring.application.name*.
 
-## How to Setup Spring Boot Admin in a dockerized environment
+## How to Set Up Spring Boot Admin in a Dockerized Environment
 
-If we are running your docker containers on the same network (docker --net=XXX), you don't need to do anything. Otherwise, as it happens to us, you need to configure your Spring Boot Admin clients to use the IP rather than the host name. This can be done via configuration:
+If your Docker containers run on the same network (for example, with `docker --net=XXX`), no additional configuration is needed. Otherwise, as in our setup, configure the Spring Boot Admin clients to use IP addresses instead of hostnames:
 
-```
+``` properties
 spring.application.name=hive-gw
 spring.boot.admin.url=http://localhost:8181
 
@@ -137,15 +137,15 @@ There are many articles that already cover this. For example: https://codecentri
 
 # Configuration
 
-At this moment, we already have our running Spring Boot Admin Server up with the clients connecting to. The information we can see right now is kind of basic. Let's tweak it.
+At this point, the Spring Boot Admin Server is running and the clients are connected. The dashboard shows only basic information, so let's customize it.
 
 ## Info Actuator
 
-The */info* end provides some basic information about our application.
+The */info* endpoint provides basic information about our application.
 
-### How Extend the Info Actuator
+### How to Extend the Info Actuator
 
-We can extend the information the */info* provides by adding an *InfoContributor* configuration class as:
+We can extend the information exposed by */info* by adding an *InfoContributor* configuration class:
 
 ```java
 @Component
@@ -159,7 +159,7 @@ public class MyCustomConfiguration implements InfoContributor {
 }
 ```
 
-Now, the response from the */info* endpoint of our application will be:
+The */info* endpoint will then return:
 
 ```json
 {
@@ -169,7 +169,7 @@ Now, the response from the */info* endpoint of our application will be:
 
 ### Build Info
 
-All the Spring Boot applications should have the Maven plugin *spring-boot-maven-plugin*. Thanks to this plugin, we can expose the build info:
+All Spring Boot applications should include the *spring-boot-maven-plugin*. This plugin lets us expose build information:
 
 ```xml
 <plugin>
@@ -185,7 +185,7 @@ All the Spring Boot applications should have the Maven plugin *spring-boot-maven
 	</executions>
 </plugin>
 ```
-And finally, the */info* endpoint will be as:
+The */info* endpoint will then return:
 
 ```json
 {
@@ -202,11 +202,11 @@ And finally, the */info* endpoint will be as:
 
 ## Log and LogFile Actuator
 
-These actuators heavily helped us when troubleshoting issues in our environments because we can enable/disable loggers at runtime in order to see *debug* information. Nevertheless, we did need still to search for the logger name and send a post using curl to the log actuator manually. So, this is still kind of manual stuff. Thanks to Spring Boot Admin, you can search for the logger names and change the log levels via the UI. And more, you even can see the logs via the UI.
+These actuators have been very helpful when troubleshooting issues because they let us enable or disable loggers at runtime to see *debug* information. However, we still had to look up logger names and send requests to the log actuator manually. Spring Boot Admin makes this easier: we can search for logger names, change log levels, and view logs in the UI.
 
-In order to enable the log actuator, you don't need to do anything. For the LogFile actuator, you need to configure your Spring Boot client with the location of the traces of your app via the configuration file:
+You don't need to configure the Log actuator. To use the LogFile actuator, configure your Spring Boot client with the location of your application's log files:
 
-```
+``` properties
 spring.application.name=hive-gw
 spring.boot.admin.url=http://localhost:8181
 
@@ -217,9 +217,9 @@ logging.file=/opt/spring-boot/logs/hiveGateway.log
 
 ## Health Actuator
 
-In real environments, when clients start complaining because something is not working, most of the times is caused by a third party system stopped working. 
+In real-world environments, complaints that an application isn't working are often caused by a third-party system being unavailable.
 
-As a resolution, we started adding health checks. As many as we needed. And exposing them via the */health* actuator using the *AbstractHealthIndicator*:
+To address this, we started adding as many health checks as we needed and exposing them through the */health* actuator using the *AbstractHealthIndicator*:
 
 ```java
 @Configuration
@@ -250,13 +250,13 @@ public class MyHealthCheck extends AbstractHealthIndicator {
 }
 ```
 
-Spring Boot Admin will manage when a client is down or up depending to the result of the health actuator. And it will allow us to implement circuit breakers to ensure the whole system will work in all scenarios. 
+Spring Boot Admin reports whether a client is up or down based on the health actuator's response. This helps us monitor service health and identify where circuit breakers may be needed.
 
 ## JavaMelody
 
-JavaMelody is great. It provides lot of metrics about your services, how long they took and the queries your app run. We can see even the sql explain plan that every query made. It also gives an UI where we can view all this. 
+JavaMelody is a great tool. It provides many metrics about your services, including request durations and the queries your application runs. You can even view the SQL execution plan for each query, and it provides a UI for browsing this information.
 
-JavaMelody teams has developed a plugin to Spring Boot Admin 1.X to add a custom tab for each client. In order to enable it, you need to add these dependencies to the Spring Boot Admin server app:
+The JavaMelody team developed a plugin for Spring Boot Admin 1.x that adds a custom tab for each client. To enable it, add these dependencies to the Spring Boot Admin server application:
 
 ```xml
 <!-- Enable Java Melody -->
@@ -272,9 +272,9 @@ JavaMelody teams has developed a plugin to Spring Boot Admin 1.X to add a custom
 </dependency>
 ```
 
-And enable the collect server in the properties too:
+Also enable the collection server in the properties:
 
-```
+``` properties
 server.port=8181
 
 javamelody.collectserver.enabled=true
@@ -283,6 +283,6 @@ javamelody.init-parameters.storage-directory=/tmp/javamelody
 
 # Conclusion
 
-We have configured a Spring Boot Admin application with multiple clients and demostrated how to make use of actuators to extend the information we see in the UI. We also configured JavaMelody.
+We configured a Spring Boot Admin application with multiple clients and demonstrated how to use actuators to extend the information displayed in the UI. We also configured JavaMelody.
 
-There are also other configuration that is out of scope for now like notifications or deploying a cluster of Spring Boot Admin applications. 
+Other options, such as notifications or clustering Spring Boot Admin applications, are out of scope for now.

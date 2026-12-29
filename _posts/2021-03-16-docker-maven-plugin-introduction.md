@@ -5,23 +5,23 @@ date: 2021-03-16
 tags: [ Maven ]
 ---
 
-Most of the times our services need to be integrated to other services or third party components like databases. For example, our service might need a database instance to store or read books. But how can we verify our services logic? In this post, we'll see how we can use the [Docker Maven plugin](https://github.com/fabric8io/docker-maven-plugin) to start up third party services and how we can integrate it with our integration tests. 
+Most services need to integrate with other services or third-party components such as databases. For example, a service might need a database to store or retrieve books. How can we verify the service logic? In this post, we'll use the [Docker Maven plugin](https://github.com/fabric8io/docker-maven-plugin) to start third-party services and integrate them with our tests.
 
-Of course, we want to avoid manual verification/testing, instead we're looking for a test coverage that ensure our logic is fully working and also to avoid regression issues in the future. 
+We want to avoid manual verification and testing. Instead, we want test coverage that verifies our logic and helps prevent regressions.
 
 ## Why Integration Tests?
 
-There are several testing strategies. Among them, we can find Unit Testing and Integration Testing:
-- **Unit Testing** - to ensure our logic is behaving as expected at method level. These tests are named with `*Test.java` and are executed by the [Surefire Maven plugin](https://maven.apache.org/surefire/maven-surefire-plugin/).
-- **Integration Testing** - to ensure our logic is behaving as expected at service level, including the integration with third party systems. These tests are named with `*IT.java` and are executed by the [Failsafe Maven plugin](https://maven.apache.org/surefire/maven-failsafe-plugin/).
+There are several testing strategies, including unit and integration testing:
+- **Unit testing:** Verifies behavior at the method level. These tests are typically named `*Test.java` and run with the [Maven Surefire plugin](https://maven.apache.org/surefire/maven-surefire-plugin/).
+- **Integration testing:** Verifies behavior at the service level, including interactions with third-party systems. These tests are typically named `*IT.java` and run with the [Maven Failsafe plugin](https://maven.apache.org/surefire/maven-failsafe-plugin/).
 
-The different between each one is clear enough: our focus in unit testing is to verify every single behaviour at method level, and for doing so, we're allowed to use mocks. For integration testing is about to verify services, so we should write the tests in the most realistic way to ensure that our services work fine using third parties.
+The difference is straightforward: unit tests verify behavior at the method level, and we can use mocks. Integration tests verify services, so we should make them realistic enough to ensure that our services work correctly with third-party systems.
 
-Why is so important to note this difference? Apart from that separating concerns is a good practice in testing too, because surefire and failsafe Maven plugins are designed differently to follow different purposes as we'll see in the next section.
+Why is this distinction important? Separating concerns is good testing practice, and the Surefire and Failsafe Maven plugins are designed for different purposes, as we'll see next.
 
 ## Docker Maven Plugin
 
-If we don't have the failsafe plugin in our `pom.xml` file, let's add it first: 
+If `pom.xml` does not already include the Failsafe plugin, let's add it:
 
 ```xml
 <build>
@@ -41,7 +41,7 @@ If we don't have the failsafe plugin in our `pom.xml` file, let's add it first:
 </build>
 ```
 
-Now, let's add the Docker Maven plugin in our `pom.xml` file:
+Now add the Docker Maven plugin to `pom.xml`:
 
 ```xml
 <build>
@@ -76,13 +76,13 @@ Now, let's add the Docker Maven plugin in our `pom.xml` file:
 </build>
 ```
 
-The failsafe Maven plugin allows to add hooks before and after the integration test execution using the `pre-integration-test` and `post-integration-test`. Here, we're configuring the plugin to start the images before running the integration tests and stopping them afterward regardless of the result of the tests (so no containers will remain up and running).
+The Failsafe Maven plugin provides hooks before and after integration tests through `pre-integration-test` and `post-integration-test`. Here, we're configuring it to start the images before the tests and stop them afterward, regardless of the test results, so no containers remain running.
 
-Under the images field, we configure our third party system or service using Docker. We'll see some examples later.
+Under the `images` field, we configure the third-party systems or services to run in Docker. We'll see some examples later.
 
 ### Update Properties from Maven to Tests
 
-Let's imagine that the image boots up and listens at localhost:5555. How can we configure our integration tests to use the port 5555? Again Maven makes it really simpler, let's use the resources plugin:
+Suppose the image starts and listens on `localhost:5555`. How can we configure our integration tests to use that port? Maven makes this simple with the resources plugin:
 
 ```xml
 <properties>
@@ -103,17 +103,17 @@ Let's imagine that the image boots up and listens at localhost:5555. How can we 
 </build>
 ```
 
-And having this property file in our services, `application.properties`:
+Add this property to the service's `application.properties`:
 
 ```prop
 database.url=localhost:${service.port}
 ```
 
-Maven will automatically overwrite `${service.port}` to `5555`.
+Maven will automatically replace `${service.port}` with `5555`.
 
 ### Using Random Ports
 
-In order to avoid conflicts, it's a good practice to use random ports. Let's see how to achieve this using the `build-helper-maven-plugin` Maven plugin:
+To avoid port conflicts, it's good practice to use random ports. We can do this with the `build-helper-maven-plugin`:
 
 ```xml
 <build>
@@ -161,11 +161,11 @@ In order to avoid conflicts, it's a good practice to use random ports. Let's see
 </build>
 ```
 
-Now, the `build-helper-maven-plugin` Maven plugin will pick a random port and next we'll be using it to map it to 5555 when running the Docker image.
+The `build-helper-maven-plugin` selects a random port, which we then map to port 5555 in the Docker image.
 
 ### Examples
 
-I will write here some images that have been useful for me so far:
+Here are some Docker images I've found useful:
 
 - **MySQL image:**
 
@@ -266,4 +266,4 @@ I will write here some images that have been useful for me so far:
 
 ## Conclusion
 
-As we can see, Docker Maven plugin can be really useful and works like a charm as an alternative to [Testcontainers](https://www.testcontainers.org/).
+As we can see, the Docker Maven plugin can be useful as an alternative to [Testcontainers](https://www.testcontainers.org/).

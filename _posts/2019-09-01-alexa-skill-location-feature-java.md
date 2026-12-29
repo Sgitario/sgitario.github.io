@@ -5,21 +5,21 @@ date: 2019-09-04
 tags: [ Alexa ]
 ---
 
-I wrote [my first tutorial](https://sgitario.github.io/alexa-skills-notes/) for creating a Skill in Alexa almost a year ago. Recently, I wanted to create a skill that provide the conditions of the most closest beach according to your current location. How can we get the user location? I found many sources but all of them were written in node.js. Let's use Java 8 here.
+I wrote [my first tutorial](https://sgitario.github.io/alexa-skills-notes/) about creating an Alexa skill almost a year ago. Recently, I wanted to create a skill that reports the conditions at the nearest beach based on the user's current location. How can we get the user's location? I found several resources, but they were all written in Node.js. Let's use Java 8 instead.
 
-> First all, we cannot test the location services in either the Alexa Simulator or devices that do not have location features.
+> First of all, we cannot test location services in the Alexa Simulator or on devices that do not support location features.
 
-## 1.- Enable Permission from Skill developer console
+## 1. Enable Location Permissions in the Skill Developer Console
 
-Go to [the developer console](https://developer.amazon.com/alexa), click Edit for your skill page to open your skill and select Build > Permissions to enable the Location Services button.
+Go to [the developer console](https://developer.amazon.com/alexa), click **Edit** for your skill, and select **Build > Permissions** to enable the **Location Services** button.
 
 ![Alexa Location permission]({{ site.url }}{{ site.baseurl }}/images/alexa-skill-location.png)
 
-Without doing so, your skill cannot ask the customer for permissions to use location information.
+Without this permission, your skill cannot ask customers to share their location.
 
-## 2.- Modify your AWS Lambda service
+## 2. Update Your AWS Lambda Service
 
-In summary, we need to check whether your device is compatible with geolocation, then check whether we have the permission to get the user location and finally, proceed with the received location or ask for the "playa".
+In summary, we check whether the device supports geolocation, then verify that we have permission to access the user's location. Finally, we use the received location or ask the user to enable location services.
 
 ```java
 private static final String GEO_PERMISSION = "alexa::devices:all:geolocation:read";
@@ -82,4 +82,4 @@ private String searchBeach(Coordinate location) {
 
 ## Summary
 
-This tutorial has followed the official documentation [here](https://developer.amazon.com/es/docs/custom-skills/location-services-for-alexa-skills.html#configure-your-skill-to-use-location-services).
+This tutorial follows the [official documentation](https://developer.amazon.com/es/docs/custom-skills/location-services-for-alexa-skills.html#configure-your-skill-to-use-location-services).

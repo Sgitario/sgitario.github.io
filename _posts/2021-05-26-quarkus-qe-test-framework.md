@@ -5,27 +5,27 @@ date: 2021-05-26
 tags: [ Quarkus ]
 ---
 
-In my entire career, there is something I've always been very passionated about: frameworks. I think everything started the first time I met the Spring ecosystem or maybe when I was a .NET developer. Either way, I've always enjoyed really curated APIs and the usage of well known patterns to integrate different components. And that's also why I was so excited when I joined in [the Quarkus](https://github.com/quarkusio/quarkus) project as Quality Engineer. 
+Throughout my career, I've been passionate about frameworks. That started when I first encountered the Spring ecosystem, or perhaps when I was a .NET developer. Either way, I've always enjoyed well-designed APIs and established patterns for integrating components. That's why I was excited to join the [Quarkus](https://github.com/quarkusio/quarkus) project as a Quality Engineer.
 
-My contributions in Quarkus are related to ensure the quality of integrations and the framework. So far, we have a lot of test suites that cover:
+My work on Quarkus focuses on ensuring the quality of its integrations and the framework. We already have many test suites covering:
 - OpenShift deployments
 - Baremetal testing
 - Dev mode testing
 
-However, from the beginning there was something I was missing from the beginning: an single test suite that allow us to write a single test to be run against any kind of environment (OpenShift/K8s/AWS/...) and easily deploy multiple Quarkus applications as part of the same test case. And this was my motivation to propose a new [Quarkus QE test framework](https://github.com/quarkus-qe/quarkus-test-framework).
+However, one thing was missing: a single test suite that lets us write a test once, run it in any environment (OpenShift, Kubernetes, AWS, and others), and easily deploy multiple Quarkus applications as part of the same test case. This motivated me to propose the [Quarkus QE test framework](https://github.com/quarkus-qe/quarkus-test-framework).
 
-I'm pleased to announce that [the first release](https://github.com/quarkus-qe/quarkus-test-framework/releases/tag/0.0.1) of the Quarkus QE test framework has been already released and the next release is already full of surprises!
+I'm pleased to announce that [the first release](https://github.com/quarkus-qe/quarkus-test-framework/releases/tag/0.0.1) of the Quarkus QE test framework is available. The next release already has some exciting features in the works!
 
 The main features are:
-- Easily deploy multiple Quarkus applications and third party components in a single test
-- Write the test case once and run it everywhere (cloud, bare metal, etc)
-- Developer and Test friendly
-- Quarkus features focused (allow defining custom source classes, build/runtime properties, etc)
-- Test isolation: for example, in OpenShift or Kubernetes, tests will be executed in an ephemeral namespace 
+- Easily deploy multiple Quarkus applications and third-party components in a single test.
+- Write a test once and run it anywhere (in the cloud, on bare metal, and more).
+- Developer- and tester-friendly.
+- Focus on Quarkus features, such as defining custom source classes and build-time or runtime properties.
+- Isolate tests; for example, on OpenShift or Kubernetes, each test runs in an ephemeral namespace.
 
 ## Getting Started
 
-In order to write Quarkus application in your tests, you first need to add the core dependency in your `pom.xml` file;
+To use Quarkus applications in your tests, first add the core dependency to `pom.xml`:
 
 ```xml
 <dependency>
@@ -34,7 +34,7 @@ In order to write Quarkus application in your tests, you first need to add the c
 </dependency>
 ```
 
-Then, let's write our first test case:
+Then write the first test case:
 
 ```java
 @QuarkusScenario
@@ -70,27 +70,27 @@ public class PingPongResourceIT {
 }
 ```
 
-This test spans three Quarkus applications in a single test case. 
+This test runs three Quarkus applications in a single test case.
 
-We can run our test suite by:
+Run the test suite with:
 
-```
+``` bash
 mvn clean verify
 ```
 
-We've writen our test case once, let's run it in different environments:
+We've written the test case once; now let's run it in different environments:
 
 - Native
 
-```
+``` bash
 mvn clean verify -Dnative
 ```
 
-The framework will build all the Quarkus applications in Native and run it. All you need to do is to add a Maven profile as stated in [the docs](https://github.com/quarkus-qe/quarkus-test-framework#native).
+The framework builds all the Quarkus applications in native mode and runs them. Add a Maven profile as described in [the documentation](https://github.com/quarkus-qe/quarkus-test-framework#native).
 
 - OpenShift
 
-If our test case supports OpenShift scenarios, we need to explicitly say it by extending our test case:
+If our test case supports OpenShift scenarios, we need to declare this by extending the test case:
 
 ```java
 @OpenShiftScenario
@@ -98,15 +98,15 @@ public class OpenShiftPingPongResourceIT extends PingPongResourceIT {
 }
 ```
 
-Which is even more useful, we can choose the deployment strategy to use between:
-- `@OpenShiftScenario(deployment = OpenShiftDeploymentStrategy.Build)` - uses a custom template to deploy the components into OpenShift
-- `@OpenShiftScenario(deployment = OpenShiftDeploymentStrategy.UsingContainerRegistry)` - will push the Quarkus application image into an intermediate container registry that will use OpenShift to pull the Quarkus application image from
-- `@OpenShiftScenario(deployment = OpenShiftDeploymentStrategy.UsingOpenShiftExtension)` - will use the Quarkus OpenShift extension to deploy the Quarkus application (this method does not support to select custom classes)
-- `@OpenShiftScenario(deployment = OpenShiftDeploymentStrategy.UsingOpenShiftExtensionAndDockerBuildStrategy)` - will use the Quarkus OpenShift extension and Docker build strategy to deploy the Quarkus application (this method does not support to select custom classes)
+We can also choose a deployment strategy:
+- `@OpenShiftScenario(deployment = OpenShiftDeploymentStrategy.Build)`: Uses a custom template to deploy the components to OpenShift.
+- `@OpenShiftScenario(deployment = OpenShiftDeploymentStrategy.UsingContainerRegistry)`: Pushes the Quarkus application image to an intermediate container registry, which OpenShift then pulls from.
+- `@OpenShiftScenario(deployment = OpenShiftDeploymentStrategy.UsingOpenShiftExtension)`: Uses the Quarkus OpenShift extension to deploy the application. This method does not support selecting custom classes.
+- `@OpenShiftScenario(deployment = OpenShiftDeploymentStrategy.UsingOpenShiftExtensionAndDockerBuildStrategy)`: Uses the Quarkus OpenShift extension with the Docker build strategy. This method does not support selecting custom classes.
 
 - Kubernetes
 
-Similarly than in OpenShift:
+Kubernetes works similarly to OpenShift:
 
 ```java
 @KubernetesScenario
@@ -116,9 +116,9 @@ public class KubernetesPingPongResourceIT extends PingPongResourceIT {
 
 ### Containers
 
-What about tests that need integration with third party components like databases or message brokers? We could easily use [Testcontainers](https://www.testcontainers.org/) to achieve this feature, however this test would not be compatible when running it in OpenShift or Kubernetes or other cloud infrastructure. So, test framework to the rescue!
+What if tests need third-party components such as databases or message brokers? We could use [Testcontainers](https://www.testcontainers.org/), but those tests would not work as-is on OpenShift, Kubernetes, or other cloud infrastructure. The test framework provides an abstraction for this.
 
-First, we need an additional module:
+First, add the additional module:
 
 ```xml
 <dependency>
@@ -127,7 +127,7 @@ First, we need an additional module:
 </dependency>
 ```
 
-Now, we can deploy services via docker:
+Now we can deploy services with Docker:
 
 ```java
 @QuarkusScenario
@@ -145,19 +145,19 @@ public class GreetingResourceIT {
 }
 ```
 
-When running it on baremetal, internally it's using Testcontainers. But we have an abstraction layer of the container that makes the service worked also when extending the test suite in OpenShift and Kubernetes.
+When running on bare metal, the framework uses Testcontainers internally. The container abstraction also lets the service run when the test suite is extended to OpenShift or Kubernetes.
 
 ### Architecture
 
-This framework is designed to follow **extension model** patterns. Therefore, we can extend any functionality just by adding other dependencies that extend the current functionality. As an example, Quarkus applications will be deployed locally, but if we add the OpenShift or the Kubernetes modules, we can run the same test it in OpenShift/K8s just by adding the `@OpenShiftScenario` or `@KubernetesScenario` as we have just seen above.
+This framework follows the **extension model**. We can extend its functionality by adding dependencies that provide additional features. For example, Quarkus applications run locally by default, but adding the OpenShift or Kubernetes modules lets us run the same test there by adding `@OpenShiftScenario` or `@KubernetesScenario`.
 
-![Create a new Skill form]({{ site.url }}{{ site.baseurl }}/images/quarkusqe_test_framework_components.png)
+![Quarkus QE test framework components]({{ site.url }}{{ site.baseurl }}/images/quarkusqe_test_framework_components.png)
 
 ## Future
 
-There is still a lot of working in progress and some of the future enhancements are:
+There is still a lot of work in progress. Planned enhancements include:
 
-- Run tests in parallel (at the moment, this is limited by the usage of testcontainers and the OC CLI tool)
-- Add AWS support
-- Add Source to Image deployments support for OpenShift
-- Add tracing of measurements for test execution and service start/stop performance
+- Run tests in parallel (currently limited by Testcontainers and the `oc` CLI).
+- Add AWS support.
+- Support Source-to-Image deployments on OpenShift.
+- Add tracing and measurements for test execution and service start/stop performance.

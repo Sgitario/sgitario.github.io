@@ -4,9 +4,9 @@ title: JPA + Hibernate Cascade Scenarios
 date: 2016-08-11
 tags: [ Hibernate ]
 ---
-After playing with entity relationships in Hibernate, I wanted to write my notes about the Cascade options and some scenarios for each one. At the end of this post, find a table to match the Cascade Types in Hibernate to JPA and the link to the source code in github.
+After experimenting with entity relationships in Hibernate, I wanted to document the cascade options and some scenarios for each one. At the end of this post, you'll find a table mapping Hibernate cascade types to JPA and a link to the source code on GitHub.
 
-In the example, we only use a ManyToOne relationship: a role can have many users and an user can have only one role.
+In this example, we use only a many-to-one relationship: a role can have many users, and a user can have only one role.
 
 ```java
 package com.sgitario.hibernate.cascade.entities;
@@ -80,7 +80,7 @@ This is the scenario:
  }
 ```
 
-```
+``` plain
 Queries: 
 *****: Saving Role
 Hibernate: call next value for hibernate_sequence
@@ -97,7 +97,7 @@ Hibernate: select role0_.id as id1_0_0_, role0_.C_ROLE_NAME as C_ROLE_N2_0_0_ fr
 Hibernate: update Role set C_ROLE_NAME=? where id=?
 ```
 
-With no cascade, you need to save/update the entity and the child entity everytime you make an action. Also, the parent and child entities will be readded to the managed context after a save/update (see #1).
+Without cascading, you must save or update the parent and child entities separately each time you make a change. After a save or update, both entities are re-added to the persistence context (see #1).
 
 # Persist Cascade
 
@@ -128,7 +128,7 @@ This is the scenario:
 ```
 
 Queries:
-```
+``` plain
 *****: Saving User #1
 Hibernate: call next value for hibernate_sequence
 Hibernate: call next value for hibernate_sequence
@@ -143,7 +143,7 @@ Hibernate: select role0_.id as id1_0_0_, role0_.C_ROLE_NAME as C_ROLE_N2_0_0_ fr
 Hibernate: update Role set C_ROLE_NAME=? where id=?
 ```
 
-With persist cascade, the related entities will be saved/updated when the parent is saved #1, but not updated #2.
+With persist cascade, the related entities are persisted when the parent is persisted (#1), but they are not updated when the parent is updated (#2).
 
 # Merge Cascade
 
@@ -172,7 +172,7 @@ This is the scenario:
 ```
 
 Queries:
-```
+``` plain
 *****: Saving Role
 Hibernate: call next value for hibernate_sequence
 Hibernate: insert into Role (C_ROLE_NAME, id) values (?, ?)
@@ -185,7 +185,7 @@ Hibernate: update Role set C_ROLE_NAME=? where id=?
 Hibernate: update UserWithMergeCascade set C_FIRSTNAME=?, C_LASTNAME=?, role=? where id=?
 ```
 
-With merge cascade as in no cascade, you need to save every entity individually. Then the child entities will be updated when the parent entity is merged/saved, see #1.
+With merge cascade, the child entities are updated when the parent entity is merged or saved (see #1).
 
 # Remove Cascade
 
@@ -213,7 +213,7 @@ This is the scenario:
 ```
 
 Queries:
-```
+``` plain
 *****: Saving Role
 Hibernate: call next value for hibernate_sequence
 Hibernate: insert into Role (C_ROLE_NAME, id) values (?, ?)
@@ -227,8 +227,7 @@ Hibernate: delete from UserWithRemoveCascade where id=?
 Hibernate: delete from Role where id=?
 ```
 
-With remove cascade, the child entities will be removed if the parent is deleted, see #1. Bear in mind that the use case of the remove cascade is when removing parent entities. Another scenario is when we remove the relationship (when it's 
-a list, doing a list.remove(x)), for this we have the remove_orphan.
+With remove cascade, the child entities are removed when the parent is deleted (see #1). This cascade is intended for deleting parent entities. Removing a relationship—for example, calling `list.remove(x)`—is a different scenario; for that, we can use orphan removal.
 
 ```java
  @OneToMany(cascade = CascadeType.REMOVE, orphanRemoval = true)
@@ -240,16 +239,16 @@ a list, doing a list.remove(x)), for this we have the remove_orphan.
 
 # More Cascade options
 From JPA:
-- ALL: All cascade types in one.
-- DETACH: It detaches all child entities if a “manual detach” occurs in parent entity. It implies more queries.
-- REFRESH: When the entity manager has references of the parent entity in memory and this parent entity is saved/merged, then all these references and its child relationships will be refreshed (retrieved again from DB).
+- ALL: Includes all cascade types.
+- DETACH: Detaches all child entities when the parent entity is manually detached. This may require additional queries.
+- REFRESH: When the entity manager holds references to the parent entity in memory and the parent is refreshed, those references and its child relationships are refreshed from the database.
 
 From Hibernate, the more popular JPA provider, there are some more options:
-- SAVE_ACTION: When the Hibernate session is called with saveOrUpdate.
-- REPLICATE: When the parent entity state needs to be mirrored between two distinct DataSources
-- LOCK: More about this lock and scenarios here.
+- SAVE_ACTION: Used when the Hibernate session is called with `saveOrUpdate`.
+- REPLICATE: Used when the parent entity's state needs to be mirrored between two distinct data sources.
+- LOCK: See more about this lock and its use cases here.
 
 # Conclusion
-Analyze the implications of using one cascade type or another. A wrong cascade type might cause lot of unnecessary queries in database.
+Consider the implications of each cascade type. Choosing the wrong one can cause many unnecessary database queries.
 
-Source Code in [GitHub](https://github.com/Sgitario/Java-Hibernate-Examples)
+Source code on [GitHub](https://github.com/Sgitario/Java-Hibernate-Examples)

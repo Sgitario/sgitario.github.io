@@ -5,48 +5,48 @@ date: 2024-05-03
 tags: [ Java, Quarkus ]
 ---
 
-One of the most important parts when implementing a microservice architecture is to think about resilience strategies in your applications. How will your service behave after failures? There are a few very well known patterns to ensure the resillience of your services like Circuit Breakers, Fallbacks, Timeouts and Retries. In this post, we'll focus on the Exponential Backoff Retry pattern in Quarkus services.
+An important part of implementing a microservice architecture is choosing resilience strategies. How should a service behave after a failure? Common patterns include circuit breakers, fallbacks, timeouts, and retries. In this post, we'll focus on the Exponential Backoff Retry pattern in Quarkus.
 
 # Introduction
 
-What is the Exponential Backoff Retry pattern about? The simple Retry strategy will attempt to perform one logic every X seconds when an exception occurs. For example, we want to call one service and if an exception happens, I want to retry up to 3 times every 1 second. But what if the service we're trying to reach out, it's very unstable/can only handle a few requests/needs long startup times, in this scenario is where the Exponential Backoff Retry strategy comes to play. The strategy will retry with a delay among retries that will exponentially increase up to a max duration. Let's say that I want to retry up to 7 times with a backoff factor of 2, with a delay of 3 seconds and a max duration of 30 seconds, then:
+What is the Exponential Backoff Retry pattern? A basic retry strategy attempts an operation again after a fixed delay when an exception occurs. For example, we might retry a service call up to three times, waiting one second between attempts. But what if the service is unstable, can handle only a few requests, or needs time to start? Exponential backoff increases the delay between attempts up to a maximum. For example, with seven attempts, a backoff factor of two, an initial delay of three seconds, and a maximum delay of 30 seconds:
 
-1. attempt at 3 seconds (because the delay was set to 3 seconds)
-2. attempt at 6 seconds (doing factor x previous delay = 2 x 3 = 6 seconds)
-3. attempt at 12 seconds
-4. attempt at 24 seconds
-5. attempt at 30 seconds (because the max duration limit is 30 seconds)
-6. attempt at 30 seconds
-7. attempt at 30 seconds
+1. Attempt after 3 seconds (the initial delay).
+2. Attempt after 6 seconds (2 × 3 seconds).
+3. Attempt after 12 seconds.
+4. Attempt after 24 seconds.
+5. Attempt after 30 seconds (the maximum delay).
+6. Attempt after 30 seconds.
+7. Attempt after 30 seconds.
 
-And no more retries will be made since the max attempts was set to 7. 
+No further retries are made because the maximum number of attempts is seven.
 
-I hope the concept is clear enough. Otherwise, there is much more information about it online with many more examples. 
+I hope that makes the concept clear. There are many more explanations and examples available online.
 
 # Quarkus service
 
-Let's now see how to use the Exponential Backoff Retry strategy in Quarkus. Our use case is really simple and easy to understand: we're going to implement a couple of REST services: one GET resource that will simply return "Hello, <name>" and another GET resource that will use a REST Client to invoke the first GET resource. For doing this, we're going to use the following Quarkus extensions:
+Now let's see how to use exponential backoff in Quarkus. Our use case is simple: we'll implement two REST services. One GET resource returns "Hello, <name>"; another uses a REST Client to call it. We'll use these Quarkus extensions:
 
-- [Resteasy Reactive](https://quarkus.io/guides/resteasy-reactive): REST support
-- [REST Client Reactive](https://quarkus.io/guides/rest-client): REST Client support
+- [RESTEasy Reactive](https://quarkus.io/guides/resteasy-reactive): REST support.
+- [REST Client Reactive](https://quarkus.io/guides/rest-client): REST client support.
 
-First of all, we need to create the Quarkus application from zero using the Quarkus Maven plugin:
+First, create the Quarkus application from scratch using the Quarkus Maven plugin:
 
 ```s
 mvn io.quarkus.platform:quarkus-maven-plugin:3.10.0:create -Dextensions=resteasy-reactive,rest-client-reactive
 ```
 
-After providing your group ID and the artefact name, go to the generated folder.
+After providing the group ID and artifact name, move into the generated directory.
 
-If everything is correct, you can run the application in DEV mode by doing:
+If everything is set up correctly, run the application in dev mode:
 
 ```s
 mvn quarkus:dev
 ```
 
-## Add the Hello resource:
+## Add the Hello Resource
 
-Let's add the hello resource:
+Let's add the Hello resource:
 
 ```java
 @Path("/hello")
@@ -61,16 +61,16 @@ public class GreetingResource {
 }
 ```
 
-And when calling to this resource, you should see:
+When we call this resource, we should see:
 
 ```s
 curl localhost:8080/hello/Jose
 > Hello, Jose
 ```
 
-## Add the REST Client service:
+## Add the REST Client Service
 
-Next, we're going to create our client to call our Hello resource:
+Next, create a client to call the Hello resource:
 
 ```java
 @RegisterRestClient(configKey = "greeting-client")
@@ -82,13 +82,13 @@ public interface GreetingClient {
 }
 ```
 
-Then, configure the client to use the same service:
+Then configure the client to use the same service:
 
-```
+``` plain
 quarkus.rest-client."greeting-client".url=http://localhost:8080
 ```
 
-And expose the client via another resource:
+Expose the client through another resource:
 
 ```java
 @Path("/client")
@@ -106,16 +106,16 @@ public class RestClientResource {
 }
 ```
 
-Now, if we call to the new resource "/client", we should see: 
+Now, if we call the new `/client` resource, we should see:
 
 ```s
 curl localhost:8080/client/Jose
 > From client: Hello, Jose
 ```
 
-## Make our Hello service faulty
+## Make the Hello Service Fail
 
-Let's introduce a bug in our hello service by simply throwing an exception in the Hello resource:
+Let's simulate a failure by throwing an exception from the Hello resource:
 
 ```java
 @Path("/hello")
@@ -135,21 +135,21 @@ public class GreetingResource {
 }
 ```
 
-Now, if we tick the resources again, we'll see that the call failed with "HTTP/1.1 500 Internal Server Error" and in the service logs, you should see:
+If we call the resource again, the request fails with "HTTP/1.1 500 Internal Server Error." The service logs should show:
 
-```
+``` plain
 2024-05-03 10:13:03,191 INFO  [io.sgi.GreetingResource] (executor-thread-1) Handling hello request: Jose
 ```
 
-## Let's retry!
+## Add Retries
 
-Let's configure our application to retry up to 5 times. For doing this, we are going to add [the Smallrye Fault Tolerance](https://quarkus.io/guides/smallrye-fault-tolerance) quarkus extension:
+Let's configure the application to retry up to five times. To do this, add the [SmallRye Fault Tolerance](https://quarkus.io/guides/smallrye-fault-tolerance) Quarkus extension:
 
 ```s
 mvn quarkus:add-extension -Dextensions='smallrye-fault-tolerance'
 ```
 
-And add the `@Retry` annotation in our REST Client interface:
+Then add the `@Retry` annotation to the REST Client interface:
 
 ```java
 @RegisterRestClient(configKey = "greeting-client")
@@ -162,9 +162,9 @@ public interface GreetingClient {
 }
 ```
 
-When calling the client resource again `curl -v localhost:8080/client/Jose`, we should now see several attempts in the service logs:
+When we call the client resource again with `curl -v localhost:8080/client/Jose`, we should see several attempts in the service logs:
 
-```
+``` plain
 2024-05-03 10:17:02,367 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose
 2024-05-03 10:17:02,381 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose
 2024-05-03 10:17:02,442 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose
@@ -173,7 +173,7 @@ When calling the client resource again `curl -v localhost:8080/client/Jose`, we 
 2024-05-03 10:17:02,463 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose
 ```
 
-But this is the simple retry strategy, let's now configure the exponential backoff retry strategy. For doing this, we need to simply add the `@ExponentialBackoff` annotation along with the `@Retry` annotation:
+This is the basic retry strategy. To use exponential backoff, add the `@ExponentialBackoff` annotation alongside `@Retry`:
 
 ```java
 @RegisterRestClient(configKey = "greeting-client")
@@ -187,9 +187,9 @@ public interface GreetingClient {
 }
 ```
 
-And finally, when calling again to our client resource, we should see the attempts in the service logs at the expected time:
+When we call the client resource again, the service logs should show attempts at the expected intervals:
 
-```
+``` plain
 2024-05-03 10:37:09,335 INFO  [io.sgi.GreetingResource] (executor-thread-1) Handling hello request: Jose // first call
 2024-05-03 10:37:18,643 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose // 1 second of delay
 2024-05-03 10:37:21,834 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose // factor x previous delay = 3 seconds
@@ -201,13 +201,13 @@ And finally, when calling again to our client resource, we should see the attemp
 2024-05-03 10:40:52,067 ERROR [io.qua.ver.htt.run.QuarkusErrorHandler] (executor-thread-1) HTTP Request to /client/Jose failed, error id: 1061e587-8ca9-4cbe-bf94-bf36d3e6bb07-2: org.jboss.resteasy.reactive.ClientWebApplicationException: Received: 'Internal Server Error, status code 500' when invoking: Rest Client method: 'io.sgitario.GreetingClient#hello'
 ```
 
-**Note** that the times are not fully exact since we're seeing the log times, not the CPU timer. 
+**Note:** The times are not exact because we're looking at log timestamps, not a CPU timer.
 
-## Limitations of the Smallrye Fault Tolerance API to configure the retry settings at runtime
+## Limitations of the SmallRye Fault Tolerance API for Runtime Retry Configuration
 
-The previous example configured the retry using fixed settings which means that for example we can't increase or decrease the max retries at runtime using a property. 
+The previous example used fixed retry settings, so we couldn't change the maximum number of retries at runtime through a property.
 
-Unfortunately, the API provided by the Smallrye Fault Tolerance quarkus extension lacks of the property binding to be used directly in the `@Retry` annotations like we can use in other frameworks. So, we can't do the following:
+Unfortunately, the SmallRye Fault Tolerance Quarkus extension does not support property binding directly in `@Retry` annotations as some other frameworks do. Therefore, we can't write:
 
 ```java
 @RegisterRestClient(configKey = "greeting-client")
@@ -220,15 +220,15 @@ public interface GreetingClient {
 }
 ```
 
-There is a dedicated section in the [the Smallrye Fault Tolerance extension guide](https://quarkus.io/guides/smallrye-fault-tolerance#runtime-configuration), where it explains how to do it using the fully-qualified-class-name/method-name as:
+The [SmallRye Fault Tolerance guide](https://quarkus.io/guides/smallrye-fault-tolerance#runtime-configuration) explains how to configure this using a fully qualified class and method name:
 
-```
+``` plain
 io.sgitario.GreetingClient/hello/Retry/maxRetries=3
 ```
 
-The problem is that the REST Client internally uses an auto-generated resource and hence this is not working for REST Clients (and also other frameworks that auto-generate code which is quite common in Quarkus).
+The REST Client uses an auto-generated resource internally, so this approach does not work for REST Clients or other frameworks that generate code, which is common in Quarkus.
 
-To make it to work, we need to move the `@Retry` and `@ExponentialBackoff` annotations from the GreetingClient interface to the RestClientResource resource:
+To make this work, move `@Retry` and `@ExponentialBackoff` from the `GreetingClient` interface to the `RestClientResource`:
 
 ```java
 @Path("/client")
@@ -248,16 +248,16 @@ public class RestClientResource {
 }
 ```
 
-And add the following properties:
+Then add the following properties:
 
-```
+``` plain
 io.sgitario.RestClientResource/helloViaClient/Retry/maxRetries=8
 io.sgitario.RestClientResource/helloViaClient/ExponentialBackoff/maxDelay=10000
 ```
 
 Then, after calling the client resource again, we should see the following service logs:
 
-```
+``` plain
 2024-05-03 10:59:22,536 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose
 2024-05-03 10:59:28,688 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose
 2024-05-03 10:59:40,577 INFO  [io.sgi.GreetingResource] (executor-thread-2) Handling hello request: Jose
@@ -266,20 +266,20 @@ Then, after calling the client resource again, we should see the following servi
 ...
 ```
 
-But wait... the `Retry/maxRetries=8` works, but not the `ExponentialBackoff/maxDelay=10000` (it's using the default of 60 seconds). 
+However, `Retry/maxRetries=8` works, but `ExponentialBackoff/maxDelay=10000` does not; it uses the default of 60 seconds.
 
-This is indeed another limitation when configuring the retries at runtime.
+This is another limitation when configuring retries at runtime.
 
 ## Solution to configure the retry settings at runtime
 
-As we saw in the previous section, at the moment, the API has a few limitations to configure the retry settings at runtime:
-- it does not work for REST Clients
-- doesn't support property binding (the alternative of using fully qualified class names is trick and prone to errors)
-- can't configure the ExponentialBackoff properties
+As we saw in the previous section, the API currently has several limitations for runtime retry configuration:
+- It does not work for REST Clients.
+- It does not support direct property binding; using fully qualified class names is cumbersome and error-prone.
+- It cannot configure `ExponentialBackoff` properties.
 
-Let's address all the above limitations by creating our custom annotation and using the programmatically API from the Smallrye Fault Tolerance extension. 
+Let's address these limitations by creating a custom annotation and using the programmatic API from the SmallRye Fault Tolerance extension.
 
-First, let's define the annotation we would like to use:
+First, define the annotation we want to use:
 
 ```java
 @InterceptorBinding
@@ -300,9 +300,9 @@ public @interface ExponentialBackoff {
 }
 ```
 
-**Note** that the `@Nonbinding` annotation is needed so the interceptor gets triggered and that all the properties are string based because we want to use a property binding here.
+**Note:** The `@Nonbinding` annotation is required to trigger the interceptor. All properties are strings so we can use property binding.
 
-Next, the interceptor binding implementation for the `@ReplyWith` annotation:
+Next, implement the interceptor binding for the `@ReplyWith` annotation:
 
 ```java
 @Interceptor
@@ -344,9 +344,9 @@ public class ReplyWithInterceptor {
 }
 ```
 
-You can find the full implementation of the interceptor [here](https://github.com/Sgitario/quarkus-exponential-backoff-retry-example/blob/main/src/main/java/io/sgitario/custom/ReplyWithInterceptor.java).
+Find the full interceptor implementation [here](https://github.com/Sgitario/quarkus-exponential-backoff-retry-example/blob/main/src/main/java/io/sgitario/custom/ReplyWithInterceptor.java).
 
-Next, we need to use the new `@ReplyWith` annotation in the REST Client interface:
+Next, use the new `@ReplyWith` annotation in the REST Client interface:
 
 ```java
 @RegisterRestClient(configKey = "greeting-client")
@@ -364,19 +364,19 @@ public interface GreetingClient {
 }
 ```
 
-And provide the properties (if not set, it will use the defaults):
+Then provide the properties. If they are not set, the defaults are used:
 
-```
+``` properties
 my.custom.max-retries=7
 my.custom.delay=1s
 my.custom.factor=2
 my.custom.max-delay=60s
 ```
 
-Finally, the retry settings will use this configuration and we will be able to customise it at runtime by providing different property values.
+The retry settings now use this configuration, so we can customize them at runtime by providing different property values.
 
-# Concusion
+# Conclusion
 
-We have seen how ease is to implement the Exponential Backoff Retry resillience pattern in Quarkus thanks to the Smallrye Fault Tolerance extension and also its limitations when using the annotations API. I've proposed a solution to address all the limitations by using one annotation interceptor and the Smallrye Config to bind the properties. 
+We've seen how easy it is to implement the Exponential Backoff Retry resilience pattern in Quarkus with the SmallRye Fault Tolerance extension, along with the limitations of its annotation API. I proposed a solution using a custom annotation, an interceptor, and SmallRye Config to bind properties.
 
-You can find the full source code of the example [here](https://github.com/Sgitario/quarkus-exponential-backoff-retry-example).
+The full source code is available [here](https://github.com/Sgitario/quarkus-exponential-backoff-retry-example).

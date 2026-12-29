@@ -5,11 +5,11 @@ date: 2019-10-03
 tags: [ Spring, RabbitMQ ]
 ---
 
-Let's write a hands on tutorial about how to implement the request-response message pattern with Spring Cloud. In this tutorial, I've used RabbitMQ but Kafka is also supported.
+Let's write a hands-on tutorial about implementing the request-response messaging pattern with Spring Cloud. This tutorial uses RabbitMQ, but Kafka is also supported.
 
 ## RabbitMQ installation with Docker
 
-Write the *docker-compose.yml* file with:
+Create the *docker-compose.yml* file:
 
 ```yml
 version: '3.5'
@@ -27,17 +27,17 @@ services:
       - "5672:5672"
 ```
 
-And run rabbitmq:
+Then start RabbitMQ:
 
 ```bash
 > docker-compose up
 ```
 
-Now, we have our RabbitMQ instance up and running on port 5672.
+Our RabbitMQ instance is now running on port 5672.
 
 ## Spring Cloud Application
 
-Let's write a very basic spring cloud application using the next *pom.xml*:
+Let's create a basic Spring Cloud application using the following *pom.xml*:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -107,7 +107,7 @@ public class Application {
 }
 ```
 
-The @EnableBinding annotation will make all the magic behind to have a sink processor that process in and out messages.
+The `@EnableBinding` annotation binds messaging channels so that the application can receive and send messages.
 
 ### Consumer
 
@@ -125,11 +125,11 @@ public class Consumer {
 }
 ```
 
-The simpler the better. This consumer listens messages from our INPUT queue and replies to an OUTPUT queue. We receive an integer and generate a string with this index.
+The simpler, the better. This consumer listens for messages from the INPUT queue and replies to the OUTPUT queue. It receives an integer and returns a string containing that value.
 
-Internally, Spring Boot Cloud tags the message with a replyTo header, so the response will be handled only by the origin producer.
+Internally, Spring Cloud Stream adds a `replyTo` header to the message so that the response is routed to the originating producer.
 
-Where the processor is configured as:
+The processor is configured as follows:
 
 ```
 spring.rabbitmq.host=localhost
@@ -179,19 +179,19 @@ public class RequestAndResponseProducer {
 }
 ```
 
-The producer will produce *num* messages and will await until all these messages have been processed by all the consumers.
+The producer sends *num* messages and waits until all of them have been processed by the consumers.
 
-By design, the service will block the current request until all the responses have been fetch.
+By design, the service blocks the current request until all responses have been fetched.
 
 ### Producer using Gateway
 
-Recently, I found an easier approach to deal with the request-reply pattern. This is using [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway).
+Recently, I found an easier way to implement the request-reply pattern: [Spring Cloud Gateway](https://spring.io/projects/spring-cloud-gateway).
 
-The consumer remains as it is. In the other hand, for the producer, we need to define:
+The consumer remains unchanged. For the producer, we need to define:
 
-- Our gateway channel:
+- The gateway channel:
 
-This is not strongly necessary, but the code is clearer with this:
+This is not strictly necessary, but it makes the code clearer:
 
 ```java
 public interface GatewayChannels {
@@ -206,14 +206,14 @@ public interface GatewayChannels {
 }
 ```
 
-With the properties:
+Then configure the properties:
 
-```
+``` properties
 spring.cloud.stream.bindings.request.destination=requests
 spring.cloud.stream.bindings.reply.destination=responses
 ```
 
-Note that the request queue is the input for the consumer and the reply is the output.
+The request queue is the consumer's input, and the reply queue is its output.
 
 - The gateway definition:
 
@@ -225,9 +225,9 @@ public interface QueueGateway {
 }
 ```
 
-This is the entrypoint for our producer. We'll use this gateway to send a payload into the *requestChannel* channel. Note the **byte[]** response... I could not make this gateway to transform the response to a class in a more elegant way. Therefore, this transformation must be done in the producers manually, we'll see this later.
+This is the producer's entry point. We'll use this gateway to send a payload to the *requestChannel*. Note that the response is a **byte[]**. I couldn't find an elegant way to have the gateway convert the response to a class, so the producer needs to do this conversion manually, as we'll see later.
 
-Then, it will wait for a response in the *replyChannel*. Oh wait, but what is the *requestChanel*? Continue:
+The gateway then waits for a response on the *replyChannel*. But what is the *requestChannel*? Read on:
 
 - The integration flow:
 
@@ -245,7 +245,7 @@ public class IntegrationFlowDefinitions {
 }
 ```
 
-This is the trick to send something onto the request channel in rabbitmq. Here, we can amend new headers and perform transformations in order to integrate with the above consumer.
+This integration flow sends a message to the RabbitMQ request channel. Here, we can add headers and transform the message to integrate with the consumer.
 
 - Our producer:
 
@@ -285,20 +285,20 @@ public class RequestAndResponseGateway {
 }
 ```
 
-Our new producer will use the *QueueGateway* class to send request. This call is sync and will wait until any consumer process our request.
+Our producer uses the *QueueGateway* class to send a request. This synchronous call waits until a consumer processes it.
 
 ## Conclusions
 
-What about if the producer is shutdown? None will receive the message will be sent. Indeed, Spring will raise the next exceptions:
+What happens if the producer shuts down? No message will be sent, and no response will be received. Spring raises the following exceptions:
 
-```
+``` plain
 2019-10-03 09:36:33.261  INFO 80288 --- [o-auto-1-exec-1] o.s.a.r.c.CachingConnectionFactory       : Attempting to connect to: [localhost:5672]
 2019-10-03 09:36:33.273  INFO 80288 --- [o-auto-1-exec-1] o.s.a.r.c.CachingConnectionFactory       : Created new connection: rabbitConnectionFactory.publisher#16a3c8d8:0/SimpleConnection@6469658e [delegate=amqp://admin@127.0.0.1:5672/, localPort= 62283]
 2019-10-03 09:36:33.275  INFO 80288 --- [o-auto-1-exec-1] o.s.amqp.rabbit.core.RabbitAdmin         : Auto-declaring a non-durable, auto-delete, or exclusive Queue (input.anonymous.5HvFyAvXQSCgkP2qqe6mIg) durable:false, auto-delete:true, exclusive:true. It will be redeclared if the broker stops and is restarted while the connection factory is alive, but all messages will be lost.
 ```
 
-What about if something goes wrong with the consumer and the message is lost? If something can go wrong, it will. The producer should not wait indefinitely.
+What if something goes wrong with the consumer and the message is lost? If something can go wrong, it will. The producer should not wait indefinitely.
 
-Do I recommend this kind of integrations to handle user requests? NO. I think it breaks the sync nature of queues. Also, I'm a big fan of [SAGA pattern](https://microservices.io/patterns/data/saga.html) where services/consumers/producers should be totally independently each other. In this guide, we coupled the producer with the consumer and we open the door for many things that can go wrong.
+Do I recommend this kind of integration for handling user requests? **No.** I think it breaks the synchronous nature of queues. I'm also a big fan of the [Saga pattern](https://microservices.io/patterns/data/saga.html), where services, consumers, and producers should be independent of one another. In this guide, we coupled the producer and consumer, which opens the door to many failure scenarios.
 
-Source code [here](https://github.com/Sgitario/spring-request-response-pattern).
+Find the source code [here](https://github.com/Sgitario/spring-request-response-pattern).

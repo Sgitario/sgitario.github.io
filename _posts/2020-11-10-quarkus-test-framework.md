@@ -5,17 +5,17 @@ date: 2020-11-10
 tags: [ Quarkus ]
 ---
 
-[Quarkus](https://quarkus.io/) is the most recent popular framework for Java applications aimed to be the reference for cloud-native applications. Its competitor is none other than the all-powerful [Spring Boot](https://spring.io/projects/spring-boot). So, Quarkus has a long path to engage users and for achieving this, the developer experience that needs to be rather than excellence and joyful. In this direction, this post is covering how we can test Quarkus apps as developers.
+[Quarkus](https://quarkus.io/) is a popular Java framework aiming to become a reference for cloud-native applications. One of its competitors is [Spring Boot](https://spring.io/projects/spring-boot). To attract users, Quarkus needs an excellent and enjoyable developer experience. This post covers how developers can test Quarkus applications.
 
-There are two guides of reference from the Quarkus documentation:
+The Quarkus documentation provides two useful guides:
 
 - [Getting Started with Testing](https://quarkus.io/guides/getting-started-testing)
 - [Test Coverage](https://quarkus.io/guides/tests-with-coverage) using [JaCoCo](https://www.eclemma.org/jacoco/).
 
-Basically, what Quarkus can do so far is summarized in the following table:
+The following table summarizes Quarkus's testing features:
 
 | Feature | Description |
-| ------- | ----------- |
+| ------- | --------------------------- | ------- | ----- | ---------------------------- | ---------- |
 | [Use random port in Tests](https://quarkus.io/guides/getting-started-testing#controlling-the-test-port) | Via the `quarkus.http.test-port` property |
 | [Inject Resources in Tests](https://quarkus.io/guides/getting-started-testing#injecting-a-uri) | Using the `@TestHTTPResource` annotation |
 | [Inject Beans in Tests](https://quarkus.io/guides/getting-started-testing#injection-into-tests) | Using the `@Inject` annotation |
@@ -26,24 +26,24 @@ Basically, what Quarkus can do so far is summarized in the following table:
 | [Integration with Mockito](https://quarkus.io/guides/getting-started-testing#mock-support) | We can provide our mocks using `QuarkusMock` or spy beans using `InjectSpy` |
 | [Integration with Testcontainers](https://quarkus.io/guides/getting-started-testing#quarkus-test-resource) | Using `QuarkusTestResourceLifecycleManager` interface |
 
-Having clear what the Quarkus test framework copes with, I'll try to cover more advanced scenarios in this post. 
+Now that we've reviewed the built-in Quarkus testing features, let's cover some more advanced scenarios.
 
-If you are interested in more advanced features, you can use a new Quarkus Test Framework that the Quarkus QE team has released for:
+For more advanced features, the Quarkus QE team has released a new test framework that can:
 
 | Feature |
 | ------- |
-| Allow to deploy multiple Quarkus applications |
-| Allow to update build/runtime properties during the test case |
-| Support start/stop for Quarkus applications and third parties containers |
-| Allow to deploy scenarios into OpenShift and Kubernetes with zero changes |
-| Support verification of application logs and metrics |
+| Deploy multiple Quarkus applications |
+| Update build-time and runtime properties during a test |
+| Start and stop Quarkus applications and third-party containers |
+| Deploy test scenarios to OpenShift and Kubernetes without changes |
+| Verify application logs and metrics |
 | Produce test execution traces and metrics |
 
-And much more! To know more about this framework, please visit [the GitHub site](https://github.com/quarkus-qe/quarkus-test-framework) and [my blog post](https://sgitario.github.io/quarkus-qe-test-framework/).
+And much more! Learn more about this framework on [GitHub](https://github.com/quarkus-qe/quarkus-test-framework) and in [my blog post](https://sgitario.github.io/quarkus-qe-test-framework/).
 
 ## Getting Started
 
-- Add the Quarkus JUnit 5 extension in your `pom.xml`:
+- Add the Quarkus JUnit 5 extension to `pom.xml`:
 
 ```xml
 <dependency>
@@ -53,7 +53,7 @@ And much more! To know more about this framework, please visit [the GitHub site]
 </dependency>
 ```
 
-- Configure the logging support in surefire maven plugin:
+- Configure logging in the Maven Surefire plugin:
 
 ```xml
 <plugin>
@@ -67,11 +67,11 @@ And much more! To know more about this framework, please visit [the GitHub site]
 </plugin>
 ```
 
-Now, we're ready to start writing our services and tests! See [this example](https://quarkus.io/guides/getting-started-testing#recap-of-http-based-testing-in-jvm-mode) as a reference.
+Now we're ready to write services and tests. See [this example](https://quarkus.io/guides/getting-started-testing#recap-of-http-based-testing-in-jvm-mode) for reference.
 
-## How to Test Several Quarkus Applications At Once
+## How to Test Several Quarkus Applications at Once
 
-The idea would be to have several running Quarkus apps using the [JUnit 5 extensions](https://junit.org/junit5/docs/current/user-guide/#extensions), something like:
+The goal is to run several Quarkus applications using [JUnit 5 extensions](https://junit.org/junit5/docs/current/user-guide/#extensions), like this:
 
 ```java
 public class MyTest {
@@ -102,7 +102,7 @@ public class MyTest {
 }
 ``` 
 
-Let's recap first, the `quarkus-junit5` dependency provides functionality to test one Quarkus application:
+First, let's recap: the `quarkus-junit5` dependency provides functionality for testing a single Quarkus application:
 
 ```java
 @QuarkusTest
@@ -119,7 +119,7 @@ public class GreetingResourceTest {
 }
 ```
 
-The hello endpoint must be in the source folder of our project. Even we can test our Quarkus application using different profiles:
+The `hello` endpoint must be in the project's source folder. We can also test the application with different profiles:
 
 ```java
 public class MockGreetingProfile implements QuarkusTestProfile {
@@ -149,9 +149,9 @@ public class GreetingResourceTest {
 }
 ```
 
-But what about to have several running Quarkus apps totally independently from each other? Quarkus has a really good build-in support for doing this using [ShrinkWrap](https://developer.jboss.org/docs/DOC-14138). Let's see how doing this:
+What if we need several Quarkus applications running independently? Quarkus has built-in support for this through [ShrinkWrap](https://developer.jboss.org/docs/DOC-14138). Here's how to use it:
 
-First, we need to add an hidden dependency provided by Quarkus:
+First, add an internal Quarkus testing dependency:
 
 ```xml
 <dependency>
@@ -161,26 +161,26 @@ First, we need to add an hidden dependency provided by Quarkus:
 </dependency>
 ```
 
-Note that this dependency is intended to be only used by Quarkus extension developers. However, we might want to build/test our custom Quarkus extension and might also want to have two running independent Quarkus applications!
+This dependency is intended for Quarkus extension developers. However, it can also be useful when testing a custom extension or running two independent Quarkus applications.
 
 Now, we have available these Quarkus extensions: 
 
-| Extensions | Can Be Used For Quarkus Apps | Reload | Debug | Can Deploy Multiple Extensions | Documented |
-| ------- | ----------- |
+| Extension | Can Be Used for Quarkus Apps | Reload | Debug | Can Deploy Multiple Applications | Documented |
+| --------- | ----------------------------- | ------ | ----- | ----------------------------- | ---------- |
 | [QuarkusUnitTest](https://quarkus.io/guides/writing-extensions#testing-extensions) | No | No | Yes | Yes | Yes |
 | [QuarkusDevModeTest](https://quarkus.io/guides/writing-extensions#testing-hot-reload) | Yes | Hot reload (modify methods) | Yes | No | Yes |
 | QuarkusProdModeTest | Yes | Restart (start/stop methods) | No | Yes | No |
 
-The only extension that is fully focused for Quarkus extension development is QuarkusUnitTest, so I'll skip it as our purpose is to use it for testing several Quarkus Apps at once.
+`QuarkusUnitTest` is focused on Quarkus extension development, so we'll skip it because our goal is to test several Quarkus applications at once.
 
-About the QuarkusDevModeTest, this class implements the [TestInstanceFactory](https://junit.org/junit5/docs/5.3.0/api/org/junit/jupiter/api/extension/TestInstanceFactory.html) interface and JUnit 5 does not support having multiple extensions that implement this interface in the same test. So, I'll skip this extension too.
+`QuarkusDevModeTest` implements the [TestInstanceFactory](https://junit.org/junit5/docs/5.3.0/api/org/junit/jupiter/api/extension/TestInstanceFactory.html) interface. JUnit 5 does not support multiple extensions implementing this interface in the same test, so we'll skip this extension too.
 
-So, the only possibility to achieve our goal is to use the QuarkusProdModeTest extension. Let's use it to have a ping pong example.
+That leaves the `QuarkusProdModeTest` extension as an option. Let's use it to build a ping-pong example.
 
 ### Ping Pong Example
 
-We're going to build two Quarkus Applications that:
-- Pong application with a REST endpoint that returns "pong":
+We'll build two Quarkus applications:
+- A Pong application with a REST endpoint that returns "pong":
 
 ```java
 @Path("/pong")
@@ -194,14 +194,14 @@ public class PongResource {
 }
 ```
 
-And the `pong.properties`:
+Configure it with `pong.properties`:
 
-```
+``` properties
 # Quarkus
 quarkus.http.port=8082
 ```
 
-- Ping application with a REST endpoint that returns "ping" plus the output of the Pong application, so it should return "ping pong" in the end:
+- A Ping application with a REST endpoint that returns "ping" followed by the Pong application's response, producing "ping pong":
 
 ```java
 @Path("/ping")
@@ -230,9 +230,9 @@ public interface PongClient {
 }
 ```
 
-And the `ping.properties`:
+Configure it with `ping.properties`:
 
-```
+``` properties
 # Quarkus
 quarkus.http.port=8081
 
@@ -241,7 +241,7 @@ io.quarkus.qe.ping.PongClient/mp-rest/url=http://localhost:8082
 io.quarkus.qe.ping.PongClient/mp-rest/scope=javax.inject.Singleton 
 ```
 
-And this is how would look like the test running both applications independently:
+Here's the test that runs both applications independently:
 
 ```java
 public class PingPongResourceTest {
@@ -281,9 +281,9 @@ public class PingPongResourceTest {
 }
 ```
 
-We'll see that both applications are running as expected:
+Both applications should start as expected:
 
-```
+``` plain
  ____  __  _____   ___  __ ____  ______ 
  --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
  -/ /_/ / /_/ / __ |/ , _/ ,< / /_/ /\ \   
@@ -300,11 +300,11 @@ __  ____  __  _____   ___  __ ____  ______
 10:52:36 INFO  traceId=, parentId=, spanId=, sampled= [io.quarkus] (main) Installed features: [cdi, rest-client, resteasy]
 ```
 
-Note that we have used `setRuntimeProperties` because of an issue with the QuarkusProdModeTest extension (see conclusions). Another issue is that we can't debug our endpoints using the IDE (we should attach the pid manually).
+We used `setRuntimeProperties` because of an issue with the `QuarkusProdModeTest` extension (see the conclusion). Another limitation is that we cannot debug the endpoints directly in the IDE; we need to attach to the process manually.
 
 ## Conclusions
 
-- Quarkus is tied up with [the JBoss Logging](https://docs.jboss.org/hibernate/orm/4.3/topical/html/logging/Logging.html) framework which makes odd having to define the logging manager in surefire/failsafe plugins to see the traces:
+- Quarkus uses [JBoss Logging](https://docs.jboss.org/hibernate/orm/4.3/topical/html/logging/Logging.html). We need to define the logging manager in the Surefire or Failsafe plugins to see the logs:
 
 ```xml
 <plugin>
@@ -319,9 +319,9 @@ Note that we have used `setRuntimeProperties` because of an issue with the Quark
 </plugin>
 ```
 
-- The QuarkusDevModeTest JUnit Quarkus extension implements the TestInstanceFactory interface. 
-- The QuarkusProdModeTest JUnit Quarkus extension is not documented at all.
-- The QuarkusProdModeTest JUnit Quarkus extension is ignoring the application.properties:
+- The Quarkus `DevModeTest` JUnit extension implements the `TestInstanceFactory` interface.
+- The Quarkus `ProdModeTest` JUnit extension is not documented.
+- The Quarkus `ProdModeTest` JUnit extension ignores `application.properties`:
 
 Using QuarkusDevModeTest, we can do this:
 
@@ -360,7 +360,7 @@ public void testPong() {
 }
 ```
 
-It fails because the `pong.properties` is ignored. Also, using `.withConfigurationResource("pong.properties")` is ignored. Therefore, the only workaround that I found is:
+This fails because `pong.properties` is ignored. The `.withConfigurationResource("pong.properties")` option is ignored as well. The only workaround I found is:
 
 ```java
 @RegisterExtension
@@ -379,4 +379,4 @@ public void testPong() {
 }
 ```
 
-- Source Code can be found [here](https://github.com/Sgitario/quarkus-examples/tree/main/quarkus-opentracing).
+- Source code is available [here](https://github.com/Sgitario/quarkus-examples/tree/main/quarkus-opentracing).

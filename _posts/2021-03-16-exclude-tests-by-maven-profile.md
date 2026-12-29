@@ -5,7 +5,7 @@ date: 2021-03-16
 tags: [ Maven ]
 ---
 
-There is a super useful tip in Maven to fully overwrite plugin configuration by Maven profiles using `combine.self`. In the following example, we'll see how we can exclude tests depending on the Maven profile we're running:
+Maven profiles can completely override plugin configuration by using `combine.self`. In the following example, we'll exclude tests based on the active Maven profile:
 
 ```xml
 <build>
@@ -33,7 +33,7 @@ There is a super useful tip in Maven to fully overwrite plugin configuration by 
 </build>
 ```
 
-Let's add now a profile for special to run these tests:
+Now let's add a profile for running these tests:
 
 ```xml
 <profiles>
@@ -57,5 +57,5 @@ Let's add now a profile for special to run these tests:
 </profiles>
 ```
 
-I can't be simpler! 
-Note that I've used failsafe, but this can be done in the surefire plugin as well.
+It couldn't be simpler!
+Note that I used Failsafe, but the same approach works with the Surefire plugin.

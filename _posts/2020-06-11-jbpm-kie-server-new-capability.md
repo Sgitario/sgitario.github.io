@@ -5,19 +5,19 @@ date: 2020-06-11
 tags: [ jBPM ]
 ---
 
-By default, Kie Server extensions are exposed through REST or JMS data transports. We can extend Kie Server to support a custom data transport adding a new capability.
+By default, KIE Server extensions are exposed through REST or JMS transports. We can add support for a custom transport by creating a new capability.
 
-As an example, this procedure adds a custom data transport to the Kie Server 7.7.1 image that uses the Drools extension and that is based on [Apache MINA](https://mina.apache.org/), an open-source Java network-application framework. The example custom MINA transport exchanges string-based data that relies on existing marshalling operations and supports only JSON format.
+This example adds a custom data transport to the KIE Server 7.7.1 image. It uses the Drools extension and is based on [Apache MINA](https://mina.apache.org/), an open-source Java network-application framework. The custom MINA transport exchanges string-based data, relies on existing marshalling operations, and supports only JSON.
 
-## 1.- Create Project
+## 1. Create a Project
 
-```
+``` bash
 mvn archetype:generate -DgroupId=org.sgitario.jbpm -DartifactId=new-capability -DarchetypeArtifactId=maven-archetype-quickstart -DinteractiveMode=false
 ```
 
-## 2.- Add kie server dependencies into the **pom.xml**
+## 2. Add KIE Server Dependencies to **pom.xml**
 
-Depending on the Kie Server image, you might need to change [the kie server dependencies](https://search.maven.org/artifact/org.kie/kie-api). For Kie Server 7.7.1 image, the dependencies version is **7.38.0.Final**.
+Depending on the KIE Server image, you might need to change [the KIE Server dependencies](https://search.maven.org/artifact/org.kie/kie-api). For the KIE Server 7.7.1 image, use dependency version **7.38.0.Final**.
 
 ```xml
 <packaging>jar</packaging>
@@ -110,11 +110,11 @@ Depending on the Kie Server image, you might need to change [the kie server depe
 </build>
 ```
 
-| Note that we need to create a fat jar, so the Mina dependency is added (as it's not included in Kie Server by default) and also we need to exclude the others (using scope provided). Another alternative is to include the Mina dependency in the Kie Server classpath manually.
+> **Note:** We need to create a fat JAR because MINA is not included in KIE Server by default. The other dependencies should use `provided` scope. Alternatively, we can add MINA to the KIE Server classpath manually.
 
-## 3.- Create Text Based Handler for Mina Transport
+## 3. Create a Text-Based Handler for the MINA Transport
 
-The handler expects to receive something like "containerId|argument" in order to invoke the "containerId" with the specified "argument". The flow will end when it receives either "exit".
+The handler expects input in the form `containerId|argument`, then invokes the specified container with the given argument. The session ends when it receives `exit`.
 
 ```java
 public class TextBasedIoHandlerAdapter extends IoHandlerAdapter {
@@ -152,7 +152,9 @@ public class TextBasedIoHandlerAdapter extends IoHandlerAdapter {
 }
 ```
 
-## 4.- Implement **KieServerExtension** interface in order to filter out application resources depending on the caller extensions and transports
+## 4. Implement **KieServerExtension**
+
+Implement this interface to filter application resources based on the caller's extensions and transports.
 
 ```java
 public class MinaDroolsKieServerExtension implements KieServerExtension {
@@ -288,52 +290,52 @@ public class MinaDroolsKieServerExtension implements KieServerExtension {
 }
 ```
 
-## 5.- Make the service discoverable
+## 5. Make the Service Discoverable
 
-To make the new endpoint discoverable, create a _src/main/resources/META-INF/services/org.kie.server.services.api.KieServerExtension_ file and add the fully qualified class name of the KieServerApplicationComponentsService implementation class within the file:
+To make the new endpoint discoverable, create a `src/main/resources/META-INF/services/org.kie.server.services.api.KieServerExtension` file and add the fully qualified class name of your `KieServerExtension` implementation:
 
-```
+``` plain
 org.sgitario.jbpm.CustomKieServerApplicationComponentsService
 ```
 
-## 6.- Build the project
+## 6. Build the Project
 
-```
+``` bash
 mvn clean package
 ```
 
-It will generate the file **target/new-capability-1.0-SNAPSHOT-jar-with-dependencies.jar**.
+This generates **target/new-capability-1.0-SNAPSHOT-jar-with-dependencies.jar**.
 
-## 7.- Create our own image of Kie Server
+## 7. Create a Custom KIE Server Image
 
-Create a file called _Dockerfile_:
+Create a *Dockerfile*:
 
-```
+``` docker
 FROM registry.redhat.io/rhdm-7/rhdm-kieserver-rhel8:7.7.1
 COPY target/new-capability-1.0-SNAPSHOT-jar-with-dependencies.jar /opt/eap/standalone/deployments/ROOT.war/WEB-INF/lib/
 ```
 
-| Note that we need to sign up in [the Red Hat registry](https://access.redhat.com/RegistryAuthentication).
+> **Note:** You need to sign up for [the Red Hat registry](https://access.redhat.com/RegistryAuthentication).
 
-Then, build the image:
+Then build the image:
 
-```
+``` bash
 docker build . --tag quay.io/jcarvaja/rhdm-kieserver-rhel8-new-capability
 ```
 
-## 8.- Prepare the KJAR example
+## 8. Prepare the KJAR Example
 
-We're going to create a pretty simple example in Drools (more about this topic in [this post](https://sgitario.github.io/drools-introduction/)). This example will only say hello to persons.
+We'll create a simple Drools example (see [this post](https://sgitario.github.io/drools-introduction/) for more information). It will greet people.
 
-First, we need a Maven repository to be accessible to push the KJar module and our Kie Server:
+First, we need a Maven repository that is accessible for publishing the KJAR module and for KIE Server:
 
-```
+``` bash
 docker run -d -p 8081:8081 --name nexus sonatype/nexus
 ```
 
 The default credentials is _admin_/_admin123_.
 
-Create the **pom.xml**:
+Create *pom.xml*:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -366,7 +368,7 @@ Create the **pom.xml**:
 </project>
 ```
 
-Then, the **Person.java* domain model:
+Then create the *Person.java* domain model:
 
 ```java
 package org.jbpm.test;
@@ -380,7 +382,7 @@ public class Person  implements java.io.Serializable {
 }
 ```
 
-The **say-hello-person.drl** rule:
+Add the *say-hello-person.drl* rule:
 
 ```drl
 import org.jbpm.test.Person;
@@ -393,53 +395,53 @@ rule SayHello
 end
 ```
  
-And finally, we build and publish the artifact into our Nexus instance:
+Finally, build and publish the artifact to our Nexus instance:
 
-```
+``` bash
 mvn --settings settings.xml clean install deploy
 ```
 
-## 9.- Test it
+## 9. Test It
 
-We first run our Kie Server image:
+First, run the KIE Server image:
 
-```
+``` bash
 docker run -it -p 8080:8080 -p 9123:9123 --rm --env KIE_ADMIN_USER=admin --env KIE_ADMIN_PWD=admin --env MAVEN_MIRROR_URL=http://nexus:8081/nexus/content/groups/public/ --link nexus quay.io/jcarvaja/rhdm-kieserver-rhel8-new-capability
 ```
 
-We should see this log in the server logs:
+We should see the following in the server logs:
 
-```
+``` plain
 INFO  [org.sgitario.jbpm.MinaDroolsKieServerExtension] (ServerService Thread Pool -- 77) Drools-Mina KIE Server extension -- Mina server started at localhost and port 9123
 INFO  [org.kie.server.services.impl.KieServerImpl] (ServerService Thread Pool -- 77) Drools-Mina KIE Server extension has been successfully registered as server extension
 ```
 
-We're going to run the same KJAR example as in [this post](https://sgitario.github.io/jbpm-kie-server-extend-capability/) (step 7). 
+We'll use the same KJAR example as in [this post](https://sgitario.github.io/jbpm-kie-server-extend-capability/) (step 7).
 
-```
+``` bash
 curl -X PUT "http://admin:admin@localhost:8080/services/rest/server/containers/sayHello" -H "accept: application/json" -H "Content-Type: application/json" -d "{ \"container-id\" : \"sayHello\", \"release-id\" : { \"group-id\" : \"org.jbpm.test\", \"artifact-id\" : \"say-hello-kjar-example\", \"version\" : \"1.0-SNAPSHOT\" }}"
 ```
 
-So, let's connect with the Mina server:
+Now let's connect to the MINA server:
 
-```
+``` plain
 telnet 127.0.0.1 9123
 ```
 
-And then type:
+Then type:
 
-```
+``` plain
 sayHello|{"lookup":"ksession","commands":[{"insert":{"object":{"org.jbpm.test.Person":{"name":"john","age":20}}}},{"fire-all-rules":""}]}
 ```
 
-And, as John is older than 21, we should see the greetings in the server logs:
+Because John is older than 21, we should see the greeting in the server logs:
 
-```
+``` plain
 INFO  [stdout] (NioProcessor-2) Hello john
 ``` 
 
-Finally, we need to type "exit" to quit the connection with the Mina server.
+Finally, type `exit` to close the connection to the MINA server.
 
 ## Conclusion
 
-All the source code can be found in [this repository](https://github.com/Sgitario/kie-server-examples/tree/master/kie-server-new-capability).
+The source code is available in [this repository](https://github.com/Sgitario/kie-server-examples/tree/master/kie-server-new-capability).

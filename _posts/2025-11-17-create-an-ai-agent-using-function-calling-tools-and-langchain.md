@@ -5,7 +5,7 @@ date: 2025-11-17
 tags: [ AI, Java ]
 ---
 
-When tests fail in complex codebases, developers often spend significant time investigating the root cause. This post explores building an AI-powered agent that automatically investigates test failures by analyzing code, database, git history, and test reports using function calling capabilities.
+When tests fail in complex codebases, developers often spend significant time investigating the root cause. This post explores building an AI-powered agent that investigates test failures by analyzing code, databases, Git history, and test reports through function calling.
 
 Consider a typical test failure scenario:
 - An integration test fails with an assertion error
@@ -14,23 +14,23 @@ Consider a typical test failure scenario:
   2. Locate the code being tested
   3. Review recent changes that might have caused the issue
   4. Analyze the code
-  5. Query if needed the database to verify state
+  5. Query the database, if needed, to verify its state.
 
 This investigation process is repetitive and time-consuming. Can we automate it with AI?
 
 # Solution Overview
 
 We'll build a command-line AI agent that:
-- Ingests a codebase into a vector database (RAG - Retrieval Augmented Generation)
-- Uses function calling to interact with files, git, and databases
-- Investigates test failures by analyzing Surefire reports and source code
-- Generates detailed reports explaining the root cause
+- Ingests a codebase into a vector database for Retrieval-Augmented Generation (RAG).
+- Uses function calling to interact with files, Git, and databases.
+- Investigates test failures by analyzing Surefire reports and source code.
+- Generates detailed reports explaining the root cause.
 
 The agent will support both cloud-based (Google Gemini) and local (Ollama) LLM providers.
 
 # Architecture
 
-```
+``` plain
 ┌─────────────────┐
 │  CLI Command    │ (Picocli)
 └────────┬────────┘
@@ -56,7 +56,7 @@ The agent will support both cloud-based (Google Gemini) and local (Ollama) LLM p
 
 ## Step 1: Project Setup
 
-Create a Quarkus Maven project with the following dependencies:
+Create a Quarkus Maven project with these dependencies:
 
 ```xml
 <dependencies>
@@ -102,7 +102,7 @@ Create a Quarkus Maven project with the following dependencies:
 
 ## Step 2: Docker Services
 
-Create `docker-compose.yml` for required services:
+Create a `docker-compose.yml` file for the required services:
 
 ```yaml
 version: '3.8'
@@ -132,7 +132,7 @@ volumes:
   ollama-data:
 ```
 
-Create `pgvector-init.sh`:
+Create the `pgvector-init.sh` script:
 
 ```bash
 #!/bin/bash
@@ -198,7 +198,7 @@ quarkus.langchain4j.ollama.chat-model.temperature=0.1
 
 ## Step 5: Define the AI Agent Interface
 
-This is where LangChain4j's magic happens. Define a simple interface:
+LangChain4j handles much of the integration for us. Define a simple interface:
 
 ```java
 @ApplicationScoped
@@ -210,15 +210,15 @@ public interface DoctorAgent {
 ```
 
 The `@RegisterAiService` annotation tells Quarkus to:
-1. Generate an implementation that connects to the configured LLM
-2. Enable the specified tools for function calling
-3. Use the system prompt from `.prompt` file
+1. Generate an implementation connected to the configured LLM.
+2. Enable the specified tools for function calling.
+3. Load the system prompt from the `.prompt` file.
 
 ## Step 6: Create the System Prompt
 
 Create `src/main/resources/.prompt`:
 
-```
+``` java
 You are a test failure debugger. Your job: find what broke and show the exact code.
 
 ## Your Tools
@@ -261,11 +261,11 @@ You are a test failure debugger. Your job: find what broke and show the exact co
 - Only check git if the code looks correct but test still fails
 ```
 
-This prompt guides the LLM on how to use the tools effectively.
+This prompt guides the LLM in using the tools effectively.
 
 ## Step 7: Implement Function Calling Tools
 
-The `@Tool` annotation marks methods that the LLM can invoke. Each tool receives parameters from the LLM and returns a string result.
+The `@Tool` annotation marks methods that the LLM can invoke. Each tool receives parameters from the LLM and returns a string.
 
 ### FileTools.java
 
@@ -333,10 +333,10 @@ public class DatabaseTools {
 ```
 
 **Key points:**
-- Tools are simple methods that return strings
-- The LLM decides when and how to call them based on the system prompt
-- Error handling is crucial - return descriptive error messages
-- Add safety limits (timeouts, max rows, file size limits)
+- Tools are simple methods that return strings.
+- The LLM decides when and how to call them based on the system prompt.
+- Error handling is important; return descriptive error messages.
+- Add safety limits such as timeouts, maximum rows, and file-size limits.
 
 ## Step 8: Implement RAG (Retrieval Augmented Generation)
 
@@ -635,7 +635,7 @@ java -Dquarkus.profile=ollama -jar target/*-runner.jar investigate YourTestName
 
 ## Example Output
 
-```
+``` java
 Investigating test: ContractsComponentTest
 
 Agent analysis:
@@ -657,54 +657,54 @@ subscription.setSubscriptionNumber(request.getSubscriptionNumber());
 --------------------------------------------------------------------------------
 ```
 
-# Cloud vs Local LLMs: A Comparison
+# Cloud vs. Local LLMs: A Comparison
 
-After implementing both Google Gemini (cloud) and Ollama (local) support, here are the key differences observed:
+After implementing support for both Google Gemini (cloud) and Ollama (local), here are the key differences I observed:
 
 ## Google Gemini (gemini-1.5-flash)
 
 **Pros:**
-- **Excellent quality**: Consistently identifies bugs correctly, including subtle issues like commented code or extra characters
-- **Fast**: Response time ~2-5 seconds
-- **Native function calling**: Executes tools correctly without confusion
-- **Free tier**: 1,500 requests/day, 1M tokens/minute
-- **Easy setup**: Just requires an API key
+- **Excellent quality:** Consistently identifies bugs, including subtle issues such as commented-out code or extra characters.
+- **Fast:** Responses take about 2–5 seconds.
+- **Native function calling:** Executes tools correctly and reliably.
+- **Free tier:** 1,500 requests per day and 1 million tokens per minute.
+- **Easy setup:** Requires only an API key.
 
 **Cons:**
-- **Internet required**: Cannot work offline
-- **Privacy**: Code is sent to Google's servers
-- **Rate limits**: Limited to free tier quotas
+- **Requires an internet connection:** Cannot work offline.
+- **Privacy:** Code is sent to Google's servers.
+- **Rate limits:** Subject to free-tier quotas.
 
 ## Ollama (Local Models)
 
 We tested three models:
 
-### llama3.2:1b (1.3GB)
-- **Quality**: ❌ Poor - doesn't understand instructions, provides generic responses
-- **Speed**: ✅ Fast (~10-20s)
-- **Function calling**: ❌ Fails - doesn't execute tools properly
-- **Verdict**: Not suitable for this use case
+### llama3.2:1b (1.3 GB)
+- **Quality:** ❌ Poor — doesn't understand instructions and provides generic responses.
+- **Speed:** ✅ Fast (about 10–20 seconds).
+- **Function calling:** ❌ Fails to execute tools properly.
+- **Verdict:** Not suitable for this use case.
 
-### llama3.1:8b (4.7GB)
-- **Quality**: ⚠️ Mixed - sometimes works, often returns JSON instead of executing tools
-- **Speed**: ⚠️ Slow (~30-60s)
-- **Function calling**: ⚠️ Limited - understands tools but doesn't always execute them
-- **Verdict**: Marginal for simple cases
+### llama3.1:8b (4.7 GB)
+- **Quality:** ⚠️ Mixed — sometimes works, but often returns JSON instead of executing tools.
+- **Speed:** ⚠️ Slow (about 30–60 seconds).
+- **Function calling:** ⚠️ Limited — understands tools but does not always execute them.
+- **Verdict:** Marginal for simple cases.
 
-### mistral:7b (4GB)
-- **Quality**: ⚠️ Mixed - provides generic analysis, rarely uses tools effectively
-- **Speed**: ⚠️ Medium (~15-30s)
-- **Function calling**: ⚠️ Limited - native support but inconsistent execution
-- **Verdict**: Better than llama but still inferior to Gemini
+### mistral:7b (4 GB)
+- **Quality:** ⚠️ Mixed — provides generic analysis and rarely uses tools effectively.
+- **Speed:** ⚠️ Medium (about 15–30 seconds).
+- **Function calling:** ⚠️ Limited — native support, but inconsistent execution.
+- **Verdict:** Better than Llama, but still inferior to Gemini.
 
 ## Recommendation
 
 For production use with complex function calling:
-1. **Primary choice**: **Google Gemini** - superior quality, speed, and reliability
-2. **For experimentation**: **Ollama with Mistral** - best local option, but expect lower quality
-3. **For privacy-critical scenarios**: Consider larger Ollama models (70B+) if you have sufficient hardware (40GB+ RAM)
+1. **Primary choice:** Google Gemini, for its quality, speed, and reliability.
+2. **For experimentation:** Ollama with Mistral, the best local option tested here, though with lower quality.
+3. **For privacy-critical scenarios:** Consider larger Ollama models (70B+) if you have sufficient hardware (40 GB or more of RAM).
 
-The gap between cloud and local models for function calling is significant. Cloud models like Gemini have been specifically trained and optimized for tool use, while smaller local models struggle with the complexity of deciding when and how to call functions.
+The gap between cloud and local models for function calling is significant. Cloud models such as Gemini are trained and optimized for tool use, while smaller local models struggle to decide when and how to call functions.
 
 # Key Learnings
 
@@ -730,20 +730,20 @@ The gap between cloud and local models for function calling is significant. Clou
 
 # Future Direction: Model Context Protocol (MCP)
 
-While our implementation uses direct function calling through LangChain4j, it's worth discussing how this architecture could evolve with the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/), an emerging open standard for AI-tool integration.
+While our implementation uses direct function calling through LangChain4j, it's worth considering how the architecture could evolve with the [Model Context Protocol (MCP)](https://modelcontextprotocol.io/), an emerging open standard for integrating AI tools.
 
 ## What is MCP?
 
-MCP is a protocol developed by Anthropic that standardizes how AI applications connect to external systems. Think of it as a universal adapter for AI agents to interact with tools, similar to how USB-C standardized device connections.
+MCP is a protocol developed by Anthropic that standardizes how AI applications connect to external systems. Think of it as a universal adapter that lets AI agents use tools, similar to how USB-C standardized device connections.
 
-In our current implementation, we created custom `@Tool` methods for file operations, git commands, and database queries. With MCP, these would become **standardized servers** that any AI application can use.
+In our implementation, we created custom `@Tool` methods for file operations, Git commands, and database queries. With MCP, these could become **standardized servers** that any AI application can use.
 
 ## Conceptual Shift
 
 ### Current Approach: Direct Function Calling
-Our agent directly implements tools as Java methods. Each tool is tightly coupled to our application:
+Our agent implements tools directly as Java methods. Each tool is tightly coupled to the application:
 
-```
+``` plain
 AI Agent → FileTools.java → File System
          → GitTools.java → Git Repository
          → DatabaseTools.java → PostgreSQL
@@ -762,9 +762,9 @@ AI Agent → FileTools.java → File System
 - Limited to Java ecosystem
 
 ### MCP Approach: Standardized Tool Servers
-With MCP, tools become independent servers that communicate via a standard protocol:
+With MCP, tools become independent servers that communicate through a standard protocol:
 
-```
+``` plain
 AI Agent → MCP Client → MCP Server: Filesystem
                       → MCP Server: Git
                       → MCP Server: Database
@@ -785,13 +785,13 @@ AI Agent → MCP Client → MCP Server: Filesystem
 
 ## How Our Agent Would Fit
 
-Instead of implementing `FileTools`, `GitTools`, and `DatabaseTools` ourselves, we could leverage existing MCP servers:
+Instead of implementing `FileTools`, `GitTools`, and `DatabaseTools` ourselves, we could use existing MCP servers:
 
-1. **Filesystem Server**: Handles `readFile()`, `searchInFile()`, `listDirectory()`
-2. **Git Server**: Provides `getCommits()`, `getDiff()`, `getBlame()`
-3. **Database Server**: Executes queries, returns schemas
+1. **Filesystem server:** Handles `readFile()`, `searchInFile()`, and `listDirectory()`.
+2. **Git server:** Provides `getCommits()`, `getDiff()`, and `getBlame()`.
+3. **Database server:** Executes queries and returns schemas.
 
-Our custom code would focus solely on **domain-specific logic**:
+Our custom code would then focus on **domain-specific logic**:
 - Parsing Surefire reports
 - Identifying test locations
 - Formatting investigation reports
@@ -799,40 +799,40 @@ Our custom code would focus solely on **domain-specific logic**:
 
 ## Real-World Analogy
 
-Think of it like microservices for AI tools:
+Think of it as microservices for AI tools:
 
-- **Current approach**: Monolithic application where all functionality is built-in
-- **MCP approach**: Microservices where each tool is an independent service
+- **Current approach:** A monolithic application with all functionality built in.
+- **MCP approach:** Microservices where each tool is an independent service.
 
-Just as microservices enabled teams to share and reuse backend services, MCP enables sharing AI tools across different applications.
+Just as microservices let teams share and reuse backend services, MCP lets teams share AI tools across applications.
 
 ## Why This Matters
 
-Imagine you build three AI agents:
-1. Test failure investigator (this project)
-2. Code review assistant
-3. Documentation generator
+Imagine building three AI agents:
+1. A test failure investigator (this project).
+2. A code review assistant.
+3. A documentation generator.
 
-**Without MCP**: Implement file reading, git operations, and database queries three times.
+**Without MCP:** Implement file reading, Git operations, and database queries three times.
 
-**With MCP**: Write once, reuse everywhere. All three agents connect to the same MCP servers.
+**With MCP:** Write the tools once and reuse them everywhere. All three agents connect to the same MCP servers.
 
 ## Current State & Future
 
 **Today (2025):**
-- MCP is gaining adoption in Python/TypeScript ecosystems
-- Limited Java/LangChain4j support
-- Best for new projects planning multi-agent systems
+- MCP is gaining adoption in the Python and TypeScript ecosystems.
+- Java and LangChain4j support is limited.
+- It is best suited to new projects planning multi-agent systems.
 
 **Our Choice:**
 We chose direct function calling because:
-- Single-purpose agent (test investigation only)
-- Performance matters (fast feedback on test failures)
-- Simpler to understand and maintain
-- Full control over tool behavior
+- The agent has a single purpose: test investigation.
+- Performance matters because we need fast feedback on test failures.
+- The implementation is simpler to understand and maintain.
+- We have full control over tool behavior.
 
 **Future Consideration:**
-If you're building multiple AI agents or want to integrate with existing MCP tools, migrating to MCP would make sense. The architecture is already modular enough to support this transition.
+If you're building multiple AI agents or want to integrate existing MCP tools, migrating to MCP may make sense. The architecture is already modular enough to support the transition.
 
 ## Trade-off Summary
 
@@ -847,11 +847,11 @@ If you're building multiple AI agents or want to integrate with existing MCP too
 
 ## Looking Ahead
 
-MCP represents an interesting evolution in AI tooling. As the ecosystem matures and Java support improves, we might see:
-- Native MCP integration in LangChain4j
-- Enterprise MCP servers for internal tools
-- Standardized tool marketplaces
-- Better security and auditing
+MCP represents an interesting evolution in AI tooling. As the ecosystem matures and Java support improves, we may see:
+- Native MCP integration in LangChain4j.
+- Enterprise MCP servers for internal tools.
+- Standardized tool marketplaces.
+- Improved security and auditing.
 
 For now, direct function calling serves our needs well. But MCP is worth watching as a potential future direction, especially if you're planning to build multiple AI agents that could share common tooling.
 
@@ -859,7 +859,7 @@ For now, direct function calling serves our needs well. But MCP is worth watchin
 
 # Conclusion
 
-Building an AI agent for test failure investigation demonstrates the power of combining:
+Building an AI agent for test failure investigation demonstrates the value of combining:
 - **LangChain4j** for LLM integration
 - **Function calling** for dynamic tool use
 - **RAG** for codebase context

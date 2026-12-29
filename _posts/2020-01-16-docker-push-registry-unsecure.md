@@ -5,7 +5,7 @@ date: 2020-01-16
 tags: [ Containers ]
 ---
 
-I wanted to write a quick tutorial about how to push a docker image into an insecure Docker repository. By insecure Docker repository, I mean a site with SSL with either an expired or invalid certificate. In summary, if you try to do the next:
+I wanted to write a quick tutorial about pushing a Docker image to an insecure Docker repository. By "insecure," I mean a site that uses SSL with an expired or invalid certificate. In short, if you try the following:
 
 ```bash
 docker login my-docker-repository.com
@@ -17,13 +17,13 @@ And it fails with:
 x509: certificate signed by unknown authority
 ```
 
-Then, continue reading because you will find an easy and straigh forward solution.
+Keep reading for a simple, straightforward solution.
 
 ## Solution
 
-Docker does not allow to login or push images into a site with invalid certificates. There are a few workarounds to create a temporal certificate in local. However, another easier solution is using [podman](https://podman.io/). 
+Docker does not allow logging in to or pushing images to a site with an invalid certificate. One workaround is to create a temporary certificate locally. An easier option is to use [Podman](https://podman.io/).
 
-As a very brief summary, podman is a docker client for Linux systems developed by Red Hat. Oh wait, do we need to install a tool? Next!! Wait wait! We don't need to install anything, just use Docker!
+In brief, Podman is a container tool for Linux developed by Red Hat. Do we need to install it? No—we can use Docker to run a container that already includes Podman.
 
 1. Run a container with Podman already installed:
 
@@ -31,17 +31,17 @@ As a very brief summary, podman is a docker client for Linux systems developed b
 docker run -it --net=host ringingmountain/podman /bin/bash
 ```
 
-| We can map the volumes or create the Dockerfile directly inside the container.
+> **Note:** We can mount volumes or create the Dockerfile directly inside the container.
 
-2. Login using Podman
+2. Log in using Podman:
 
 ```bash
 podman login --tls-verify=false my-docker-repository.com
 ```
 
-The trick in podman is to use the *tls-verify* flag to not verify the certificate.
+The trick is to use Podman's *tls-verify* flag to skip certificate verification.
 
-3. Create the image, push or do whatever we wanted to do at first with the Docker repository
+3. Create the image, push it, or do whatever we originally wanted to do with the Docker repository.
 
 ```bash
 podman build --tls-verify=false -t myimage .

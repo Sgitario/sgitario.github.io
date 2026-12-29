@@ -11,11 +11,11 @@ Cheat sheet by [Kubernetes official](https://kubernetes.io/docs/reference/kubect
 
 # Introduction
 
-Let's give a very quick overview of main kubernetes concepts with some useful commands that really helped me a lot.
+Here's a quick overview of the main Kubernetes concepts, along with some useful commands that have helped me.
 
 ## Pods
 
-Kubernetes works on Pods basis. A pod is a set of co-related containers. The most common scenario is running a single container per Pod. We can [label](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/) pods or add pods in [namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/) to better organise them in logical units. 
+Kubernetes organizes workloads into Pods. A Pod groups one or more related containers, though most Pods run a single container. We can [label](https://kubernetes.io/docs/concepts/overview/working-with-objects/labels/) Pods or place them in [namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/) to organize them into logical units.
 
 ```bash
 kubectl create -f pod.yaml
@@ -29,9 +29,9 @@ kubectl delete pods --all // delete all the pods
 
 ## Deployments
 
-The pods are un-managed resources which means that if a pod is dead, Kubernete will do nothing to recover it back. In order to manage pods, we need to use **ReplicationControllers** or **ReplicaSets**. 
+Pods created directly are unmanaged resources, which means Kubernetes will not recreate a failed Pod. To manage Pods, we can use **ReplicationControllers** or **ReplicaSets**.
 
-Don't want to add more details about these two resource types since we'll be using **Deployment** resources for managing pods and more things.
+I won't go into more detail about these resource types because we'll use **Deployment** resources to manage Pods and more.
 
 ```yaml
 apiVersion: apps/v1
@@ -55,19 +55,19 @@ spec:
         - containerPort: 8080
 ```
 
-When we apply this deployment, Kubernetes will create one or more **ReplicaSets** resources to manage the pods by us. We can manage the number of pods we want to create using the **replicas** field. Easy peasy!
+When we apply this Deployment, Kubernetes creates one or more **ReplicaSet** resources to manage the Pods for us. We can set the desired number of Pods using the **replicas** field. Easy!
 
-Moreover, the **Deployment** resource can offer much more! It works like if we tag our branch in git, but with a whole infrastructure. We can tag the state of a whole infrastructure and rollback whenever we want. 
+The **Deployment** resource offers more than that. It is like tagging a Git branch, but for an entire infrastructure: we can record its state and roll back whenever needed.
 
-And eventually, we'll want to upgrade our applications. This resource manages the upgrade of existing containers using two strategies: 
+Eventually, we'll want to upgrade our applications. A Deployment manages the upgrade of existing containers using two strategies:
 - StrategyType: RollingUpdate. This is the default strategy. We'll update all the pods gradually. To be used if our stack supports multiple different versions running at the same time. 
 - StrategyType: Recreate. It will delete all the existing pods and recreate them with the new version. 
 
-This is done transparently by Kubernetes when we update a Deployment template.
+Kubernetes handles this transparently when we update a Deployment template.
 
 ### Using Private Docker Repository
 
-This only works for docker images that are hosted in [dockerhub](https://hub.docker.com/). Most of the cases, we want to use a private docker repository. Let's see how to configure this. We need a **Secret** resource (we'll see more about this resource later in this tutorial) to provide the docker credentials:
+This example applies only to Docker images hosted on [Docker Hub](https://hub.docker.com/). In most cases, we want to use a private Docker repository. To configure it, we need a **Secret** resource (we'll cover this resource later in the tutorial) to provide the Docker credentials:
 
 ```yaml
 apiVersion: v1
@@ -79,7 +79,7 @@ data:
 type: kubernetes.io/dockerconfigjson
 ```
 
-And use it in your deployment template like:
+Then we can reference it in the Deployment template:
 
 ```yaml
 apiVersion: apps/v1
@@ -106,7 +106,7 @@ spec:
 ```
 
 ### Resources
-Another important topic when deploying our apps is the server [resources](https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/) we're using or we'll need:
+Another important consideration when deploying our apps is the server [resources](https://kubernetes.io/docs/concepts/configuration/manage-compute-resources-container/) they use or require:
 
 ```yaml
 apiVersion: v1
@@ -126,11 +126,11 @@ spec:
         cpu: "500m"
 ```
 
-The *resources.requests* field works like a minimum resources the application needs to work well. The *resources.limits* is the maximum resources that the application should consume.
+The *resources.requests* field specifies the minimum resources an application needs to run well. The *resources.limits* field specifies the maximum resources it should consume.
 
 ### Pods Ordering
 
-Sometimes, our apps need some services to start working, how can we deal with pods startup orderning? Let's introduce the init containers:
+Sometimes our apps depend on other services starting first. How can we manage Pod startup order? Let's look at init containers:
 
 ```yaml
 apiVersion: v1
@@ -153,10 +153,10 @@ spec:
 
 ## Services
 
-How do we expose our endpoints? We need to use another resource called **Services**:
-- The default service type is "ClusterIP" which will expose the pods only within current node. 
-- The service type "NodePort" will expose the pods within the same cluster. 
-- Setting the service type to "LoadBalancer" will expose the pods outside too via public ip. 
+How do we expose our endpoints? We use another resource called a **Service**:
+- The default service type is "ClusterIP," which exposes Pods only within the cluster.
+- The "NodePort" service type exposes Pods through a port on each node.
+- Setting the service type to "LoadBalancer" also exposes the Pods outside the cluster through a public IP address.
 
 ```yaml
 kind: Service
@@ -172,26 +172,26 @@ spec:
     port: 8180
 ```
 
-This is an example of how to create a service in Kubernetes. In Minikube, we can test this service by doing:
+Here's an example of how to create a Service in Kubernetes. In Minikube, we can test it by running:
 
 ```bash
 minikube service collectorservice
 ```
 
-Some useful commands about services:
+Here are some useful commands for working with Services:
 ```bash
 kubectl get services
 ```
 
-All the resources we have introduced so far: **ReplicationControllers**, **ReplicaSets** and **Services**, select the pods via label selection. This is if our pod is labelled with "app=myApp", we can configure our **Service** to scope the pods with label "app=myApp" only. 
+All the resources we've introduced so far—**ReplicationControllers**, **ReplicaSets**, and **Services**—select Pods by label. For example, if a Pod has the label `app=myApp`, we can configure a **Service** to select only Pods with that label.
 
 ## Volumes
 
-Usually, our applications need paths to work. Either a folder where to put the logging files that eventually will be read by a third system like logstash or splunk. Or a folder where to locate temporal files we need to watch or import on demand. Or a folder where to read the configuration files from. 
+Applications often need storage for log files (which systems such as Logstash or Splunk can read), temporary files that we need to watch or import on demand, or configuration files.
 
-Kubernetes provides the **Volume** resources for this purpose. And there are MANY type of volumens you can mount. We can find the complete list of volume types [here](https://kubernetes.io/docs/concepts/storage/volumes/#types-of-volumes).
+Kubernetes provides **Volume** resources for this purpose, and there are many types you can mount. Find the complete list of volume types [here](https://kubernetes.io/docs/concepts/storage/volumes/#types-of-volumes).
 
-Let's give a very easy example:
+Here's a simple example:
 
 ```yaml
 apiVersion: apps/v1
@@ -221,17 +221,17 @@ spec:
         emptyDir: {} //this is the volume type
 ```
 
-The volume type *emptyDir* will create an empty folder. Then we'll mount this empty folder in our containers. We could map the same volume to different containers and these containers could send files each folder through this volume. 
+The *emptyDir* volume type creates an empty directory that we can mount into our containers. We can mount the same volume into multiple containers so they can share files.
 
-Bear in mind, our pods should be node agnostic, so we should **NEVER* mount local folders in. This is a very bad practice. This is because the pod could work differently if it's deployed in a node where the data in its local folder is different from another node. 
+Our Pods should be node-agnostic, so we should **never** mount local directories without a specific reason. Otherwise, a Pod may behave differently on nodes where the directory contents differ.
 
 ## Configuration
 
-What about the configuration files? Do we need to upload these files into a volume in the cloud like S3 always for kubernetes? **NO**. Kubernetes provides a couple of special volumes for you.
+What about configuration files? Do we always need to upload them to cloud storage such as S3 for Kubernetes? **No.** Kubernetes provides a couple of special resource types for this.
 
 ### ConfigMap
 
-Let's see how looks like:
+Here's what it looks like:
 ```yaml
 apiVersion: v1
 data:
@@ -245,7 +245,7 @@ kind: ConfigMap
 metadata:
   name: my-app-config
 ```
-We added a **ConfigMap** resource with a couple of files. Let's use it:
+We created a **ConfigMap** resource with a couple of files. Now let's use it:
 
 ```yaml
 apiVersion: apps/v1
@@ -277,19 +277,19 @@ spec:
 ```
 ### Create A Config Map from a file
 
-```
+``` bash
 kubectl create configmap game-config-2 --from-file=configure-pod-container/configmap/game.properties
 ```
 
-In order to see the output in yaml:
+To see the output in YAML:
 
-```
+``` bash
 kubectl get configmap game-config-2 -o yaml
 ```
 
 ### Secrets
 
-For the secrets, it's almost the same as in ConfigMaps but it works differently internally. We edit the template using Base64 and this configuration is not stored in each node, but it keeps in memory. More about this in [here](https://kubernetes.io/docs/concepts/storage/volumes/#secret).
+Secrets are similar to ConfigMaps, but they work differently internally. We encode the values as Base64 in the template; this configuration is not stored on each node but is kept in memory. See more information [here](https://kubernetes.io/docs/concepts/storage/volumes/#secret).
 
 ## Dashboard Web UI
 
@@ -298,12 +298,12 @@ kubectl proxy
 kubectl create -f https://raw.githubusercontent.com/kubernetes/dashboard/master/src/deploy/recommended/kubernetes-dashboard.yaml
 ```
 
-Or:
+Alternatively, we can open the dashboard with:
 ```bash
 minikube dashboard
 ```
 
-## Appedix: More Commands
+## Appendix: More Commands
 ### Scaling
 
 ```bash

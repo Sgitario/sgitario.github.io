@@ -5,22 +5,22 @@ date: 2024-08-07
 tags: [ Java ]
 ---
 
-Sometimes it's good to see how things work or look like without using a framework that hide/ease these things. That's why I wanted to write a simple REST service in Java following the next objectives:
-- Using no framework at all
-- Using TDD, clean code and SOLID patterns
-- Taking into account the concurrent users that it can support.
+Sometimes it's useful to see how things work without a framework hiding or simplifying the details. That's why I wanted to write a simple REST service in Java with these goals:
+- Use no framework.
+- Follow TDD, clean-code, and SOLID principles.
+- Consider how many concurrent users it can support.
 
-Moreover, I won't be using any data layer at all, but will be using an in-memory storage instead.
+I won't use a data layer; instead, I'll store data in memory.
 
 # Starting point
 
-I will be using Maven to build my solution and the following test dependencies to write test scenarios:
-- junit 5: which is almost the standard for writing unit tests in Java.
-- rest-assured: to test REST interfaces easily
+I'll use Maven to build the application and these test dependencies:
+- JUnit 5, a standard choice for writing Java unit tests.
+- REST Assured, for testing REST interfaces.
 
-Note that you can download the source code in [here](https://github.com/Sgitario/rest-server-java).
+The source code is available [here](https://github.com/Sgitario/rest-server-java).
 
-Where the main class `org.sgitario.Application` is:
+The main class is `org.sgitario.Application`:
 
 ```java
 package org.sgitario;
@@ -32,21 +32,21 @@ public class Application {
 }
 ```
 
-When building the application using `mvn clean install` and then running the jar file using `java -jar target/pure-java-rest-api-1.0-SNAPSHOT.jar`, we will see `Hello World!`.
+Build the application with `mvn clean install`, then run `java -jar target/pure-java-rest-api-1.0-SNAPSHOT.jar`. It should print `Hello World!`.
 
 # 1: Functional Requirements
 
-What do we want to design?
+What do we want to build?
 
-- GET method `/api/books` that returns the list of books we have in our store.
-- PUT method `/api/books/{title}` that adds a new book with its author. 
-- GET method `/api/books/{title}` that returns the author of the book
-- DELETE method `/api/books/{title}` that deletes an existing book. 
-- POST method `/api/books` that creates/updates the book's author. 
+- `GET /api/books`: Returns the list of books in the store.
+- `PUT /api/books/{title}`: Adds a book and its author.
+- `GET /api/books/{title}`: Returns the book's author.
+- `DELETE /api/books/{title}`: Deletes a book.
+- `POST /api/books`: Creates or updates a book's author.
 
 # 2: Implement GET method `/api/books`
 
-Let's first write the test:
+First, let's write the test:
 
 ```java
 class GetBooksIntegrationTest extends BaseIntegrationTest {
@@ -61,7 +61,7 @@ class GetBooksIntegrationTest extends BaseIntegrationTest {
 }
 ```
 
-Update the application to start our server:
+Update the application to start the server:
 
 ```java
 public class Application {
@@ -114,10 +114,10 @@ public class Application {
 ```
 
 Notes:
-- We have used the ServiceLoader API from Java, so we can easily add/modify the REST controllers we'll support
-- We have implemented the start/stop methods, so we can easily start and stop the server in the tests
+- We use Java's ServiceLoader API so we can easily add or modify the REST controllers we support.
+- We implemented `start` and `stop` methods so the tests can start and stop the server.
 
-Next, the controller:
+Next, implement the controller:
 
 ```java
 public class GetBooksRestController implements RestController {
@@ -152,10 +152,10 @@ public class GetBooksRestController implements RestController {
 ```
 
 Notes:
-- The simplest approach I could think of to implement the REST controller
-- Two constructors: one for app and another one for the test. This is because we're not using any CDI framework. 
+- This is the simplest approach I could think of for implementing the REST controller.
+- There are two constructors: one for the application and one for tests, since we're not using a CDI framework.
 
-And the repository:
+Next, implement the repository:
 
 ```java
 public class BookRepository {
@@ -168,10 +168,10 @@ public class BookRepository {
 ```
 
 Notes:
-- Like I said earlier, we're not going to use any database, so let's keep the books in an in-memory collection. 
-- Using `ConcurrentHashMap` implementation to not lock at `get` and `update` levels (by compared with sync hash map).
+- As mentioned earlier, we're not using a database, so we'll store the books in an in-memory collection.
+- `ConcurrentHashMap` avoids the locking required by a synchronized map for reads and updates.
 
-With the above changes, now our test will pass. 
+With these changes, the test should pass.
 
 # 3: Implement PUT method `/api/books/{title}`
 
@@ -498,6 +498,6 @@ With these changes, the test now will pass.
 
 # Conclusion
 
-There are a lot of points of improvement here, but I wanted to only give the simplest approach of a framework-less REST server using TDD and CLEAN patterns. 
+There is plenty of room for improvement, but I wanted to show a simple framework-less REST server built with TDD and clean-code principles.
 
-The source code of the repository can be found [here](https://github.com/Sgitario/rest-server-java).
+The source code is available [here](https://github.com/Sgitario/rest-server-java).

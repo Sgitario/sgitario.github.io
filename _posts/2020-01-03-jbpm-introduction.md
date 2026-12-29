@@ -5,15 +5,15 @@ date: 2020-01-03
 tags: [ jBPM ]
 ---
 
-Following the Decision Manager series on my blog site, in this post we introduce the basics for [jBPM](https://www.jbpm.org/) (Java Business Process Management). jBPM allows to write our business logic using flow charts on the latest [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0/) standard specification. We'll be doing the same example as our previous [post](https://sgitario.github.io/drools-introduction/).
+Continuing the Decision Manager series on my blog, this post introduces the basics of [jBPM](https://www.jbpm.org/) (Java Business Process Management). jBPM lets us model business logic with flowcharts using the [BPMN 2.0](https://www.omg.org/spec/BPMN/2.0/) standard. We'll use the same example as in the previous [post](https://sgitario.github.io/drools-introduction/).
 
-The underlying environment in jBPM allows devs to deploy/execute business processes and business analysts to check what is going on with the solution. 
+The jBPM environment lets developers deploy and execute business processes while business analysts monitor what is happening in the solution.
 
 ## Installation
 
-jBPM has an Eclipse plugin and web based tool to edit the flow charts of your business. However, we'll be using the web based approach along this post. 
+jBPM provides an Eclipse plugin and a web-based tool for editing business flowcharts. In this post, we'll use the web-based tool.
 
-So, first thing we need to do is to deploy a jBPM server via docker-compose (image from [here](https://hub.docker.com/r/jboss/jbpm-server-full)):
+First, deploy a jBPM server with Docker Compose using the image from [here](https://hub.docker.com/r/jboss/jbpm-server-full):
 
 *docker-compose.yml*:
 
@@ -56,41 +56,41 @@ services:
       - jbpm
 ```
 
-And start it up:
+Then start it:
 
 ```bash
 docker-compose up
 ```
 
-Now, we have our jBPM server with a persistent storage in MySQL. We can browse our server in [http://localhost:8080/business-central](http://localhost:8080/business-central) and use the predefined user admin/admin.
+Our jBPM server now uses MySQL for persistent storage. Open [Business Central](http://localhost:8080/business-central) in your browser.
 
 ![Business Central]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-1.png)
 
-We have deployed the next artifacts:
+The deployment includes these components:
 
-- MySQL: the persistent storage of our data
-- [Kie Server](https://docs.jboss.org/drools/release/6.2.0.Final/drools-docs/html/ch19.html): the executing server that will instantiate and execute the rules.
-- [jBPM Workbench](https://docs.jboss.org/jbpm/v6.0/userguide/wb.Workbench.html): this is the drool workbench we talked in the [Drool post](https://sgitario.github.io/drools-introduction/).
+- **MySQL:** Persistent storage for our data.
+- [**KIE Server**](https://docs.jboss.org/drools/release/6.2.0.Final/drools-docs/html/ch19.html): Instantiates and executes rules.
+- [**jBPM Workbench**](https://docs.jboss.org/jbpm/v6.0/userguide/wb.Workbench.html): The workbench for Drools rules described in the [Drools post](https://sgitario.github.io/drools-introduction/).
 
 ## Learn by example
 
-As we said in the introduction, we'll be doing the same example in the previous post: a rule to decide which person is older than Jose.
+As mentioned in the introduction, we'll use the same example as in the previous post: a rule that determines which person is older than Jose.
 
-Starting from the business central, let's create a new project by selecting *projects*.
+In Business Central, let's create a new project by selecting *Projects*.
 
 ![Create Project]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-2.png)
 
-Then, name the project "Older Age":
+Name the project "Older Age":
 
 ![Create Project]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-3.png)
 
-And click on *Add*.
+Then click *Add*.
 
 ### Assets
 
-We have already created our project, now we need to introduce the assets. An asset is a versioned component of different kind: process, data object, test scenario, drool script, ... The important feature around assets is that they are versioned within an internal GIT repository and allow collaboration among different members in the team.
+Now that we've created the project, we can add assets. An asset is a versioned component, such as a process, data object, test scenario, or Drools script. Assets are stored in an internal Git repository, which enables collaboration among team members.
 
-For this example, we'll be adding a couple of assets:
+For this example, we'll add a few assets:
 
 ![Add Asset]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-4.png)
 
@@ -100,7 +100,7 @@ For this example, we'll be adding a couple of assets:
 
 ![Add Data Object]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-6.png)
 
-- The drool rule:
+- The Drools rule:
 
 ![Add Rule]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-5.png)
 
@@ -110,31 +110,31 @@ And let's create our rule (more about Drool rules in [here](https://sgitario.git
 
 ### Test our Project
 
-We need to add a new asset called "Test Scenario" and provide a couple of scenarios:
+We need to add a new **Test Scenario** asset and define two scenarios:
 
 ![Add Rule]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-9.png)
 
-The first scenario is to check whether we detect older persons and the second scenario is the opposite. 
+The first scenario checks that we detect older people; the second checks the opposite.
 
-If we run the test, it will fail since our rule is not setting the *isOld* field in the rule so far. Let's fix it! We need modify the rule asset we added previously:
+If we run the test now, it fails because our rule does not yet set the *isOld* field. Let's fix the rule asset we added earlier:
 
 ![Updated Rule]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-10.png)
 
-Now, if we save and go back to the test scenario, if we click on the run scenarios, the test will pass now.
+After saving the rule, return to the test scenario and click **Run scenarios**. The tests should now pass.
 
 ### Deploy our Project
 
-Finally, we can build and deploy our Project in our execution server, here we have another important concept: [kjar](https://docs.jboss.org/jbpm/release/7.31.0.Final/jbpm-docs/html_single/index.html#_maven). Basically, all the assets within our project will be packaged into the same Maven project. This maven project will contain a kmodule descriptor with all the information required for the executors to work with. The generated artifacts will be installed in an internal repository within the business manager and available for all the executors.
+Finally, we can build and deploy the project to our execution server. This introduces another important concept: [KJAR](https://docs.jboss.org/jbpm/release/7.31.0.Final/jbpm-docs/html_single/index.html#_maven). All the project's assets are packaged into a Maven project containing a `kmodule` descriptor with the information required by the executors. The generated artifacts are installed in an internal repository in Business Central and made available to all executors.
 
 ![Deploy Project]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-11.png)
 
-After we click on *Deploy*, we should see the next in the logs:
+After we click *Deploy*, we should see the following in the logs:
 
-```
+``` plain
 jbpm_1        | 11:46:39,657 INFO  [org.kie.server.controller.websocket.notification.WebSocketNotificationService] (default task-16) WebSocket notification about change requested on server ServerTemplateKey{id='kie-server-4c3043051b7e', name='kie-server-4c3043051b7e'} with container spec ContainerSpec{releasedId=com.myspace:OlderAge:1.0.0-SNAPSHOT, configs={RULE=org.kie.server.controller.api.model.spec.RuleConfig@c81de3a, PROCESS=org.kie.server.controller.api.model.spec.ProcessConfig@bd2a4c03}, status=STARTED} ContainerSpecKey{id='OlderAge_1.0.0-SNAPSHOT', containerName='OlderAge', serverTemplateKey=ServerTemplateKey{id='kie-server-4c3043051b7e', name='kie-server-4c3043051b7e'}} with following result [Container{serverInstanceId='kie-server-4c3043051b7e@kie-server:8080', resolvedReleasedId=com.myspace:OlderAge:1.0.0-SNAPSHOT, messages=[org.kie.server.api.model.Message@6ce5dbd], status=STARTED} ContainerKey{serverTemplateId='kie-server-4c3043051b7e', containerSpecId='OlderAge_1.0.0-SNAPSHOT', containerName='null', url='http://kie-server:8080/kie-server/services/rest/server/containers/OlderAge_1.0.0-SNAPSHOT'}]
 ```
 
-Note the project url: http://kie-server:8080/kie-server/services/rest/server/containers/OlderAge_1.0.0-SNAPSHOT which we'll use to run our project via curl:
+Note the project URL: `http://kie-server:8080/kie-server/services/rest/server/containers/OlderAge_1.0.0-SNAPSHOT`. We'll use it to run the project with `curl`:
 
 ```bash
 curl --location --request POST 'http://localhost:8180/kie-server/services/rest/server/containers/instances/OlderAge_1.0.0-SNAPSHOT' \
@@ -171,7 +171,7 @@ curl --location --request POST 'http://localhost:8180/kie-server/services/rest/s
 
 Response:
 
-```
+``` json
 {
   "type" : "SUCCESS",
   "msg" : "Container OlderAge_1.0.0-SNAPSHOT successfully called.",
@@ -184,18 +184,18 @@ Response:
 }
 ```
 
-If we are using Postman, the parameter "-u" is the basic authentication.
+If we're using Postman, the `-u` parameter configures basic authentication.
 
 ## Process Definitions
 
-So far, we have deployed our project and execute via REST against directly the kie server node. However, this is not the idea of jBPM though. We don't need to know each kie server node to execute our logic. 
+So far, we've deployed the project and executed it with REST requests sent directly to a KIE Server node. However, that is not how jBPM is intended to be used. We shouldn't need to know which KIE Server node will execute our logic.
 
-Instead, jBPM is designed with composing processes to trigger actions (including manual user actions):
+Instead, jBPM lets us compose processes that trigger actions, including manual user tasks:
 
-- processes can be started either manual (via REST or web form - yes!) or automatic (after receiving an event - email, queue, ...)
-- actions can be either manual (user tasks via either auto generated forms or custom forms) or an automatic process (a drool rule or master table decision)
+- Processes can be started manually (through REST or a web form) or automatically (after receiving an event, such as an email or queue message).
+- Actions can be manual (user tasks with auto-generated or custom forms) or automatic (such as a Drools rule or decision table).
 
-So, we'll be dealing with input and output variables and parameters all around. We orchestate these processes and actions using flowchart business processes. 
+We'll work with input and output variables and parameters throughout. We orchestrate these processes and actions using business-process flowcharts.
 
 ### BPMN
 
@@ -205,61 +205,61 @@ Before going forward, please take a look to BPMN modelling:
 
 ### Business Process Asset
 
-Let's start designing our business process by selecting this asset:
+Let's start designing the business process by selecting this asset:
 
 ![Updated Rule]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-process-asset.png)
 
-And then we add a Start event, a business rule task and an end event:
+Then add a Start event, a Business Rule task, and an End event:
 
 ![Process flowchart]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-process-flowchart.png)
 
-Our business process needs a couple of variables: (1) the person which will play the role of Jose (to compare with) and (2) the person which will play the role of the other. So, select the business process properties and add these variables under the "Process Data" section:
+Our business process needs two variables: (1) the person representing Jose, whom we compare against, and (2) the other person. Select the business process properties and add these variables under **Process Data**:
 
 ![Process Variables]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-process-variables.png)
 
-This is a very important step since jBPM will auto generate the forms based on these input variables. How can we customise this form? Adding a new type of asset called "Form":
+This step is important because jBPM auto-generates forms based on these input variables. To customize a form, add a new asset called **Form**:
 
 ![Person Form asset]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-process-form.png)
 
-For example, we don't want the field "isOld" to appear in the form since our drool rule will manage this field.
+For example, we don't want the `isOld` field to appear in the form because our Drools rule manages it.
 
-Going back to our business process asset, we need to configure a bit the business rule component by specifying:
+Returning to the business process asset, we need to configure the Business Rule component by specifying:
 
-- the Data Assignments: we need the two variables that we added in the process properties in here:
+- **Data Assignments:** Select the two variables we added in the process properties:
 
 ![Data Assignments]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-process-checkpersons-data.png)
 
-- the Implementation/Execute: we will select the DRL language and create a rule flow group called "checkolder"
+- **Implementation/Execute:** Select the DRL language and create a rule flow group called `checkolder`.
 
-| Note we specified the rule flow group called "checkolder" which means that jBPM will execute all the DRL rules under this group. BUT our rule was not registed under this group... so we need to update our drool rule for doing this:
+> **Note:** We specified the `checkolder` rule flow group, which means that jBPM will execute all DRL rules in that group. Our rule is not yet registered in this group, so we need to update it:
 
 ![Drool Flow group]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-process-script.png)
 
-Now, we can build and deploy again our Project and that's all! We could add a log or to send a notification afterwards, but let's keep this the simpler the better.
+Now we can build and deploy the project again. That's all! We could add logging or send a notification afterward, but let's keep it simple.
 
 ### Process Instance
 
-We have now our business process, but how can we execute it? When creating our business process, jBPM also creates a process definition. This process definition is used to create process instances. It's similar to methods: we have a process definition or a method and we invoke this method (creating a process instance). 
+We now have a business process, but how do we execute it? When we create a business process, jBPM also creates a process definition, which we use to create process instances. It's similar to a method: the process definition is the method, and creating a process instance is like invoking it.
 
 ![Project Definition Home]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-definition-home.png)
 
-Click on "process definitions" and we'll see the following:
+Click **Process Definitions** to see the following:
 
 ![Project Definition Item]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-definition-process.png)
 
-If we select the "Check Persons" project definition, now we can click on the "New Process Instance" button. Now, we'll be prompted with the person form as expected:
+Select the **Check Persons** process definition, then click **New Process Instance**. The person form appears:
 
 ![Project Instance Form]({{ site.url }}{{ site.baseurl }}/images/jbpm-bussiness-central-definition-form.png)
 
-After clicking on the "Run" button, we'll see our process worked fine and we should see our script trace in the logs:
+After clicking **Run**, the process should complete successfully, and we should see the script trace in the logs:
 
-```
+``` plain
 kie-server_1  | 08:29:27,019 INFO  [stdout] (default task-1) Victor is older than Jose
 ```
 
 ## Conclusions
 
-There are more features that were out of scope for this post and we'll revisit soon: 
+Other features were out of scope for this post, but we'll revisit them soon:
 
 - Pluggable persistence and transactions based on JPA / JTA.
 - Pluggable human task service based on WS-HumanTask for including tasks that need to be performed by human actors.

@@ -5,19 +5,19 @@ date: 2018-10-23
 tags: [ Alexa ]
 ---
 
-Let's play with Alexa by adding a new simple skill to make notes. Though adding notes as skill is quite simple, it makes use of most of the features in Alexa. 
+Let's build a simple Alexa skill for taking notes. Although the feature itself is simple, it exercises many of Alexa's capabilities.
 
-First, these are two examples of what we can do with Alexa:
+Here's an example of a request Alexa can handle:
 
 "Alexa, open restaurant finder for breakfast"
 
-- *Alexa*: turn on the Alexa device
-- *Open*: the command (start, launch, begin, resume, ask, tell)
-- *Restaurant Finder*: Invocation name
-– *For Breakfast*: Utterance
+- *Alexa*: wakes up the Alexa device
+- *Open*: the command (start, launch, begin, resume, ask, or tell)
+- *Restaurant Finder*: the invocation name
+- *For Breakfast*: the utterance
 
 Slots:
-```
+``` plain
 "I want a {pet} that's {size}, {energy} energy, for my {temperament}"
           -----        –-----  --------                -------------
            dog         tiny
@@ -26,31 +26,31 @@ Slots:
                        large
 ```
 
-This post is a summary of the tutorial in [Amazon Docs](https://developer.amazon.com/es/docs/sdk/alexa-skills-kit-sdk-for-java.html).
+This post summarizes the tutorial in the [Amazon documentation](https://developer.amazon.com/es/docs/sdk/alexa-skills-kit-sdk-for-java.html).
 
 # Create Amazon Accounts
 
-- In [Developer Amazon](https://developer.amazon.com/es/alexa) in order to register/deploy your skills.
-- In [AWS Console](https://aws.amazon.com/) in order to deploy the backend (AWS Lambda functions).
+- Use [Amazon Developer](https://developer.amazon.com/es/alexa) to register and deploy your skills.
+- Use the [AWS Console](https://aws.amazon.com/) to deploy the backend as an AWS Lambda function.
 
 # Create Alexa Skill
 
-- Go to [Alexa Developer Amazon](https://developer.amazon.com/alexa/console/ask) and click on "Create Skill"
-- Type the skill name and choose the **Custom** interaction model:
+- Go to the [Alexa Developer Console](https://developer.amazon.com/alexa/console/ask) and click **Create Skill**.
+- Enter a skill name and choose the **Custom** interaction model:
 
 ![Create a new Skill form]({{ site.url }}{{ site.baseurl }}/images/alexa-create-new-skill-1.png)
 
-This name uniquely identifies your skill. The interaction model is how your skill will interact with customers. There are models that already facilitates to work for Smart Homes, Videos or others. Let's use **Custom** here.
+The name uniquely identifies your skill. The interaction model defines how your skill interacts with customers. Amazon provides built-in models for smart homes, video, and other use cases; here, we'll use **Custom**.
 
-Finally, use the preferred language for this skill. We can add more languages later on. 
+Choose the primary language for the skill. We can add more languages later.
 
-- Click on "Create Skill".
+- Click **Create Skill**.
 
-Amazon provides a very nice UI to configure your skill. However, all the settings end up into a JSON definition. You can see and edit this JSON definition in the "JSON Editor" at left side of the "Build" tab: 
+Amazon provides a UI for configuring your skill, but the settings are stored in a JSON definition. You can view and edit this definition in the **JSON Editor** on the left side of the **Build** tab:
 
 ![JSON Editor]({{ site.url }}{{ site.baseurl }}/images/alexa-json-editor-1.png)
 
-We'll update directly the JSON definition here.
+We'll edit the JSON definition directly.
 
 ## JSON Definition
 
@@ -90,9 +90,9 @@ By default, this is the definition:
 }
 ```
 
-The most important bit is the *invocationName*, this is the entry-point of your skill. We will use "abre mis notas". Also, the *intents* are like actions we want to register in our skills. For example:
+The most important field is *invocationName*, the entry point for your skill. We'll use "abre mis notas." Intents represent the actions our skill can handle. For example:
 
-```
+``` plain
 User: "Alexa, abre mis notas"
 Alexa will start up our skill and we'll wait for the next action.
 User: "Ayuda"
@@ -100,7 +100,7 @@ Alexa will detect "Ayuda" as a "HelpIntent" and we'll configure our skill to pro
 Alexa: "Puedes guardar una nota diciendo, 'La nota es: Trabaja duro'".
 ```
 
-In addition to the existing intents, we will add a custom intent to add new notes, another one to list the existing notes "ListNotesIntent" and intents to navigate along the user notes:
+In addition to the existing intents, we'll add a custom intent for creating notes, another for listing them (`ListNotesIntent`), and intents for navigating through a user's notes:
 
 ```json
 {
@@ -165,17 +165,17 @@ In addition to the existing intents, we will add a custom intent to add new note
 }
 ```
 
-Pay attention that we have declared some samples about how to invoke each intent.
+Notice that we've declared sample utterances for invoking each intent.
 
-Also, we declared a slot called "note". This is like a placeholder where we'll receive the note we'll persist.
+We also declared a slot called `note`. It acts as a placeholder for the note we'll save.
 
-- Finally, click on "Save Model" and then on "Build Model":
+- Finally, click **Save Model** and then **Build Model**:
 
 ![Click on Save and Build Model]({{ site.url }}{{ site.baseurl }}/images/alexa-json-editor-2.png)
 
 # Create the Endpoint (AWS Lambda)
 
-We'll build a AWS Lambda function in Java 8 and deploy it in [AWS Console](https://aws.amazon.com/).
+We'll build an AWS Lambda function in Java 8 and deploy it through the [AWS Console](https://aws.amazon.com/).
 
 - Create the Maven project with the *pom.xml* file:
 
@@ -206,11 +206,11 @@ We'll build a AWS Lambda function in Java 8 and deploy it in [AWS Console](https
 
 ## Request Handlers
 
-The *RequestHandler* interface manages one or many conditions. We'll design a base request handler that works directly with predicates (be intents or types).
+The *RequestHandler* interface handles one or more conditions. We'll create a base request handler that uses predicates to match intents or request types.
 
-This interface will also manage the response using *input.getResponseBuilder()*. This builder is an utility to return just a speech and/or images, prompt, etc. For our purposes, we'll always return a text.
+It also builds responses using *input.getResponseBuilder()*. This utility can return speech, images, prompts, and more. For our purposes, we'll return text only.
 
-This is how looks like our base request handler at the end:
+Here's the completed base request handler:
 
 ```java
 import com.amazon.ask.dispatcher.request.handler.HandlerInput;
@@ -239,9 +239,9 @@ public abstract class BaseRequestHandler implements RequestHandler {
 }
 ```
 
-For more information about ResponseBuilder and RequestHandler, go to the [Alexa Java SDK](https://github.com/alexa/alexa-skills-kit-sdk-for-java).
+For more information about `ResponseBuilder` and `RequestHandler`, see the [Alexa Java SDK](https://github.com/alexa/alexa-skills-kit-sdk-for-java).
 
-Note we're wrapping the HandleInput with *NotesHandlerInput* class. In the *NotesHandlerInput* class, we'll have all the bussiness logic that intents have in common like get the user list of notes or save the current note position in order to paginate:
+We wrap `HandlerInput` in a *NotesHandlerInput* class, which holds logic shared by intents, such as retrieving a user's notes and saving the current note position for pagination:
 
 ```java
 public class NotesHandlerInput {
@@ -298,28 +298,28 @@ public class NotesHandlerInput {
 }
 ```
 
-- *getSlot* method: we're getting the slots from our intent. This is for getting the new note we'll use afterwards.
-- *getNotePosition* and *setNotePositionAt* methods: these are using a session attributes. These session attributes will last till the user session is ended. We'll keep here the current position of the note.
-- *getUserNotes* and *persistAttributes* methods: these will get user data from the persistence layer. We'll use DynamoDB here since the Skills SDK is quite good integrate with.
+- The *getSlot* method retrieves the intent's slots. We'll use it to get the new note.
+- The *getNotePosition* and *setNotePositionAt* methods use session attributes, which last until the user session ends. We store the current note position there.
+- The *getUserNotes* and *persistAttributes* methods read and write user data in the persistence layer. We'll use DynamoDB, which integrates well with the Alexa Skills SDK.
 
-### Persistence: DynamoDB starting up
+### Persistence: Setting Up DynamoDB
 
-[DynamoDB](https://aws.amazon.com/es/dynamodb/) is a very easy and performance NoSQL database provided by Amazon. Let's see how to configure it for our skill:
+[DynamoDB](https://aws.amazon.com/es/dynamodb/) is an easy-to-use, high-performance NoSQL database from Amazon. Here's how to configure it for our skill:
 
-- Go to [DynamoDB Console AWS](https://eu-west-1.console.aws.amazon.com/dynamodb) and click on "Create table"
-- Name your table as "usernotes"
-- Select as primary key "id": this is the user ID that Alexa provides
-- Click on "Create table"
+- In the [AWS DynamoDB Console](https://eu-west-1.console.aws.amazon.com/dynamodb), click **Create table**.
+- Name the table `usernotes`.
+- Set `id` as the primary key; this is the user ID provided by Alexa.
+- Click **Create table**.
 
 ![Create DynamoDB Table]({{ site.url }}{{ site.baseurl }}/images/alexa-dynamodb-1.png)
 
-For more information about how the Alexa SDK works with DynamoDB, go to [its repository here](https://github.com/alexa/alexa-skills-kit-sdk-for-java/blob/2.7.2/ask-sdk-dynamodb-persistence-adapter/src/com/amazon/ask/attributes/persistence/impl/DynamoDbPersistenceAdapter.java).
+For more information about how the Alexa SDK integrates with DynamoDB, see [the adapter source code](https://github.com/alexa/alexa-skills-kit-sdk-for-java/blob/2.7.2/ask-sdk-dynamodb-persistence-adapter/src/com/amazon/ask/attributes/persistence/impl/DynamoDbPersistenceAdapter.java).
 
 We're now ready to start working on our intents.
 
 ## Launch Request Intent
 
-Besides intents, we can handle different input like launch requests (a new incoming request). It works as the other request handlers:
+Besides intents, we can handle other input types, such as launch requests. The handler works like the other request handlers:
 
 ```java
 public class LaunchRequestHandler extends BaseRequestHandler {
@@ -380,7 +380,7 @@ public class CancelandStopIntentHandler extends BaseRequestHandler {
 
 ## Custom Intents
 
-This is where our business logic will: 
+This is where we implement our business logic:
 
 - Create New Notes
 
@@ -433,7 +433,7 @@ public class ListNotesIntentHandler extends BaseRequestHandler {
 }
 ```
 
-Note here we're mixing our custom intent "ListNotesIntent" with in-build intents "AMAZON.NextIntent" and "AMAZON.MoreIntent".
+Here, we combine our custom `ListNotesIntent` with the built-in `AMAZON.NextIntent` and `AMAZON.MoreIntent` intents.
 
 - Previous Note
 
@@ -465,9 +465,9 @@ public class PreviousIntentHandler extends BaseRequestHandler {
 }
 ```
 
-Here, we're overwriting an in-build intent "AMAZON.PreviousIntent".
+Here, we override the built-in `AMAZON.PreviousIntent`.
 
-## Main Stream Handle
+## Main Stream Handler
 
 After adding all our handlers, we need to register them with *SkillStreamHandler*:
 
@@ -491,65 +491,65 @@ public class NotesStreamHandler extends SkillStreamHandler {
 }
 ```
 
-This class is the entry point for the AWS Lamdba. Let's see now how to build and deploy.
+This class is the entry point for AWS Lambda. Now let's build and deploy the function.
 
 ## Build
 
-In order to compile and package our lambda application, we can run:
+To compile and package our Lambda application, run:
 
-```
+``` bash
 mvn clean assembly:assembly -DdescriptorId=jar-with-dependencies package
 ```
 
-The file *notefacs-1.0-jar-with-dependencies.jar* will be generated.
+This generates the *notefacs-1.0-jar-with-dependencies.jar* file.
 
 ## Deployment
 
-- In [AWS Lambda Console](https://eu-west-1.console.aws.amazon.com/lambda/home?region=eu-west-1#/functions) and click on "Create Function".
+- In the [AWS Lambda Console](https://eu-west-1.console.aws.amazon.com/lambda/home?region=eu-west-1#/functions), click **Create function**.
 
-- Name your function accordingly, select Java 8 and choose a restricted role for this lambda only:
+- Name the function, select Java 8, and assign a role with only the permissions the Lambda needs:
 
 ![Create Lambda Form]({{ site.url }}{{ site.baseurl }}/images/alexa-create-lambda-1.png)
 
-- Click on "Create Function".
+- Click **Create function**.
 
-- Add Alexa Skills Kit from the right list:
+- Add **Alexa Skills Kit** from the list on the right:
 
 ![Add Alexa Skills Kit]({{ site.url }}{{ site.baseurl }}/images/alexa-create-lambda-2.png)
 
-- Then fill the Alexa Skills Kit with your Skill ID:
+- Then enter your Skill ID in the Alexa Skills Kit configuration:
 
 ![Add Skill ID]({{ site.url }}{{ site.baseurl }}/images/alexa-create-lambda-3.png)
 
-**We can find your skill ID in [your skills acount](https://developer.amazon.com/alexa/console/ask):**
+**Find your Skill ID in [your Alexa developer account](https://developer.amazon.com/alexa/console/ask):**
 
 ![Find Skill ID]({{ site.url }}{{ site.baseurl }}/images/alexa-find-skill-id.png)
 
-This will ensure our lambda function is only called from our skill. 
+This ensures our Lambda function can be invoked only by our skill.
 
-- Finally, upload your application jar, update the controller to "org.sgitario.alexa.notes.NotesStreamHandler::handleRequest" and click on save.
+- Finally, upload your application JAR, set the handler to `org.sgitario.alexa.notes.NotesStreamHandler::handleRequest`, and click **Save**.
 
 ![Upload Lambda]({{ site.url }}{{ site.baseurl }}/images/alexa-create-lambda-4.png)
 
 # Testing
 
-Let's test our skill end-to-end with the backend. 
+Let's test our skill end to end with the backend.
 
-- Go to [Alexa Developer Amazon](https://developer.amazon.com/alexa/console/ask) and select your skill. 
-- Then click on "Endpoint" and fill the form with your AWS Lambda data:
+- Go to the [Alexa Developer Console](https://developer.amazon.com/alexa/console/ask) and select your skill.
+- Click **Endpoint** and enter your AWS Lambda details:
 
 ![Add endpoint]({{ site.url }}{{ site.baseurl }}/images/alexa-testing-endpoint.png)
 
-**We can find the AWS Lambda ARN at top-right corner in the AWS Lambda form.**
+**You can find the AWS Lambda ARN in the top-right corner of the Lambda form.**
 
-- Go to the **Test** tab and enable the test feature for this skill:
+- Go to the **Test** tab and enable testing for this skill:
 
 ![Skill Test Tab]({{ site.url }}{{ site.baseurl }}/images/alexa-test-page-1.png)
 
 # Conclusion
 
-We're been using the Alexa SDK v2 and there were lot of improvements in comparison to the v1. However, there are still lot of space for refactor in the SDK. I'll be attending to an Alexa workshop in Barcelona by one Alexa developer and stated that they are more focused on the Node.js SDK. 
+We've been using Alexa Skills Kit SDK v2, which includes many improvements over v1. However, the SDK still has room for refactoring. I'll attend an Alexa workshop in Barcelona led by an Alexa developer who has said that the team is focusing more on the Node.js SDK.
 
-I didn't cover [the utterances or custom slot type](https://developer.amazon.com/es/docs/custom-skills/best-practices-for-sample-utterances-and-custom-slot-type-values.html) and some other advanced features in Alexa. I'll do in the future.
+I haven't covered [utterances, custom slot types](https://developer.amazon.com/es/docs/custom-skills/best-practices-for-sample-utterances-and-custom-slot-type-values.html), or other advanced Alexa features. I'll explore them in future posts.
 
-See [my Github repository](https://github.com/Sgitario/skill-notes-java) for a full example.
+See [my GitHub repository](https://github.com/Sgitario/skill-notes-java) for a complete example.

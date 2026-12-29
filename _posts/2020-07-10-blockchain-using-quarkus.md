@@ -5,48 +5,47 @@ date: 2020-07-10
 tags: [ Blockchain, Quarkus ]
 ---
 
-We already introduced Blockchain and Ethereum in [an earlier post](https://sgitario.github.io/ethereum-and-solidity-getting-started/) and also introduced a simple Lottery example [in Spring Boot](https://sgitario.github.io/blockchain-using-springboot/). 
+We introduced blockchain and Ethereum in [an earlier post](https://sgitario.github.io/ethereum-and-solidity-getting-started/) and built a simple Lottery example [with Spring Boot](https://sgitario.github.io/blockchain-using-springboot/).
 
-In this post, we'll implement the same Lottery example in [Quarkus](https://quarkus.io/), the most promising Java framework at the moment. 
-Quarkus is getting very popular because it's really fast and requires less memory than a Spring application does. So, what if we could implement a Quarkus application to mine an Ethereum network? We could deploy **MUCH MORE** applications to mine using the same resources that using a Spring application. 
+In this post, we'll implement the same Lottery example with [Quarkus](https://quarkus.io/), a fast Java framework with a low memory footprint. What if we used a Quarkus application to mine an Ethereum network? We could run **many more** instances with the same resources than with a Spring application.
 
-What do we need? Because the purpose of this blog is learning. We're going to:
-- Create a custom Web3j Client extension for Quarkus: so everybody could reuse this for any purposes
-- Create a Lottery application in Quarkus using the custom extension and Solidity as we did [in Spring Boot](https://sgitario.github.io/blockchain-using-springboot/)
-- Add Integration Tests for covering all the functionality in the application. 
+What will we build? Since the purpose of this blog is learning, we'll:
+- Create a custom Web3j Client extension for Quarkus that others can reuse.
+- Create a Quarkus Lottery application using the custom extension and Solidity, as we did [with Spring Boot](https://sgitario.github.io/blockchain-using-springboot/).
+- Add integration tests to cover the application's functionality.
 
 ## Create Custom Web3j Client Extension
 
-Extensions in Quarkus are used for providing some common functionality across any Quarkus application. What functionality do we want to expose here? Just to configure the Web3j Client for us. So, by adding this extension in my Quarkus application, I would expect to be able to inject the client like this:
+Quarkus extensions provide common functionality across Quarkus applications. Here, we want the extension to configure the Web3j client so that an application can inject it like this:
 
 ```java
 @Inject
 Web3j web3j;
 ``` 
 
-Then, we can configure this instance by properties. Simple like that. 
+We can then configure the client through properties.
 
-Next, we need to understand about how Quarkus works. Quarkus does a lot in build time and that's why it's so fast. When we run the application, many things are already done. Getting back to our web3j client extension, at build time, we want to declare the Web3j service to be exposed and also to be able to configure this service at runtime, so I can choose what configuration to use without needing to compile the whole app.
+Next, let's look at how Quarkus works. Quarkus does a lot at build time, which is one reason it starts quickly. When we run the application, much of the work is already done. For our Web3j client extension, we want to declare the service at build time and configure it at runtime, so we can change settings without recompiling the entire application.
 
-There are a lot of [guides](https://quarkus.io/guides/writing-extensions) about how to create a custom extension in Quarkus, so we will not give many details.
+There are many [guides](https://quarkus.io/guides/writing-extensions) to creating Quarkus extensions, so we won't cover every detail here.
 
-For start, we need to create the custom extension using maven command line:
+To get started, create the custom extension using the Maven command line:
 
-``` 
+``` bash
 mvn io.quarkus:quarkus-maven-plugin:1.6.0.Final:create-extension -N \
     -Dquarkus.artifactIdBase=web3j-client \
     -Dquarkus.artifactIdPrefix=quarkus- \
     -Dquarkus.nameBase="Web3j Client Extension"
 ``` 
 
-This will create the parent module and two subfolders:
+This creates a parent module with two subfolders:
 
-- runtime: to expose all what the apps can use
-- deployment: to instrumentalize the build in Quarkus
+- **runtime:** Exposes functionality that applications can use.
+- **deployment:** Integrates the extension with the Quarkus build.
 
 ### Runtime
 
-As I said, our objective is to expose the Web3j client, so we need the _Web3jClientProducer.java_:
+As mentioned, our goal is to expose the Web3j client, so we need *Web3jClientProducer.java*:
 
 ```java
 @ApplicationScoped
@@ -66,7 +65,7 @@ public class Web3jClientProducer {
 }
 ```
 
-I guess the CDI annotations are already familiar for you, so I won't explain them. The important bit here is that the producer expects the _Web3jConfiguration.java_:
+The CDI annotations should be familiar, so I won't explain them here. The important point is that the producer expects *Web3jConfiguration.java*:
 
 ```java
 @ConfigRoot(phase = ConfigPhase.RUN_TIME)
@@ -79,9 +78,9 @@ public class Web3jConfiguration {
 }
 ```
 
-The configuration only has one parameter, the ethereum URL to connect with. Note that we are saying that this configuration might change at runtime. These annotations are used by Quarkus to check whether everything is configured properly.
+The configuration has one parameter: the Ethereum URL to connect to. We mark it as runtime-configurable so Quarkus can verify that everything is configured properly.
 
-We're still missing who is injecting the configuration to the producer. This is done by a component called in Quarkus: Recorder. _Web3jRecorder.java_:
+We still need a component to inject the configuration into the producer. In Quarkus, this is handled by a recorder. See *Web3jRecorder.java*:
 
 ```java
 @Recorder
@@ -95,11 +94,11 @@ public class Web3jRecorder {
 }
 ```
 
-Again, the **@Recorder** annotation is used by Quarkus to check everything is configured ok. 
+Again, Quarkus uses the **@Recorder** annotation to validate the configuration.
 
 ### Deployment
 
-We already have all our components and the service to be exposed, but who is calling the recorder? This is done in the deployment module by a component called in Quarkus **Procesors**. See _QuarkusWeb3jClientProcessor.java_:
+We have all our components and the service to expose, but what calls the recorder? In the deployment module, a Quarkus component called a processor handles this. See *QuarkusWeb3jClientProcessor.java*:
 
 ```java
 class QuarkusWeb3jClientProcessor {
@@ -126,9 +125,9 @@ class QuarkusWeb3jClientProcessor {
 }
 ```
 
-We're saying that the extension is exposing a feature called "web3j-client" and that the configuration must be done at runtime.
+Here, we declare a feature called `web3j-client` and specify that its configuration is provided at runtime.
 
-How can we be sure that everything is working as expected? Let's add an integration test in the deployment module:
+To verify that everything works as expected, let's add an integration test to the deployment module:
 
 ```java
 public class QuarkusWeb3jClientTest {
@@ -147,7 +146,7 @@ public class QuarkusWeb3jClientTest {
 }
 ```
 
-Note that in order to use the QuarkusUnitTest, we need to add this dependency in the deployment maven pom file:
+To use `QuarkusUnitTest`, we need to add this dependency to the deployment module's Maven POM:
 
 ```xml
 <dependency>
@@ -159,9 +158,9 @@ Note that in order to use the QuarkusUnitTest, we need to add this dependency in
 
 ## Lottery Application
 
-A good starting point for our Quarkus application, it's to use the [https://code.quarkus.io/](https://code.quarkus.io/) site. For this example, I selected the resteasy-jsonb and smallrye-openapi extensions.
+A good starting point for a Quarkus application is [code.quarkus.io](https://code.quarkus.io/). For this example, I selected the `resteasy-jsonb` and `smallrye-openapi` extensions.
 
-Let's now use our custom extension to create the Quarkus application. For this, we only need to add the maven dependency in our _pom.xml_ file:
+Now let's use our custom extension to create the Quarkus application. We only need to add the Maven dependency to *pom.xml*:
 
 ```xml
 <dependency>
@@ -170,7 +169,7 @@ Let's now use our custom extension to create the Quarkus application. For this, 
 </dependency>
 ```
 
-Next, we're going to implement the same service as done [in Spring Boot](https://sgitario.github.io/blockchain-using-springboot/):
+Next, we'll implement the same service we created [with Spring Boot](https://sgitario.github.io/blockchain-using-springboot/):
 
 ```java
 @ApplicationScoped
@@ -233,7 +232,7 @@ public class LotteryService {
 }
 ```
 
-This service is using some properties that belong only to our Lottery application:
+This service uses properties specific to our Lottery application:
 
 ```java
 @ConfigProperties(prefix = "lottery.contract")
@@ -250,7 +249,7 @@ public class LotteryProperties {
 }
 ```
 
-And again we're going to expose this service via REST:
+Now let's expose this service through REST:
 
 ```java
 @Path("/lottery")
@@ -320,11 +319,11 @@ public class OwnerResource {
 }
 ```
 
-Note that I'm using [the OpenAPI annotations](https://quarkus.io/guides/openapi-swaggerui) to document my REST API. 
+Note that I'm using [OpenAPI annotations](https://quarkus.io/guides/openapi-swaggerui) to document the REST API.
 
 ### Integration Tests
 
-For covering this functionality via integration tests, we need an Ethereum network running and some accounts. For this, I'm going to use the [testcontainers](https://www.testcontainers.org/) framework which uses Docker to startup containers and works really well with [JUnit 5](https://junit.org/junit5/docs/current/user-guide/). 
+To cover this functionality with integration tests, we need a running Ethereum network and some accounts. I'll use [Testcontainers](https://www.testcontainers.org/), which uses Docker to start containers and works well with [JUnit 5](https://junit.org/junit5/docs/current/user-guide/).
 
 ```xml
 <dependency>
@@ -334,7 +333,7 @@ For covering this functionality via integration tests, we need an Ethereum netwo
 </dependency>
 ```
 
-For running the Ethereum network, we're going to use [the Ganache docker](https://hub.docker.com/r/trufflesuite/ganache-cli/) image:
+To run the Ethereum network, we'll use [the Ganache Docker image](https://hub.docker.com/r/trufflesuite/ganache-cli/):
 
 ```java
 public class GanacheTestResource implements QuarkusTestResourceLifecycleManager {
@@ -372,9 +371,9 @@ public class GanacheTestResource implements QuarkusTestResourceLifecycleManager 
 }
 ```
 
-The interface **QuarkusTestResourceLifecycleManager** is used to integrate this test resource with the Quarkus test lifecycle (to inject properties as an example).
+The **QuarkusTestResourceLifecycleManager** interface integrates this test resource with the Quarkus test lifecycle, for example, by injecting properties.
 
-And finally, our integration tests:
+Finally, let's add our integration tests:
 
 ```java
 @QuarkusTest
@@ -445,19 +444,19 @@ public class OwnerResourceTest {
 }
 ```
 
-| We didn't include the given, when, then methods on purpose. Refer to [my GitHub repository](https://github.com/Sgitario/lottery-web3j-quarkus) for this.
+> We intentionally omitted the given/when/then methods. See [my GitHub repository](https://github.com/Sgitario/lottery-web3j-quarkus) for the complete example.
 
-## Demostration
+## Demonstration
 
-Let's play a bit with this Lottery application. First, we need to startup an Ethereum network to work with:
+Let's try the Lottery application. First, start an Ethereum network:
 
-```
+``` bash
 docker run --name ganache -p 8545:8545 trufflesuite/ganache-cli:v6.10.0-beta.2 --accounts 2
 ```
 
-We should see the output:
+The output should look like this:
 
-```
+``` plain
 Available Accounts
 ==================
 (0) 0x1d8ABF1CC1CB2c38F97489805BBD8Ad577B6aD1b (100 ETH)
@@ -469,22 +468,22 @@ Listening on 0.0.0.0:8545
 
 This is the owner account we're going to use **0x1d8ABF1CC1CB2c38F97489805BBD8Ad577B6aD1b** and the player account **0xC51dA14cFb59a91413EaDf08B6f1F8157032e2ad**.
 
-Now, we're going to launch our application in DEV mode:
+Now launch the application in development mode:
 
-```
+``` bash
 mvn -Dquarkus.web3j.url=http://localhost:8545 compile quarkus:dev
 ```
 
-Or we can build our application in native mode:
+Alternatively, we can build the application in native mode:
 
-```
+``` bash
 mvn clean package -Pnative
 ./target/lottery-web3j-app/target/lottery-web3j-app-1.0-SNAPSHOT-runner
 ```
 
-You should see the output:
+The output should look like this:
 
-```
+``` plain
 Listening for transport dt_socket at address: 5005
 __  ____  __  _____   ___  __ ____  ______ 
  --/ __ \/ / / / _ | / _ \/ //_/ / / / __/ 
@@ -495,40 +494,40 @@ __  ____  __  _____   ___  __ ____  ______
 2020-07-10 13:02:48,644 INFO  [io.quarkus] (Quarkus Main Thread) Installed features: [cdi, resteasy, resteasy-jsonb, smallrye-openapi, swagger-ui, web3j-client]
 ```
 
-| We can browse to http://localhost:8080/swagger-ui to try the REST API out.
+> We can open `http://localhost:8080/swagger-ui` to try the REST API.
 
-- Deploy a Lottery contract:
+- Deploy a Lottery contract.
 
-```
+``` bash
 curl -X POST "http://localhost:8080/lottery/0x1d8ABF1CC1CB2c38F97489805BBD8Ad577B6aD1b" -H "accept: application/json" -d ""
 ```
 
-- Get balance:
+- Get the balance.
 
-```
+``` bash
 curl -X GET "http://localhost:8080/lottery/0x1d8ABF1CC1CB2c38F97489805BBD8Ad577B6aD1b/balance" -H "Content-Type: application/json"
 ```
 
-- Get players:
+- Get the players.
 
-```
+``` bash
 curl -X GET "http://localhost:8080/lottery/0x1d8ABF1CC1CB2c38F97489805BBD8Ad577B6aD1b/players" -H "Content-Type: application/json"
 ```
 
-- Join Player:
+- Join the lottery.
 
-```
+``` bash
 curl -X POST "http://localhost:8080/lottery/0x1d8ABF1CC1CB2c38F97489805BBD8Ad577B6aD1b/players/0xC51dA14cFb59a91413EaDf08B6f1F8157032e2ad" -H "Content-Type: application/json" -d "{\"ethers\":2}"
 ```
 
-- Pick a winner balance:
+- Pick a winner and check the balance.
 
-```
+``` bash
 curl -X POST "http://localhost:8080/lottery/0x1d8ABF1CC1CB2c38F97489805BBD8Ad577B6aD1b/finish" -H "accept: application/json" -d ""
 ```
 
 ## Conclusion
 
-I hope you have enjoyed this post as much I do!
+I hope you enjoyed this post as much as I did!
 
-The source code of this example can be found [here](https://github.com/Sgitario/lottery-web3j-quarkus).
+The source code for this example is available [here](https://github.com/Sgitario/lottery-web3j-quarkus).

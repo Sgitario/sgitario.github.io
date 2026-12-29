@@ -5,11 +5,11 @@ date: 2018-10-14
 tags: [ GraphQL ]
 ---
 
-[GraphQL](https://graphql.org/) helps to define a structure or data model at server side and it brings by nature a set of features to query and modify this data (for clients). 
+[GraphQL](https://graphql.org/) helps define a structure or data model on the server and provides features that clients can use to query and modify the data.
 
-This a quick example of GraphQL query language can do:
+Here's a quick example of what the GraphQL query language can do:
 
-```
+``` graphql
 Query:
 { 
     posts {
@@ -21,7 +21,7 @@ Query:
 
 Results:
 
-```
+``` plain
 {
     posts: [{
         id: "XX",
@@ -35,7 +35,7 @@ Other features:
 - We can mark fields as deprecated
 - Properties to limit the output
 
-```
+``` plain
 { 
     posts (first : "10") {
         id
@@ -158,21 +158,21 @@ module.exports = new GraphQLSchema({
 });
 ```
 
-Highligths:
+Highlights:
 - We first declare the GraphQL types
-- Then our schema Blog contains a list of Post and a Post is written by an Author.
-- Finally, we mark the discoverable fields with the request method as we do in Post for authors.
+- Then our `Blog` schema contains a list of `Post` objects, and each post is written by an author.
+- Finally, we mark the fields that can be queried with resolver functions, as we do for authors in `Post`.
 
 ## Create some data:
 
-In the above code snippet, we are using an in-memory dictionary to store our data. The only thing to note here is that we can use any other internal storage or even an API call. This is what the resolve method is for. 
+In the snippet above, we use an in-memory dictionary to store the data. A resolver can also retrieve data from another storage system or make an API call.
 
-More resources I'll explore in the future:
+Resources I plan to explore in the future:
 - [Mutations and Input Types](https://graphql.org/graphql-js/mutations-and-input-types/)
 - [Constructors](https://graphql.org/graphql-js/constructing-types/)
 
 # Conclusion
 
-The source of this quick introduction is from [this InfoQ presentation](https://www.infoq.com/presentations/rest-graphql).
+This quick introduction is based on [this InfoQ presentation](https://www.infoq.com/presentations/rest-graphql).
 
-Finally, feel free to checkout my  GitHub repo is [here](https://github.com/Sgitario/graphql-as-rest).
+You can find the source code in [my GitHub repository](https://github.com/Sgitario/graphql-as-rest).

@@ -4,13 +4,13 @@ title: How to map filters from a REST API to a Spring Data JPA
 date: 2017-04-15
 tags: [ Spring, Hibernate ]
 ---
-In this guide we are going to map filters set via a REST API to Spring Data JPA repository. The filters via a REST API look like:
+In this guide, we'll map filters sent through a REST API to a Spring Data JPA repository. A typical request looks like this:
 
-```
+``` plain
 ../rest/items?filter=field1:>Sam&filter=field2:>Jaus
 ```
 
-Using this tutorial, you will be able to extend this framework so you can use any character to map it to any filter operator. In the above example, we are using only '>' and '='. See our Item controller:
+This tutorial shows how to extend the framework so that any character can map to a filter operator. In the example above, we use only `>` and `=`. See our `Item` controller:
 
 ```java
 @RestController
@@ -44,7 +44,7 @@ public class ItemCriteria {
 }
 ```
 
-Ideally, we should wrap the filters, sort settings and anything else within a single request. At this tutorial, for simplicity, we will only have a list of string. See our Item service getItems method:
+Ideally, we would group the filters, sort settings, and any other options in a single request. For simplicity, this tutorial uses a list of strings. See the `getItems` method in our `Item` service:
 
 ```java
 @Service
@@ -68,7 +68,7 @@ public class ItemServiceImpl implements ItemService {
 }
 ```
 
-We are using a builder to make a enricher "findAll" call to any repository. See the implementation:
+We use a builder to make an enriched `findAll` call to any repository. See the implementation:
 
 ```java
 public class FindAllBuilder<E, R extends PagingAndSortingRepository<E, ?> & JpaSpecificationExecutor<E>> {
@@ -117,11 +117,11 @@ public class FindAllBuilder<E, R extends PagingAndSortingRepository<E, ?> & JpaS
 
 Key notes:
 
-* This builder supports sorting by a field (Out of scope for this tutorial).
+* This builder also supports sorting by a field, although that is outside the scope of this tutorial.
 
-* The repository has to implement the interfaces PagingAndSortingRepository (to enable paging and sorting) and JpaSpecificationExecutor (to enable specifications). Doing this, we will see many more overloaded findAll methods in the repository with more options.
+* The repository must extend `PagingAndSortingRepository` (for paging and sorting) and `JpaSpecificationExecutor` (for specifications). This gives us several overloaded `findAll` methods with additional options.
 
-* We delegate to the EntitySpecificationBuilder builder the mapping from a list of filters to Spring Data Specification. The Spring Data Specification is the way that Spring Data JPA enables you to make criteria over entities. For example, mapping each filter such as 'name=John' to a Spring Data specification with a criteria for the field "name" and it is equal to "John".
+* The `EntitySpecificationBuilder` maps the filter list to Spring Data `Specification` objects, which let us build criteria for entities. For example, `name=John` becomes a specification that matches entities whose `name` field equals `John`.
 
 ```java
 public class EntitySpecificationBuilder<T> {
@@ -162,7 +162,7 @@ public class EntitySpecificationBuilder<T> {
 }
 ```
 
-This builder is very basic and is looping among the list of filters trying to look for a matching filter and then split the left and right sides of the filter. The magic happens in the enum FilterOperator:
+This basic builder loops through the filters, looks for a matching operator, and then splits each filter into its left- and right-hand sides. The `FilterOperator` enum does the key work:
 
 ```java
 public enum FilterOperation {
@@ -207,21 +207,21 @@ public enum FilterOperation {
 }
 ```
 
-See the supported filters and the matching Spring Data Specification. You can easily use your custom operators to match to a concrete Spring Data criteria or add yourselves just adding:
+Here are the supported filters and their corresponding Spring Data specifications. You can add custom operators that map to specific Spring Data criteria by adding an entry like this:
 
 ```java
 MY_CUSTOM_OPERATOR("$$", (b, k, v) -> b.anyCriteria(k, v)),
 ```
 
-Where "b" is a Spring Data CriteriaBuilder where we have lot of possible criteria and we can combine them as we like.
+Here, `b` is a Spring Data `CriteriaBuilder`, which provides many criteria that we can combine as needed.
 
-As a summary, we mapped a REST API filter to a Spring Data criteria with no coding in our controllers, services or repositories. We isolated this mapping in an enum that we can easily understand, maintain and extend. Our framework is easily extensible to support sorting and paging thanks to builders patterns.
+In summary, we mapped REST API filters to Spring Data criteria without adding filter-specific code to our controllers, services, or repositories. The mapping is isolated in an enum that's easy to understand, maintain, and extend. The builder pattern also makes it straightforward to add sorting and paging.
 
-If you need some working example or test examples, just ping me out.
+If you need a working example or tests, just reach out.
 
 ### How to test
 
-I'm using H2 in memory database for testing purposes only and I ingest data using the next service:
+I'm using an in-memory H2 database for testing and populating it with the following service:
 
 ```java
 @Component
@@ -248,4 +248,4 @@ public class IngestSampleDataService {
 
 ### Conclusion
 
-You can checkout the source code [here](https://github.com/Sgitario/Java-Spring-LAB).
+You can check out the source code [here](https://github.com/Sgitario/Java-Spring-LAB).

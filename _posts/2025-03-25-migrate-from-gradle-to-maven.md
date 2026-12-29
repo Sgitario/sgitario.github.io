@@ -5,11 +5,11 @@ date: 2025-03-25
 tags: [ Java ]
 ---
 
-I just went through migrating a pretty large multi-module project from Gradle to Maven, where I could learn a lot about both Maven and Gradle. Let me share in this post some lessons learned.
+I recently migrated a large multi-module project from Gradle to Maven and learned a lot about both build tools. Here are some lessons from that experience.
 
 ## Project Structure: Gradle vs Maven
 
-If you're coming from Gradle, you're probably used to working with files like `dependencies.gradle`, `build.gradle`, `settings.gradle`, and `buildSrc`. Let's break down how these translate (or how you achieve similar functionality) in Maven.
+If you're coming from Gradle, you're probably familiar with files such as `dependencies.gradle`, `build.gradle`, `settings.gradle`, and `buildSrc`. Let's look at how they map to Maven, or how to achieve similar functionality.
 
 ### Gradle Structure
 
@@ -20,9 +20,9 @@ If you're coming from Gradle, you're probably used to working with files like `d
 
 ### Maven Structure
 
-Relies heavily on a multi-module setup, with a parent `pom.xml` and submodules in designated directories that inherit its configuration from the parent:
+Maven relies on a multi-module setup with a parent `pom.xml` and submodules in designated directories. The submodules inherit configuration from the parent:
 
-```
+``` plain
 project/
 ├── pom.xml (Parent POM)
 ├── module-one/
@@ -150,9 +150,9 @@ To Maven `pom.xml` Parent POM:
 
 * From Gradle **`buildSrc`:**
 
-In our project, we used this folder to build custom plugins that we could apply in modules to shame common dependencies and configuration:
+In our project, we used this folder to build custom plugins that modules could apply to share dependencies and configuration:
 
-```
+``` plain
 buildSrc/
 ├── build.gradle
 ├── src/main/groovy/
@@ -201,24 +201,24 @@ dependencies {
 }
 ```
 
-How to migrate the `buildSrc` custom plugins from Gradle to Maven? The answer is that Maven does not have a direct equivalent feature, but there are two approaches that serve on the same purpose in our use case above:
+How do we migrate custom Gradle plugins from `buildSrc` to Maven? Maven has no direct equivalent, but two approaches can serve the same purpose in our use case:
 
 * Bill Of Materials (BOM)
 
-A BOM is essentially a POM (Project Object Model) that's used to manage dependency versions. Its main job is to provide a centralized list of dependency versions, ensuring consistency across a project or set of projects.
+A BOM is a POM (Project Object Model) used to manage dependency versions. Its main purpose is to provide a centralized list of versions and ensure consistency across one or more projects.
 It doesn't contain source code or build logic. Its sole purpose is version management.
 
 * Parent
 
-A parent module is a POM that's used to share build configurations, dependencies, and plugins among multiple modules within a project.
+A parent module is a POM used to share build configuration, dependencies, and plugins among multiple modules in a project.
 It can contain both dependency version management (like a BOM) and other build configurations.
 
 * Which one to use?
 
-Use a BOM when you need to manage dependency versions consistently across multiple projects, even if those projects are independent.
-Use a parent module when you have a multi-module project and need to share build configurations among the modules of that project.
+Use a BOM to manage dependency versions consistently across multiple projects, including independent projects.
+Use a parent module when you need to share build configuration among modules in a multi-module project.
 
-In our case, since we were using common properties/configuration, dependencies, and plugins, we decided to migrate it using a different parent POM:
+In our case, we shared properties, configuration, dependencies, and plugins, so we migrated them to a separate parent POM:
 
 In Maven `pom.xml` Parent POM:
 
@@ -292,15 +292,15 @@ And in `spring-parent/pom.xml`:
 </project>
 ```
 
-And now, in our modules, we can choose between to inherit from the Parent POM or the Spring Parent POM.
+In each module, we can now choose whether to inherit from the parent POM or the Spring parent POM.
 
 ## Dependencies and Scopes
 
-Let's break down the differences in how you define dependencies from Gradle to Maven, and then dive into the scopes, particularly how Gradle's `implementation`, `runtimeOnly`, `api`, and `test` translate to Maven.
+Let's compare how dependencies are defined in Gradle and Maven, especially how Gradle's `implementation`, `runtimeOnly`, `api`, and `test` configurations map to Maven scopes.
 
 * `implementation` in Gradle, `compile` (default) in Maven
 
-These dependencies are available to the module itself but it behaves differently: in Maven, these dependencies are also transitive (available to modules that depend on this one), but not in Gradle where you need to use `api` if you want to make the dependency transitive.
+These dependencies are available to the module itself, but the tools handle transitivity differently. Maven's compile dependencies are transitive by default, while Gradle's `implementation` dependencies are not exposed to consumers; use `api` when you need that behavior.
 
 From Gradle:
 ```go
@@ -316,7 +316,7 @@ To Maven:
 </dependency>
 ```
 
-* `runtimeOnly` in Gralde, `runtime` in Maven
+* `runtimeOnly` in Gradle, `runtime` in Maven
 
 For dependencies needed only during runtime, not during compilation.
 
@@ -335,7 +335,7 @@ To Maven:
 </dependency>
 ```
 
-* `testImplementation` in Gralde, `test` in Maven
+* `testImplementation` in Gradle, `test` in Maven
 
 For dependencies needed only during testing.
 
@@ -356,7 +356,7 @@ To Maven:
 
 * Annotation processors
 
-Annotation processors are powerful tools for generating code at compile time. If you're migrating from Gradle, you're likely familiar with the `annotationProcessor` configuration. In Maven, you'll be working with the `maven-compiler-plugin`. Here's how to make the switch:
+Annotation processors generate code at compile time. If you're migrating from Gradle, you're probably familiar with the `annotationProcessor` configuration. In Maven, configure them with the `maven-compiler-plugin`:
 
 From Gradle:
 ```go
@@ -398,7 +398,7 @@ To Maven using the `maven-compiler-plugin`:
 
 ## Plugins
 
-Let's now go through some common well known plugins and how to migrate them.
+Let's look at some common plugins and how to migrate their configuration.
 
 ### OpenAPI Generator
 
@@ -505,7 +505,7 @@ In Maven:
 </project>
 ```
 
-Note that I used `${maven.multiModuleProjectDirectory}` because our API spec is defined at the root project repository. If your API spec is defined in the same project, you can use `${project.basedir}`.
+I used `${maven.multiModuleProjectDirectory}` because the API specification is at the repository root. If it is in the current project, use `${project.basedir}` instead.
 
 ### JSON Schema generator
 
@@ -702,9 +702,9 @@ To run checkstyle and generate the report in Maven: `./mvnw validate checkstyle:
 
 ### Jacoco
 
-To calculate the code coverage and generate the report, there are two components:
+Generating a code coverage report involves two components:
 
-* At the module side (where you want to calculate the code coverage after running the tests)
+* The module where you want to calculate coverage after running the tests.
 
 In Gradle:
 
@@ -731,11 +731,11 @@ To Maven:
 </plugin>
 ```
 
-The plugin will generate the `jacoco.exec` file with all the data.
+The plugin generates a `jacoco.exec` file containing the coverage data.
 
-* The report aggregator
+* The report aggregator.
 
-This component will aggregate all the `jacoco.exec` files and generate the final reports in different formats, by default: HTML, XML, CSV.
+This component aggregates the `jacoco.exec` files and generates the final reports, in HTML, XML, and CSV by default.
 
 In Gradle:
 
@@ -755,7 +755,7 @@ dependencies {
 tasks.check.dependsOn tasks.testCodeCoverageReport
 ```
 
-First, we need to create a new module in the Maven `pom.xml` Parent POM called `coverage-report` and we want to build/generate the report only when the property `coverage` is provided:
+First, create a module named `coverage-report` in the parent Maven `pom.xml`. Configure it to generate the report only when the `coverage` property is provided:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -787,7 +787,7 @@ First, we need to create a new module in the Maven `pom.xml` Parent POM called `
 </project>
 ```
 
-The `pom.xml` needs to declare all the dependencies from where Jacoco will collect the `jacoco.exec`:
+The `pom.xml` needs to declare all modules from which JaCoCo will collect `jacoco.exec` files:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -849,10 +849,10 @@ The `pom.xml` needs to declare all the dependencies from where Jacoco will colle
 </project>
 ```
 
-And now, we can run the tests and calculate the code coverage in one go using `./mvnw clean verify -Dcoverage`.
-The report will be at `coverage-report/target/site/jacoco-aggregate`.
+Now we can run the tests and calculate coverage in one step with `./mvnw clean verify -Dcoverage`.
+The report is generated at `coverage-report/target/site/jacoco-aggregate`.
 
-**For Quarkus Only**: There is a Quarkus Jacoco extension that already configures all the special handling Quarkus does internally. So, the `coverage` profile from above should look like for Quarkus services as:
+**Quarkus only:** The Quarkus JaCoCo extension handles the special configuration required by Quarkus. For Quarkus services, the `coverage` profile should look like this:
 
 ```xml
 <profile>
@@ -904,17 +904,17 @@ The report will be at `coverage-report/target/site/jacoco-aggregate`.
 </profile>
 ```
 
-Explanation: by default, the Quarkus Jacoco extension will generate a `quarkus-jacoco.exec` file, where the coverage-report project expects a `jacoco.exec` file. We can configure this extension to generate `jacoco.exec` instead, also not to create the report (since we're going to generate it ourselves), and to reuse the same data file in case we have tests that are not using the `@QuarkusTest` annotation. Moreover, we need also to exclude the class loader `QuarkusClassLoader` to not pollute the jacoco data file with the internally generated classes by Quarkus.
+By default, the Quarkus JaCoCo extension generates a `quarkus-jacoco.exec` file, while the coverage-report project expects `jacoco.exec`. We can configure the extension to use `jacoco.exec`, skip generating its own report (since we generate one separately), and reuse the same data file for tests that do not use `@QuarkusTest`. We should also exclude `QuarkusClassLoader` so Quarkus-generated classes do not pollute the JaCoCo data.
 
 ## Final Hints
 
 ### Migrating unconventional project structures
 
-Where Gradle is super flexible in how to define a project structure, this might lead into following bad patterns when designing the project structure. In Maven, this is much more restrictive, so if you're coming from Gradle, you might have to deal about how to deal with this situation. 
+Gradle is very flexible about project structure, which can lead to unconventional patterns. Maven is more restrictive, so if you're migrating from Gradle, you may need to adapt your project layout.
 
-To be more specific, in the project we were migrating, the parent was at the same time parent, and a REST service. In Maven, you can't have the same POM.xml to serve multiple purposes. Solutions:
+In the project we were migrating, the parent module also contained a REST service. In Maven, a POM cannot serve both purposes. Possible solutions include:
 
-* Refactor the project structure to follow more conventional structures
+* Refactor the project to use a more conventional structure.
 * Create a "virtual" module:
 
 In Maven `pom.xml` Parent POM:
@@ -974,14 +974,14 @@ And in `module-rest/pom.xml`, we specify where the sources really are:
 </project>
 ```
 
-### Use relativePath when declaring the parents
+### Use `relativePath` When Declaring Parent POMs
 
-When defining a parent POM in your module's `pom.xml`, you'll often see the `relativePath` element. You might wonder, "Why is this necessary?" Well, it's more than just a formality; it's critical for ensuring Maven picks up the correct parent POM, especially when you're actively working on a multi-module project.
+When defining a parent POM in a module's `pom.xml`, you'll often see the `relativePath` element. You might wonder why it's necessary. It is more than a formality: it helps Maven find the correct parent POM, especially when you're working on a multi-module project.
 
-Maven tries to find the parent POM in the following order:
-1.  The local repository (your `.m2` directory).
-2.  The remote repositories (like Maven Central).
-3.  The file system, based on the `relativePath`.
+Maven looks for the parent POM in this order:
+1. The local repository (your `.m2` directory).
+2. Remote repositories such as Maven Central.
+3. The file system path specified by `relativePath`.
 
-Without `relativePath`, Maven will first look in your local repository. If a parent POM with the same `groupId`, `artifactId`, and `version` is found there (perhaps from a previous build), Maven will use that cached version.
-This can lead to serious issues during development. If you've made changes to the parent POM, Maven won't see them because it's using the cached version. You'll be scratching your head, wondering why your changes aren't taking effect!
+Without `relativePath`, Maven may find a parent POM with the same `groupId`, `artifactId`, and `version` in the local repository (perhaps from a previous build) and use that cached version.
+This can cause problems during development. If you've changed the parent POM, Maven might not see those changes because it is using the cached version, leaving you wondering why your updates have no effect.

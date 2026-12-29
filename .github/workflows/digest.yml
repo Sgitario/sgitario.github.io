@@ -2,11 +2,10 @@ name: RSS Digest
 
 on:
   schedule:
-    # Mondays and Thursdays at 07:00 UTC (08:00 Madrid in winter, 09:00 in
-    # summer). GitHub cron is always UTC and cannot follow DST. GitHub may
-    # delay scheduled runs under load, and disables schedules after 60 days
-    # of repository inactivity.
-    - cron: "0 7 * * 1,4"
+    # Daily at 07:00 UTC (08:00 Madrid in winter, 09:00 in summer). GitHub
+    # cron is always UTC and cannot follow DST. GitHub may delay scheduled
+    # runs under load, and disables schedules after 60 days of inactivity.
+    - cron: "0 7 * * *"
   # Allow manual runs from the Actions tab.
   workflow_dispatch:
 
@@ -27,6 +26,9 @@ jobs:
       ANTHROPIC_SERVICE_ACCOUNT_ID: svac_01RUkGZKdaQRFkw5T3uesYY7
       ANTHROPIC_WORKSPACE_ID: wrkspc_01D7cmh2hWUZVDwfbPntWSki
       ANTHROPIC_IDENTITY_TOKEN_FILE: /tmp/gha-jwt
+      # Share lookback/listing limits between the RSS preflight and digest run.
+      MAX_ARTICLE_AGE_DAYS: "3"
+      LISTING_MAX_PER_FEED: "10"
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
@@ -40,13 +42,34 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Resolve the last successful workflow run time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          LAST=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/digest.yml/runs?status=success&per_page=1" \
+            | jq -r '.workflow_runs[0].updated_at // empty')
+          if [ -n "$LAST" ]; then
+            echo "LAST_DIGEST_AT=$LAST" >> "$GITHUB_ENV"
+            echo "Last successful workflow run was updated at: $LAST"
+          else
+            echo "No previous successful workflow run; falling back to MAX_ARTICLE_AGE_DAYS."
+          fi
+
+      - name: Check RSS feeds for new articles
+        id: rss_check
+        run: python scripts/rss_digest.py --check-new-articles >> "$GITHUB_OUTPUT"
+
       - name: Fetch the GitHub OIDC token for Anthropic federation
+        if: steps.rss_check.outputs.has_new_articles == 'true'
         run: |
           curl -sS -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
             "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.anthropic.com" \
             | jq -r .value > "$ANTHROPIC_IDENTITY_TOKEN_FILE"
 
       - name: Show OIDC token claims (federation debugging)
+        if: steps.rss_check.outputs.has_new_articles == 'true'
         run: |
           python3 - <<'PY'
           import base64, json, os
@@ -59,31 +82,12 @@ jobs:
           print("aud:", claims.get("aud"))
           PY
 
-      - name: Resolve the last successful digest time
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          LAST=$(curl -sS -H "Authorization: Bearer $GH_TOKEN" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/workflows/digest.yml/runs?status=success&per_page=1" \
-            | jq -r '.workflow_runs[0].updated_at // empty')
-          if [ -n "$LAST" ]; then
-            echo "LAST_DIGEST_AT=$LAST" >> "$GITHUB_ENV"
-            echo "Last digest email was sent at: $LAST"
-          else
-            echo "No previous successful digest; falling back to MAX_ARTICLE_AGE_DAYS."
-          fi
-
       - name: Generate and send the RSS digest
+        if: steps.rss_check.outputs.has_new_articles == 'true'
         env:
           GMAIL_ADDRESS: ${{ secrets.GMAIL_ADDRESS }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
           RECIPIENT_EMAIL: ${{ secrets.RECIPIENT_EMAIL }}
-          # Volume budget: keep each feed's contribution small so the
-          # curated list in scripts/feeds.txt (16 feeds) does not overflow
-          # the Claude prompt. MAX_ITEMS_PER_FEED caps what Claude analyzes;
-          # LISTING_MAX_PER_FEED caps the per-feed list of links in the email.
-          MAX_ARTICLE_AGE_DAYS: "3"
+          # Keep the prompt small across the curated feed list.
           MAX_ITEMS_PER_FEED: "5"
-          LISTING_MAX_PER_FEED: "10"
         run: python scripts/rss_digest.py

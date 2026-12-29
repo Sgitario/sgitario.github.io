@@ -29,8 +29,8 @@ Feeds:
 
 Optional environment variables:
     ANTHROPIC_MODEL       Model override (default: claude-sonnet-5-6).
-    LAST_DIGEST_AT        ISO 8601 timestamp of the previous digest email
-                          (set by the workflow from the last successful run).
+    LAST_DIGEST_AT        ISO 8601 timestamp of the previous successful
+                          workflow run (set by the workflow).
                           Falls back to a MAX_ARTICLE_AGE_DAYS window.
     MAX_ARTICLE_AGE_DAYS  Fallback recency window (default: 3 days).
     MAX_ITEMS_PER_FEED    Cap per feed for the articles sent to Claude
@@ -39,11 +39,17 @@ Optional environment variables:
                           (default: 10).
     PROFILE_CONTEXT       Description of the blog/author used to rank articles.
 
+Command-line options:
+    --check-new-articles  Check for recent feed entries without using Claude
+                          or requiring email credentials. Prints a
+                          `has_new_articles=true|false` GitHub Actions output.
+
 Exit codes: 0 on success (including "no recent articles"), 1 on failure.
 """
 
 from __future__ import annotations
 
+import argparse
 import html
 import logging
 import os
@@ -142,7 +148,7 @@ def _strip_html(text: str) -> str:
 
 
 def _parse_since(raw: str) -> datetime | None:
-    """Parse the LAST_DIGEST_AT timestamp (ISO 8601, e.g. GitHub's updated_at)."""
+    """Parse LAST_DIGEST_AT (e.g. GitHub's updated_at for a successful run)."""
     raw = raw.strip()
     if not raw:
         return None
@@ -236,6 +242,16 @@ def fetch_recent_feed_items(
     total = sum(len(feed["articles"]) for feed in feeds_data)
     logger.info("Fetched %d recent article(s) from %d feed(s)", total, len(feed_urls))
     return feeds_data
+
+
+def fetch_digest_feed_data() -> tuple[list[str], list[dict[str, Any]], datetime | None, int]:
+    """Fetch feed entries using the digest's configured date and listing limits."""
+    feeds = load_feed_urls()
+    max_age_days = _int_env("MAX_ARTICLE_AGE_DAYS", DEFAULT_MAX_AGE_DAYS)
+    listing_cap_per_feed = _int_env("LISTING_MAX_PER_FEED", DEFAULT_LISTING_MAX_PER_FEED)
+    since = _parse_since(os.environ.get("LAST_DIGEST_AT", ""))
+    feeds_data = fetch_recent_feed_items(feeds, since, max_age_days, listing_cap_per_feed)
+    return feeds, feeds_data, since, max_age_days
 
 
 def select_prompt_articles(feeds_data: list[dict[str, Any]], cap_per_feed: int) -> list[dict[str, Any]]:
@@ -350,21 +366,36 @@ def send_email(gmail_address: str, app_password: str, recipient: str, subject: s
 
 
 def main() -> int:
+    parser = argparse.ArgumentParser(description="Generate and send the RSS digest.")
+    parser.add_argument(
+        "--check-new-articles",
+        action="store_true",
+        help="Check RSS feeds and print whether recent articles exist; do not call Claude.",
+    )
+    args = parser.parse_args()
+
+    if args.check_new_articles:
+        feeds, feeds_data, _, _ = fetch_digest_feed_data()
+        has_new_articles = any(feed["articles"] for feed in feeds_data)
+        logger.info(
+            "RSS preflight: %s across %d feed(s)",
+            "new articles found" if has_new_articles else "no new articles",
+            len(feeds),
+        )
+        print(f"has_new_articles={'true' if has_new_articles else 'false'}")
+        return 0
+
     gmail_address = _required_env("GMAIL_ADDRESS")
     app_password = _required_env("GMAIL_APP_PASSWORD")
     recipient = _required_env("RECIPIENT_EMAIL")
-    feeds = load_feed_urls()
 
     model = os.environ.get("ANTHROPIC_MODEL", "").strip() or DEFAULT_MODEL
-    max_age_days = _int_env("MAX_ARTICLE_AGE_DAYS", DEFAULT_MAX_AGE_DAYS)
     prompt_cap_per_feed = _int_env("MAX_ITEMS_PER_FEED", DEFAULT_MAX_ITEMS_PER_FEED)
-    listing_cap_per_feed = _int_env("LISTING_MAX_PER_FEED", DEFAULT_LISTING_MAX_PER_FEED)
     profile_context = os.environ.get("PROFILE_CONTEXT", "").strip() or DEFAULT_PROFILE_CONTEXT
-    since = _parse_since(os.environ.get("LAST_DIGEST_AT", ""))
-
-    feeds_data = fetch_recent_feed_items(feeds, since, max_age_days, listing_cap_per_feed)
+    feeds, feeds_data, since, max_age_days = fetch_digest_feed_data()
     all_articles = [article for feed in feeds_data for article in feed["articles"]]
     if not all_articles:
+        # Keep this guard even though the workflow runs a separate preflight.
         logger.warning("No recent articles found in %d feed(s); nothing to send", len(feeds))
         return 0
 
